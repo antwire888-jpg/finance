@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Team Stephens" />
+  <title>Team Stephens Budget</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f1f5f9; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-900">
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative pb-32">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-[#0b172a] text-white px-4 pt-4 pb-3 rounded-b-2xl shadow-lg">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold leading-tight truncate">Team Stephens Budget</h1>
+            <button id="syncBtn" onclick="openSyncModal()" class="flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-white mt-0.5">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="syncLabel">Backup / Sync</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAddRowModal()" class="bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full shadow">
+            + Row
+          </button>
+          <button onclick="openLogModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full shadow">
+            + Log
+          </button>
+          <div class="bg-slate-800 rounded-full p-0.5 flex text-[10px] font-medium">
+            <button id="userAnthony" onclick="setUser('Anthony')" class="px-2 py-1 rounded-full transition">A</button>
+            <button id="userLaura" onclick="setUser('Laura')" class="px-2 py-1 rounded-full transition">L</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month Switcher (Jan 2027 - Apr 2028) -->
+      <div class="flex items-center gap-1.5 mb-3">
+        <button onclick="stepMonth(-1)" class="w-8 h-9 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center text-slate-200 font-bold shrink-0">‹</button>
+        <select id="monthSelect" onchange="setMonth(this.value)" class="flex-1 h-9 bg-slate-800 text-white text-xs font-semibold rounded-xl px-3 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        <button onclick="stepMonth(1)" class="w-8 h-9 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center text-slate-200 font-bold shrink-0">›</button>
+      </div>
+
+      <!-- Top Navigation Tabs -->
+      <nav class="grid grid-cols-4 gap-1 text-[11px] font-medium">
+        <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+          <span>Cash Flow</span>
+        </button>
+        <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>Weekly Pot</span>
+        </button>
+        <button onclick="setTab('goal')" data-tab="goal" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          <span>Savings</span>
+        </button>
+        <button onclick="setTab('log')" data-tab="log" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Log</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main View Container -->
+    <main id="mainContent" class="px-4 pt-4 space-y-4"></main>
+  </div>
+
+  <!-- Edit / Confirm Transaction Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p id="itemModalHeader" class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wide"></p>
+          <h3 class="text-base font-bold text-slate-900">Edit & Confirm Item</h3>
+        </div>
+        <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+        <input id="itemModalTitle" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="itemModalDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+          <select id="itemModalType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="in">Incoming (+)</option>
+            <option value="out">Outgoing (-)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
+          <input id="itemModalAmount" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+          <input id="itemModalCategory" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <p id="itemModalOriginal" class="text-[11px] text-slate-400"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs">Save & Mark Gone</button>
+        <button onclick="saveItemModal(false)" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-xs">Save Only</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="itemModalUntickBtn" onclick="untickItemModal()" class="hidden flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs">Mark Left to Go</button>
+        <button onclick="deleteItemModal()" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2 rounded-xl text-xs">Delete Row</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Row Modal -->
+  <div id="addRowModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Add New Incoming / Outgoing Row</h3>
+        <button onclick="closeAddRowModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+        <input id="newRowTitle" type="text" placeholder="e.g. Car Insurance, Overtime, Birthday" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="newRowDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+          <select id="newRowType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="out">Outgoing (-)</option>
+            <option value="in">Incoming (+)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
+          <input id="newRowAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+          <input id="newRowCategory" type="text" value="Custom" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-slate-600 pt-1">
+        <input id="newRowGone" type="checkbox" class="rounded text-emerald-600" />
+        <span>Mark as already Gone</span>
+      </label>
+      <button onclick="saveNewRow()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Add Row to Cash Flow</button>
+    </div>
+  </div>
+
+  <!-- Start Balance Modal -->
+  <div id="balanceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Set Starting Bank Balance</h3>
+        <button onclick="closeBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Enter the balance in your bank account at the start of <span id="balanceModalMonth" class="font-semibold"></span>.</p>
+      <input id="startBalanceInput" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <button onclick="saveStartBalance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Save Starting Balance</button>
+    </div>
+  </div>
+
+  <!-- Log Spend Modal -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Log Manual Spend</h3>
+        <button onclick="closeLogModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's top-up, takeaway" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
+          <input id="logAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+          <select id="logCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Weekly Pot">Weekly Pot</option>
+            <option value="Costco">Costco</option>
+            <option value="Unbudgeted">Unbudgeted</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Week (for Weekly Pot)</label>
+        <select id="logWeek" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+      </div>
+      <button onclick="saveLogEntry()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm mt-1">Add to Log</button>
+    </div>
+  </div>
+
+  <!-- Savings Target Modal -->
+  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Edit Savings Target</h3>
+        <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Name</label>
+        <input id="goalNameInput" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Amount (£)</label>
+        <input id="goalAmountInput" type="number" step="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
+          <input id="goalStartInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Deadline Date</label>
+          <input id="goalEndInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <button onclick="saveGoalSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Save Target Settings</button>
+    </div>
+  </div>
+
+  <!-- Sync & Backup Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Household Backup & Reset</h3>
+        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">All changes, custom rows, edited dates/amounts, and your savings target save automatically in your browser. Use <strong>Export Backup</strong> to send a snapshot to Laura's phone.</p>
+      <div class="flex gap-2">
+        <button onclick="exportData()" class="flex-1 bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-xs">Export Backup (.json)</button>
+        <label class="flex-1 bg-slate-100 text-slate-800 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer border border-slate-200">
+          Import Backup
+          <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+      </div>
+      <button onclick="resetToDefaults()" class="w-full bg-rose-50 text-rose-600 font-semibold py-2 rounded-xl text-xs">Reset All Data to Default Schedule</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v1';
+
+    const MONTH_KEYS = [
+      '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
+      '2027-07','2027-08','2027-09','2027-10','2027-11','2027-12',
+      '2028-01','2028-02','2028-03','2028-04'
+    ];
+    const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    function toISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDayLabel(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${DAY_NAMES[dt.getDay()]} ${String(d).padStart(2, '0')} ${MONTH_NAMES[m - 1]}`;
+    }
+
+    function formatMonthLabel(mk) {
+      const [y, m] = mk.split('-').map(Number);
+      return `${MONTH_NAMES[m - 1]} ${y}`;
+    }
+
+    function generateRecurring(idPrefix, startISO, stepDays, endISO, title, category, type, amount) {
+      const items = [];
+      const [sy, sm, sd] = startISO.split('-').map(Number);
+      const [ey, em, ed] = endISO.split('-').map(Number);
+      let cur = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      const minDate = new Date(2027, 0, 1);
+      let idx = 1;
+      while (cur <= end) {
+        if (cur >= minDate) {
+          const iso = toISO(cur);
+          items.push({
+            id: `${idPrefix}-${iso}`,
+            month: iso.slice(0, 7),
+            date: iso,
+            title,
+            category,
+            type,
+            amount,
+            origAmount: amount,
+            isCustom: false
+          });
+        }
+        cur.setDate(cur.getDate() + stepDays);
+        idx++;
+      }
+      return items;
+    }
+
+    function buildDefaultTransactions() {
+      const txs = [];
+      const END = '2028-04-30';
+
+      // Monthly items (Jan 2027 - Apr 2028)
+      MONTH_KEYS.forEach(mk => {
+        const [y, m] = mk.split('-').map(Number);
+        // BT Wages - 1st of month
+        txs.push({ id: `wages-${mk}`, month: mk, date: `${mk}-01`, title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
+        // Laura Pension - 18th of month
+        txs.push({ id: `pen-${mk}`, month: mk, date: `${mk}-18`, title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
+        // DVC Dues - 1st of month
+        txs.push({ id: `dvc-${mk}`, month: mk, date: `${mk}-01`, title: 'DVC Dues', category: 'Bills', type: 'out', amount: 100.00, origAmount: 100.00, isCustom: false });
+
+        // Council Tax: £214 in Jan 2027, £0 in Feb & Mar 2027, BACK ON from Apr 2027 through Jan 2028, £0 Feb/Mar 2028, £214 Apr 2028
+        const isFebOrMar = (m === 2 || m === 3);
+        if (!isFebOrMar) {
+          txs.push({ id: `ct-${mk}`, month: mk, date: `${mk}-01`, title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
+        }
+      });
+
+      // One-off Jan 2027
+      txs.push({ id: 'atd-2027-01', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, isCustom: false });
+
+      // Recurring Benefits (exact anchor dates)
+      txs.push(...generateRecurring('pip', '2026-11-05', 28, END, 'DWP PIP', 'Income', 'in', 778.40));
+      txs.push(...generateRecurring('dla', '2026-11-23', 28, END, 'DWP DLA', 'Income', 'in', 589.60));
+      txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA', 'Income', 'in', 253.54));
+      txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20));
+
+      // Recurring Outgoings (exact anchor dates)
+      txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Sunflower Maths)', 'Education', 'out', 35.00));
+      txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)', 'Home', 'out', 51.00));
+      txs.push(...generateRecurring('gousto',  '2026-12-17', 7,  END, 'Weekly Meal Shop', 'Food', 'out', 70.00));
+      txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money', 'Family', 'out', 10.00));
+
+      return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+    }
+
+    function getWeeksForMonth(mk) {
+      const [y, m] = mk.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      const mon = MONTH_NAMES[m - 1];
+      const weeks = [
+        `Wk 1 (1-7 ${mon})`,
+        `Wk 2 (8-14 ${mon})`,
+        `Wk 3 (15-21 ${mon})`,
+        `Wk 4 (22-28 ${mon})`
+      ];
+      if (lastDay > 28) weeks.push(`Wk 5 (29-${lastDay} ${mon})`);
+      return weeks;
+    }
+
+    function getDefaultState() {
+      const startBalances = {};
+      MONTH_KEYS.forEach(mk => { startBalances[mk] = 0; });
+      return {
+        user: 'Anthony',
+        month: '2027-01',
+        tab: 'cashflow',
+        filter: 'all',
+        startBalances,
+        transactions: buildDefaultTransactions(),
+        checked: {},
+        logs: [],
+        goal: {
+          name: 'Florida Trip Target',
+          amount: 2000,
+          startDate: '2027-01-01',
+          endDate: '2027-03-25'
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          goal: { ...def.goal, ...(parsed.goal || {}) },
+          startBalances: { ...def.startBalances, ...(parsed.startBalances || {}) },
+          transactions: Array.isArray(parsed.transactions) && parsed.transactions.length ? parsed.transactions : def.transactions,
+          checked: parsed.checked || {},
+          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeModalTxId = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function gbp(n) {
+      const sign = n < 0 ? '-' : '';
+      return sign + '£' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function setUser(u) { state.user = u; saveState(); render(); }
+    function setMonth(m) { state.month = m; saveState(); render(); }
+    function stepMonth(delta) {
+      const idx = MONTH_KEYS.indexOf(state.month);
+      const next = idx + delta;
+      if (next >= 0 && next < MONTH_KEYS.length) {
+        state.month = MONTH_KEYS[next];
+        saveState();
+        render();
+      }
+    }
+    function setTab(t) { state.tab = t; saveState(); render(); }
+    function setFilter(f) { state.filter = f; saveState(); render(); }
+
+    // Item Edit / Confirm Modal
+    function openItemModal(id) {
+      const tx = state.transactions.find(x => x.id === id);
+      if (!tx) return;
+      activeModalTxId = id;
+      const isGone = !!state.checked[id];
+      document.getElementById('itemModalHeader').textContent = isGone ? 'Currently Marked Gone' : 'Left to Go';
+      document.getElementById('itemModalTitle').value = tx.title;
+      document.getElementById('itemModalDate').value = tx.date;
+      document.getElementById('itemModalType').value = tx.type;
+      document.getElementById('itemModalAmount').value = Number(tx.amount).toFixed(2);
+      document.getElementById('itemModalCategory').value = tx.category || 'General';
+      document.getElementById('itemModalOriginal').textContent = tx.origAmount !== undefined ? `Original scheduled amount: ${gbp(tx.origAmount)}` : 'Custom row';
+      document.getElementById('itemModalPrimaryBtn').textContent = isGone ? 'Save & Keep Gone' : 'Save & Mark Gone';
+      document.getElementById('itemModalUntickBtn').classList.toggle('hidden', !isGone);
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      activeModalTxId = null;
+      document.getElementById('itemModal').classList.add('hidden');
+    }
+
+    function saveItemModal(markGone) {
+      if (!activeModalTxId) return;
+      const tx = state.transactions.find(x => x.id === activeModalTxId);
+      if (!tx) return;
+      const title = document.getElementById('itemModalTitle').value.trim();
+      const date = document.getElementById('itemModalDate').value;
+      const type = document.getElementById('itemModalType').value;
+      const amount = parseFloat(document.getElementById('itemModalAmount').value);
+      const category = document.getElementById('itemModalCategory').value.trim() || 'General';
+      if (title) tx.title = title;
+      if (date) { tx.date = date; tx.month = date.slice(0, 7); }
+      tx.type = type === 'in' ? 'in' : 'out';
+      if (!isNaN(amount) && amount >= 0) tx.amount = amount;
+      tx.category = category;
+      if (markGone) state.checked[activeModalTxId] = true;
+      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+      saveState();
+      closeItemModal();
+      render();
+    }
+
+    function untickItemModal() {
+      if (!activeModalTxId) return;
+      delete state.checked[activeModalTxId];
+      saveState();
+      closeItemModal();
+      render();
+    }
+
+    function deleteItemModal() {
+      if (!activeModalTxId) return;
+      if (!confirm('Delete this row permanently?')) return;
+      state.transactions = state.transactions.filter(x => x.id !== activeModalTxId);
+      delete state.checked[activeModalTxId];
+      saveState();
+      closeItemModal();
+      render();
+    }
+
+    // Add New Row Modal
+    function openAddRowModal() {
+      document.getElementById('newRowTitle').value = '';
+      document.getElementById('newRowDate').value = `${state.month}-01`;
+      document.getElementById('newRowType').value = 'out';
+      document.getElementById('newRowAmount').value = '';
+      document.getElementById('newRowCategory').value = 'Custom';
+      document.getElementById('newRowGone').checked = false;
+      document.getElementById('addRowModal').classList.remove('hidden');
+    }
+    function closeAddRowModal() { document.getElementById('addRowModal').classList.add('hidden'); }
+    function saveNewRow() {
+      const title = document.getElementById('newRowTitle').value.trim();
+      const date = document.getElementById('newRowDate').value || `${state.month}-01`;
+      const type = document.getElementById('newRowType').value;
+      const amount = parseFloat(document.getElementById('newRowAmount').value);
+      const category = document.getElementById('newRowCategory').value.trim() || 'Custom';
+      if (!title || isNaN(amount) || amount < 0) return;
+      const id = 'custom-' + Date.now();
+      state.transactions.push({ id, month: date.slice(0, 7), date, title, category, type, amount, origAmount: amount, isCustom: true });
+      if (document.getElementById('newRowGone').checked) state.checked[id] = true;
+      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+      saveState();
+      closeAddRowModal();
+      render();
+    }
+
+    // Start Balance Modal
+    function openBalanceModal() {
+      document.getElementById('balanceModalMonth').textContent = formatMonthLabel(state.month);
+      document.getElementById('startBalanceInput').value = (state.startBalances[state.month] || 0).toFixed(2);
+      document.getElementById('balanceModal').classList.remove('hidden');
+    }
+    function closeBalanceModal() { document.getElementById('balanceModal').classList.add('hidden'); }
+    function saveStartBalance() {
+      const val = parseFloat(document.getElementById('startBalanceInput').value);
+      state.startBalances[state.month] = isNaN(val) ? 0 : val;
+      saveState(); closeBalanceModal(); render();
+    }
+
+    // Log Modal
+    function openLogModal() {
+      const sel = document.getElementById('logWeek');
+      sel.innerHTML = getWeeksForMonth(state.month).map(w => `<option value="${w}">${w}</option>`).join('');
+      document.getElementById('logDesc').value = '';
+      document.getElementById('logAmount').value = '';
+      document.getElementById('logModal').classList.remove('hidden');
+    }
+    function closeLogModal() { document.getElementById('logModal').classList.add('hidden'); }
+    function saveLogEntry() {
+      const desc = document.getElementById('logDesc').value.trim();
+      const amt = parseFloat(document.getElementById('logAmount').value);
+      if (!desc || isNaN(amt) || amt <= 0) return;
+      state.logs.unshift({
+        id: 'log-' + Date.now(),
+        month: state.month,
+        week: document.getElementById('logWeek').value,
+        category: document.getElementById('logCategory').value,
+        desc,
+        amount: amt,
+        user: state.user,
+        date: new Date().toLocaleDateString('en-GB')
+      });
+      saveState(); closeLogModal(); render();
+    }
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState(); render();
+    }
+
+    // Goal Modal
+    function openGoalModal() {
+      document.getElementById('goalNameInput').value = state.goal.name || 'Savings Target';
+      document.getElementById('goalAmountInput').value = state.goal.amount || 2000;
+      document.getElementById('goalStartInput').value = state.goal.startDate || '2027-01-01';
+      document.getElementById('goalEndInput').value = state.goal.endDate || '2027-03-25';
+      document.getElementById('goalModal').classList.remove('hidden');
+    }
+    function closeGoalModal() { document.getElementById('goalModal').classList.add('hidden'); }
+    function saveGoalSettings() {
+      const name = document.getElementById('goalNameInput').value.trim() || 'Savings Target';
+      const amount = parseFloat(document.getElementById('goalAmountInput').value);
+      const startDate = document.getElementById('goalStartInput').value || '2027-01-01';
+      const endDate = document.getElementById('goalEndInput').value || '2027-03-25';
+      state.goal = { name, amount: (!isNaN(amount) && amount > 0) ? amount : 2000, startDate, endDate };
+      saveState(); closeGoalModal(); render();
+    }
+
+    // Sync / Backup Modal
+    function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
+    function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'team-stephens-budget-backup.json';
+      a.click();
+    }
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const def = getDefaultState();
+          state = { ...def, ...parsed, goal: { ...def.goal, ...(parsed.goal || {}) } };
+          saveState(); closeSyncModal(); render();
+        } catch (err) { alert('Invalid backup file.'); }
+      };
+      reader.readAsText(file);
+    }
+    function resetToDefaults() {
+      if (!confirm('Reset all months, custom rows, and targets back to the original defaults?')) return;
+      state = getDefaultState();
+      saveState(); closeSyncModal(); render();
+    }
+
+    function renderCashFlow(monthTxs, startBal, monthLogs) {
+      let inGone = 0, inLeft = 0, outGone = 0, outLeft = 0;
+      monthTxs.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        const gone = !!state.checked[tx.id];
+        if (tx.type === 'in') { if (gone) inGone += amt; else inLeft += amt; }
+        else { if (gone) outGone += amt; else outLeft += amt; }
+      });
+      const logsTotal = monthLogs.reduce((s, l) => s + l.amount, 0);
+      const liveBal = startBal + inGone - outGone - logsTotal;
+      const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - logsTotal;
+
+      const filtered = monthTxs.filter(tx => {
+        const gone = !!state.checked[tx.id];
+        if (state.filter === 'left') return !gone;
+        if (state.filter === 'gone') return gone;
+        if (state.filter === 'in') return tx.type === 'in';
+        if (state.filter === 'out') return tx.type === 'out';
+        return true;
+      });
+
+      const pills = [
+        { key: 'all', label: `All (${monthTxs.length})` },
+        { key: 'left', label: 'Left to Go' },
+        { key: 'gone', label: 'Gone' },
+        { key: 'in', label: 'Incomings' },
+        { key: 'out', label: 'Outgoings' }
+      ];
+
+      return `
+        <section class="bg-[#0b172a] text-white rounded-2xl p-4 shadow-md space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Bank Balance</p>
+              <p class="text-3xl font-bold mt-0.5">${gbp(liveBal)}</p>
+              <p class="text-xs text-emerald-400 mt-1">Projected End: <span class="font-bold">${gbp(projectedEnd)}</span></p>
+            </div>
+            <button onclick="openBalanceModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Start: ${gbp(startBal)}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-emerald-200">In Gone</span><span class="font-bold text-emerald-300">+${gbp(inGone)}</span></div>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">In Left</span><span class="font-bold">+${gbp(inLeft)}</span></div>
+            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + logsTotal)}</span></div>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">Out Left</span><span class="font-bold">-${gbp(outLeft)}</span></div>
+          </div>
+        </section>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${p.label}</button>`).join('')}
+        </div>
+
+        <p class="text-[11px] text-slate-500 px-1">Tap any row to edit date, description, amount, or delete. Use <strong>+ Row</strong> above to add new items.</p>
+
+        <section class="space-y-2">
+          ${filtered.map(tx => {
+            const gone = !!state.checked[tx.id];
+            const changed = tx.origAmount !== undefined && Math.abs(tx.amount - tx.origAmount) > 0.009;
+            return `
+              <button onclick="openItemModal('${tx.id}')" class="w-full text-left bg-white rounded-xl p-3 border ${gone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${gone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
+                    ${gone ? '✓' : ''}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${tx.title}</p>
+                    <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${tx.category}</p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600' : 'text-slate-900'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
+                  ${changed ? `<p class="text-[10px] text-slate-400 line-through">${gbp(tx.origAmount)}</p>` : `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
+                </div>
+              </button>`;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderWeeklyPot(monthLogs) {
+      const weeks = getWeeksForMonth(state.month);
+      return `
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h2 class="text-base font-bold">Weekly Shopping & Eating Out (£100/wk)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tap <strong>+ Log</strong> in the top bar to record spend against any week in ${formatMonthLabel(state.month)}.</p>
+          <div class="mt-4 space-y-3">
+            ${weeks.map(w => {
+              const spent = monthLogs.filter(l => l.category === 'Weekly Pot' && l.week === w).reduce((s, l) => s + l.amount, 0);
+              const pct = Math.min(100, (spent / 100) * 100);
+              const over = spent > 100;
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span>${w}</span>
+                    <span class="${over ? 'text-rose-600' : 'text-emerald-700'}">${gbp(spent)} / £100.00</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1">${over ? 'Over budget by ' + gbp(spent - 100) : gbp(100 - spent) + ' left'}</p>
+                </div>`;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGoal() {
+      const g = state.goal;
+      const inWindow = state.transactions.filter(tx => tx.date >= g.startDate && tx.date <= g.endDate);
+      const totalIn = inWindow.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount), 0);
+      const totalOut = inWindow.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount), 0);
+      const windowMonths = new Set(inWindow.map(t => t.month));
+      const manual = state.logs.filter(l => windowMonths.has(l.month)).reduce((s, l) => s + l.amount, 0);
+      const surplus = totalIn - totalOut - manual;
+      const pct = Math.max(0, Math.min(100, Math.round((surplus / g.amount) * 100)));
+      const dash = 220;
+      const offset = dash - (dash * pct) / 100;
+
+      return `
+        <section class="bg-[#0b172a] text-white rounded-2xl p-5 shadow-md space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">${g.name}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${g.startDate} → ${g.endDate}</p>
+            </div>
+            <button onclick="openGoalModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Edit Target</button>
+          </div>
+          <div class="flex items-center gap-5">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="35" fill="none" stroke="#1e293b" stroke-width="8"/>
+                <circle cx="40" cy="40" r="35" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-lg font-bold">${pct}%</span>
+                <span class="text-[10px] text-slate-400">of target</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-400 font-semibold">Projected Surplus</p>
+              <p class="text-2xl font-bold mt-0.5">${gbp(surplus)}</p>
+              <p class="text-xs text-slate-300 mt-1">Target: <strong>${gbp(g.amount)}</strong></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+          <div class="flex justify-between"><span>Total Incomings in Window</span><span class="font-bold text-emerald-600">+${gbp(totalIn)}</span></div>
+          <div class="flex justify-between"><span>Total Scheduled Outgoings</span><span class="font-bold text-slate-900">-${gbp(totalOut)}</span></div>
+          <div class="flex justify-between"><span>Manual Logs (Months in Window)</span><span class="font-bold text-rose-600">-${gbp(manual)}</span></div>
+          <hr class="border-slate-200 my-1" />
+          <div class="flex justify-between text-sm"><span class="font-bold text-slate-900">Gap / Remaining</span><span class="font-bold ${surplus >= g.amount ? 'text-emerald-600' : 'text-rose-600'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span></div>
+        </section>
+
+        <p class="text-[11px] text-slate-500 px-1">Note: Council Tax (£214) is automatically set to <strong>£0 in Feb &amp; Mar</strong> and <strong>added back in from Apr onwards</strong>. Tap <strong>Edit Target</strong> above anytime after March to set your new goal and dates.</p>
+      `;
+    }
+
+    function renderLog(monthLogs) {
+      if (!monthLogs.length) {
+        return `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">No manual entries logged for ${formatMonthLabel(state.month)} yet. Tap <strong>+ Log</strong> in the header to add one.</div>`;
+      }
+      return `
+        <section class="space-y-2">
+          ${monthLogs.map(l => `
+            <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-slate-900">${l.desc}</p>
+                <p class="text-[11px] text-slate-500">${l.category} • ${l.week} • ${l.user}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">-${gbp(l.amount)}</span>
+                <button onclick="deleteLog('${l.id}')" class="text-xs text-rose-500 hover:text-rose-700 px-1.5 py-0.5 rounded">Delete</button>
+              </div>
+            </div>`).join('')}
+        </section>
+      `;
+    }
+
+    function render() {
+      const sel = document.getElementById('monthSelect');
+      sel.innerHTML = MONTH_KEYS.map(mk => `<option value="${mk}" ${mk === state.month ? 'selected' : ''}>${formatMonthLabel(mk)}</option>`).join('');
+
+      document.getElementById('userAnthony').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Anthony' ? 'bg-emerald-500 text-white' : 'text-slate-300');
+      document.getElementById('userLaura').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Laura' ? 'bg-emerald-500 text-white' : 'text-slate-300');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition ' + (btn.dataset.tab === state.tab ? 'bg-emerald-500/20 text-emerald-300 font-semibold' : 'text-slate-400');
+      });
+
+      const monthTxs = state.transactions.filter(tx => tx.month === state.month);
+      const monthLogs = state.logs.filter(l => l.month === state.month);
+      const startBal = state.startBalances[state.month] || 0;
+      const main = document.getElementById('mainContent');
+
+      if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal, monthLogs);
+      else if (state.tab === 'weekly') main.innerHTML = renderWeeklyPot(monthLogs);
+      else if (state.tab === 'goal') main.innerHTML = renderGoal();
+      else main.innerHTML = renderLog(monthLogs);
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
