@@ -138,7 +138,7 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="newRowTitle" type="text" placeholder="e.g. Car Insurance, Overtime, Birthday" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="newRowTitle" type="text" placeholder="e.g. Mortgage 2, Gas & Electric, Overtime" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -266,7 +266,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v1';
+    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v2';
 
     const MONTH_KEYS = [
       '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
@@ -301,7 +301,6 @@
       let cur = new Date(sy, sm - 1, sd);
       const end = new Date(ey, em - 1, ed);
       const minDate = new Date(2027, 0, 1);
-      let idx = 1;
       while (cur <= end) {
         if (cur >= minDate) {
           const iso = toISO(cur);
@@ -318,7 +317,6 @@
           });
         }
         cur.setDate(cur.getDate() + stepDays);
-        idx++;
       }
       return items;
     }
@@ -327,19 +325,23 @@
       const txs = [];
       const END = '2028-04-30';
 
-      // Monthly items (Jan 2027 - Apr 2028)
       MONTH_KEYS.forEach(mk => {
         const [y, m] = mk.split('-').map(Number);
-        // BT Wages - 1st of month
+
+        // Incomings
         txs.push({ id: `wages-${mk}`, month: mk, date: `${mk}-01`, title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
-        // Laura Pension - 18th of month
         txs.push({ id: `pen-${mk}`, month: mk, date: `${mk}-18`, title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
-        // DVC Dues - 1st of month
+
+        // Mortgages, Loans, Credit Card & DVC Dues
+        txs.push({ id: `mort-${mk}`, month: mk, date: `${mk}-01`, title: 'Mortgages (x2 combined)', category: 'Housing', type: 'out', amount: 1288.85, origAmount: 1288.85, isCustom: false });
+        txs.push({ id: `zopa-${mk}`, month: mk, date: `${mk}-28`, title: 'Zopa Loan', category: 'Loans', type: 'out', amount: 719.19, origAmount: 719.19, isCustom: false });
         txs.push({ id: `dvc-${mk}`, month: mk, date: `${mk}-01`, title: 'DVC Dues', category: 'Bills', type: 'out', amount: 100.00, origAmount: 100.00, isCustom: false });
 
-        // Council Tax: £214 in Jan 2027, £0 in Feb & Mar 2027, BACK ON from Apr 2027 through Jan 2028, £0 Feb/Mar 2028, £214 Apr 2028
-        const isFebOrMar = (m === 2 || m === 3);
-        if (!isFebOrMar) {
+        const vmAmt = (mk === '2027-01') ? 185.00 : 100.00;
+        txs.push({ id: `vm-${mk}`, month: mk, date: `${mk}-04`, title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, isCustom: false });
+
+        // Council Tax: £214 in Jan 2027, £0 in Feb & Mar 2027, added back in from Apr 2027 onwards (except Feb/Mar 2028)
+        if (m !== 2 && m !== 3) {
           txs.push({ id: `ct-${mk}`, month: mk, date: `${mk}-01`, title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
         }
       });
@@ -347,13 +349,13 @@
       // One-off Jan 2027
       txs.push({ id: 'atd-2027-01', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, isCustom: false });
 
-      // Recurring Benefits (exact anchor dates)
+      // Recurring Benefits
       txs.push(...generateRecurring('pip', '2026-11-05', 28, END, 'DWP PIP', 'Income', 'in', 778.40));
       txs.push(...generateRecurring('dla', '2026-11-23', 28, END, 'DWP DLA', 'Income', 'in', 589.60));
       txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA', 'Income', 'in', 253.54));
       txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20));
 
-      // Recurring Outgoings (exact anchor dates)
+      // Recurring Outgoings
       txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Sunflower Maths)', 'Education', 'out', 35.00));
       txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)', 'Home', 'out', 51.00));
       txs.push(...generateRecurring('gousto',  '2026-12-17', 7,  END, 'Weekly Meal Shop', 'Food', 'out', 70.00));
@@ -443,7 +445,6 @@
     function setTab(t) { state.tab = t; saveState(); render(); }
     function setFilter(f) { state.filter = f; saveState(); render(); }
 
-    // Item Edit / Confirm Modal
     function openItemModal(id) {
       const tx = state.transactions.find(x => x.id === id);
       if (!tx) return;
@@ -505,7 +506,6 @@
       render();
     }
 
-    // Add New Row Modal
     function openAddRowModal() {
       document.getElementById('newRowTitle').value = '';
       document.getElementById('newRowDate').value = `${state.month}-01`;
@@ -532,7 +532,6 @@
       render();
     }
 
-    // Start Balance Modal
     function openBalanceModal() {
       document.getElementById('balanceModalMonth').textContent = formatMonthLabel(state.month);
       document.getElementById('startBalanceInput').value = (state.startBalances[state.month] || 0).toFixed(2);
@@ -545,7 +544,6 @@
       saveState(); closeBalanceModal(); render();
     }
 
-    // Log Modal
     function openLogModal() {
       const sel = document.getElementById('logWeek');
       sel.innerHTML = getWeeksForMonth(state.month).map(w => `<option value="${w}">${w}</option>`).join('');
@@ -575,7 +573,6 @@
       saveState(); render();
     }
 
-    // Goal Modal
     function openGoalModal() {
       document.getElementById('goalNameInput').value = state.goal.name || 'Savings Target';
       document.getElementById('goalAmountInput').value = state.goal.amount || 2000;
@@ -593,7 +590,6 @@
       saveState(); closeGoalModal(); render();
     }
 
-    // Sync / Backup Modal
     function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
     function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
     function exportData() {
@@ -777,7 +773,7 @@
           <div class="flex justify-between text-sm"><span class="font-bold text-slate-900">Gap / Remaining</span><span class="font-bold ${surplus >= g.amount ? 'text-emerald-600' : 'text-rose-600'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span></div>
         </section>
 
-        <p class="text-[11px] text-slate-500 px-1">Note: Council Tax (£214) is automatically set to <strong>£0 in Feb &amp; Mar</strong> and <strong>added back in from Apr onwards</strong>. Tap <strong>Edit Target</strong> above anytime after March to set your new goal and dates.</p>
+        <p class="text-[11px] text-slate-500 px-1">Note: Council Tax (£214) is £0 in Feb &amp; Mar and added back from Apr onwards. Tap <strong>Edit Target</strong> above anytime to change your goal amount or dates.</p>
       `;
     }
 
