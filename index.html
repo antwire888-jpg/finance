@@ -55,15 +55,20 @@
         <button onclick="stepMonth(1)" class="w-8 h-9 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center text-slate-200 font-bold shrink-0">›</button>
       </div>
 
-      <!-- Top Navigation Tabs -->
-      <nav class="grid grid-cols-4 gap-1 text-[11px] font-medium">
+      <!-- Top Navigation Tabs (5 Tabs) -->
+      <nav class="grid grid-cols-5 gap-1 text-[10px] font-medium">
         <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
           <span>Cash Flow</span>
         </button>
         <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span>Weekly Pot</span>
+          <span>Shop Pot</span>
+        </button>
+        <button onclick="setTab('variance')" data-tab="variance" class="tab-btn relative flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Changes</span>
+          <span id="changesBadge" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
         <button onclick="setTab('goal')" data-tab="goal" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
@@ -203,7 +208,7 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's top-up, takeaway, Costco" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's, Morrisons, Lidl, Costco" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -212,18 +217,18 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-          <select id="logCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="Weekly Pot">Weekly Pot (£100/wk cap)</option>
-            <option value="Costco">Costco (£150/mo cap)</option>
+          <select id="logCategory" onchange="toggleLogWeekVisibility()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Weekly Shopping">Weekly Shopping (£170/wk)</option>
+            <option value="Costco">Costco (£150/mo)</option>
             <option value="Unbudgeted">Unbudgeted (extra spend)</option>
           </select>
         </div>
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Week (for Weekly Pot)</label>
+      <div id="logWeekWrap">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Week (for Weekly Shopping)</label>
         <select id="logWeek" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
       </div>
-      <p class="text-[11px] text-slate-500">Weekly Pot &amp; Costco are already budgeted in Cash Flow—only overspend above cap or Unbudgeted spend reduces your Projected End.</p>
+      <p class="text-[11px] text-slate-500">Weekly Shopping (£170/wk) &amp; Costco (£150/mo) are budgeted in Cash Flow. Overspend above cap or Unbudgeted items immediately show in the <strong>Changes</strong> tracker.</p>
       <button onclick="saveLogEntry()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm mt-1">Add to Log</button>
     </div>
   </div>
@@ -264,7 +269,7 @@
         <h3 class="text-base font-bold">Household Backup &amp; Reset</h3>
         <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
-      <p class="text-xs text-slate-600">All 16 months, edits, custom rows, and targets save automatically in this browser. Use <strong>Export Backup</strong> to share a snapshot with Laura's phone.</p>
+      <p class="text-xs text-slate-600">All 16 months, start-of-month baselines, edits, custom rows, and targets save automatically in this browser. Use <strong>Export Backup</strong> to share a snapshot with Laura's phone.</p>
       <div class="flex gap-2">
         <button onclick="exportData()" class="flex-1 bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-xs">Export Backup (.json)</button>
         <label class="flex-1 bg-slate-100 text-slate-800 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer border border-slate-200">
@@ -277,7 +282,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v3_full';
+    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v4_variance';
+    const WEEKLY_SHOP_CAP = 170.00;
+    const COSTCO_CAP = 150.00;
 
     const MONTH_KEYS = [
       '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
@@ -310,6 +317,10 @@
     function formatMonthLabel(mk) {
       const [y, m] = mk.split('-').map(Number);
       return `${MONTH_NAMES[m - 1]} ${y}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function generateRecurring(series, startISO, stepDays, endISO, title, category, type, amount) {
@@ -356,7 +367,7 @@
       { series: 'zurich',    day: 1,  title: 'Zurich Insurance',           category: 'Insurance',     amount: 75.44 },
       { series: 'homeins',   day: 1,  title: 'Nationwide Home Insurance',  category: 'Insurance',     amount: 102.21 },
       { series: 'octopus',   day: 1,  title: 'Octopus Energy',             category: 'Utilities',     amount: 218.41 },
-      // 5th of month (Council Tax handled separately below so Feb/Mar are £0 and Apr+ is £214)
+      // 5th of month (Council Tax handled separately: £0 in Feb & Mar, £214 Apr onwards)
       { series: 'ee1',       day: 5,  title: 'EE',                         category: 'Bills',         amount: 31.50 },
       { series: 'postcode',  day: 5,  title: 'Postcode Lottery',           category: 'Subscriptions', amount: 12.50 },
       { series: 'nhsbsa1',   day: 5,  title: 'NHSBSA (1st)',               category: 'Health',        amount: 11.45 },
@@ -371,7 +382,7 @@
       { series: 'manypets',  day: 16, title: 'ManyPets',                   category: 'Pets',          amount: 66.59 },
       { series: 'nhsbsa2',   day: 16, title: 'NHSBSA (2nd)',               category: 'Health',        amount: 11.45 },
       // 19th–30th of month
-      { series: 'costco',    day: 19, title: 'Costco (Monthly Cap)',       category: 'Food',          amount: 150.00 },
+      { series: 'costco',    day: 19, title: 'Costco (Monthly Cap)',       category: 'Food',          amount: COSTCO_CAP },
       { series: 'ring',      day: 24, title: 'Ring',                       category: 'Subscriptions', amount: 4.99 },
       { series: 'zopa',      day: 28, title: 'Zopa Loan',                  category: 'Loans',         amount: 719.19 },
       { series: 'netflix',   day: 28, title: 'Netflix',                    category: 'Subscriptions', amount: 20.99 },
@@ -390,7 +401,7 @@
         txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1), title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
         txs.push({ id: `pen-${mk}`, series: 'pen', month: mk, date: clampDate(mk, 18), title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
 
-        // All Fixed Monthly Direct Debits & Bills
+        // Fixed Monthly Direct Debits & Bills
         MONTHLY_FIXED.forEach(item => {
           txs.push({
             id: `${item.series}-${mk}`,
@@ -406,11 +417,11 @@
           });
         });
 
-        // Virgin Money Credit Card DD: £185 in Jan 2027, £100/mo from Feb 2027 onwards (4th)
+        // Virgin Money DD: £185 Jan 2027, £100/mo from Feb 2027 onwards
         const vmAmt = (mk === '2027-01') ? 185.00 : 100.00;
         txs.push({ id: `vm-${mk}`, series: 'vm', month: mk, date: clampDate(mk, 4), title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, isCustom: false });
 
-        // Council Tax: £214 on 5th (Jan 2027, then £0 in Feb & Mar 2027, back ON from Apr 2027 - Jan 2028, £0 Feb & Mar 2028, £214 Apr 2028)
+        // Council Tax: £214 on 5th (£0 in Feb & Mar, back ON from Apr onwards)
         if (m !== 2 && m !== 3) {
           txs.push({ id: `ct-${mk}`, series: 'ct', month: mk, date: clampDate(mk, 5), title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
         }
@@ -425,41 +436,70 @@
       txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA', 'Income', 'in', 253.54));
       txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20));
 
-      // Recurring Weekly / Biweekly Outgoings
+      // Recurring Weekly / Biweekly Outgoings (Weekly Shopping £170/wk; Costco £150/mo)
       txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Sunflower Maths)', 'Education', 'out', 35.00));
       txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)', 'Home', 'out', 51.00));
-      txs.push(...generateRecurring('gousto',  '2026-12-17', 7,  END, 'Weekly Meal Shop / Gousto', 'Food', 'out', 70.00));
       txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money', 'Family', 'out', 10.00));
-      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping & Eating Out Pot', 'Food', 'out', 100.00));
+      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping', 'Food', 'out', WEEKLY_SHOP_CAP));
 
       return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
     }
 
-    function getWeeksForMonth(mk) {
+    function buildBaselinesFromTransactions(txs) {
+      const baselines = {};
+      MONTH_KEYS.forEach(mk => {
+        baselines[mk] = txs
+          .filter(t => t.month === mk)
+          .map(t => ({
+            id: t.id,
+            series: t.series || null,
+            date: t.date,
+            title: t.title,
+            category: t.category,
+            type: t.type,
+            amount: Number(t.amount)
+          }));
+      });
+      return baselines;
+    }
+
+    function getShoppingWeeksForMonth(mk) {
+      const shopTxs = state.transactions
+        .filter(t => t.month === mk && t.series === 'shoppot')
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (shopTxs.length) {
+        return shopTxs.map((t, i) => ({
+          key: t.id,
+          txId: t.id,
+          label: `Wk ${i + 1} (${formatDayLabel(t.date)})`,
+          budget: Number(t.amount)
+        }));
+      }
       const [y, m] = mk.split('-').map(Number);
-      const lastDay = new Date(y, m, 0).getDate();
       const mon = MONTH_NAMES[m - 1];
-      const weeks = [
-        `Wk 1 (1-7 ${mon})`,
-        `Wk 2 (8-14 ${mon})`,
-        `Wk 3 (15-21 ${mon})`,
-        `Wk 4 (22-28 ${mon})`
-      ];
-      if (lastDay > 28) weeks.push(`Wk 5 (29-${lastDay} ${mon})`);
-      return weeks;
+      return [1, 2, 3, 4].map(i => ({
+        key: `${mk}-wk${i}`,
+        txId: null,
+        label: `Wk ${i} (${mon})`,
+        budget: WEEKLY_SHOP_CAP
+      }));
     }
 
     function getDefaultState() {
       const startBalances = {};
       MONTH_KEYS.forEach(mk => { startBalances[mk] = 0; });
+      const txs = buildDefaultTransactions();
       return {
         user: 'Anthony',
         month: '2027-01',
         tab: 'cashflow',
         filter: 'all',
+        varFilter: 'all',
         search: '',
         startBalances,
-        transactions: buildDefaultTransactions(),
+        transactions: txs,
+        baselines: buildBaselinesFromTransactions(txs),
+        baselineMeta: {},
         checked: {},
         logs: [],
         goal: {
@@ -483,6 +523,8 @@
           goal: { ...def.goal, ...(parsed.goal || {}) },
           startBalances: { ...def.startBalances, ...(parsed.startBalances || {}) },
           transactions: Array.isArray(parsed.transactions) && parsed.transactions.length ? parsed.transactions : def.transactions,
+          baselines: { ...def.baselines, ...(parsed.baselines || {}) },
+          baselineMeta: parsed.baselineMeta || {},
           checked: parsed.checked || {},
           logs: Array.isArray(parsed.logs) ? parsed.logs : []
         };
@@ -505,16 +547,240 @@
 
     function getExtraLogImpact(mk) {
       const mLogs = state.logs.filter(l => l.month === mk);
-      const unbudgeted = mLogs.filter(l => l.category === 'Unbudgeted').reduce((s, l) => s + l.amount, 0);
-      const costcoSpent = mLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + l.amount, 0);
-      const costcoOver = Math.max(0, costcoSpent - 150);
-      const weeks = getWeeksForMonth(mk);
+      const unbudgetedItems = mLogs.filter(l => l.category === 'Unbudgeted');
+      const unbudgeted = unbudgetedItems.reduce((s, l) => s + Number(l.amount), 0);
+
+      const costcoTx = state.transactions.find(t => t.month === mk && t.series === 'costco');
+      const costcoBudget = costcoTx ? Number(costcoTx.amount) : COSTCO_CAP;
+      const costcoSpent = mLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + Number(l.amount), 0);
+      const costcoOver = Math.max(0, costcoSpent - costcoBudget);
+
+      const weeks = getShoppingWeeksForMonth(mk);
+      const potOvers = [];
       let potOver = 0;
       weeks.forEach(w => {
-        const wSpent = mLogs.filter(l => l.category === 'Weekly Pot' && l.week === w).reduce((s, l) => s + l.amount, 0);
-        if (wSpent > 100) potOver += (wSpent - 100);
+        const wSpent = mLogs.filter(l => l.category === 'Weekly Shopping' && l.weekKey === w.key).reduce((s, l) => s + Number(l.amount), 0);
+        if (wSpent > w.budget + 0.005) {
+          const over = wSpent - w.budget;
+          potOver += over;
+          potOvers.push({ label: w.label, spent: wSpent, budget: w.budget, over });
+        }
       });
-      return { unbudgeted, costcoOver, potOver, extraTotal: unbudgeted + costcoOver + potOver };
+
+      return { unbudgetedItems, unbudgeted, costcoSpent, costcoBudget, costcoOver, potOvers, potOver, extraTotal: unbudgeted + costcoOver + potOver };
+    }
+
+    function computeMonthVariance(mk) {
+      const baseRows = state.baselines[mk] || [];
+      const currRows = state.transactions.filter(t => t.month === mk);
+      const baseMap = new Map(baseRows.map(r => [r.id, r]));
+      const currMap = new Map(currRows.map(r => [r.id, r]));
+
+      let baselineIn = 0, baselineOut = 0;
+      baseRows.forEach(r => { if (r.type === 'in') baselineIn += Number(r.amount); else baselineOut += Number(r.amount); });
+
+      let currentIn = 0, currentOut = 0;
+      currRows.forEach(r => { if (r.type === 'in') currentIn += Number(r.amount); else currentOut += Number(r.amount); });
+
+      const extra = getExtraLogImpact(mk);
+      const changes = [];
+
+      currRows.forEach(curr => {
+        const base = baseMap.get(curr.id);
+        const currAmt = Number(curr.amount);
+        if (!base) {
+          const netDelta = curr.type === 'in' ? currAmt : -currAmt;
+          changes.push({
+            id: curr.id,
+            txId: curr.id,
+            status: 'Added',
+            title: curr.title,
+            category: curr.category || 'Custom',
+            type: curr.type,
+            date: curr.date,
+            baseAmt: 0,
+            currAmt,
+            netDelta,
+            spendDelta: curr.type === 'out' ? currAmt : 0,
+            incomeDelta: curr.type === 'in' ? currAmt : 0,
+            note: 'Added since start of month'
+          });
+        } else {
+          const baseAmt = Number(base.amount);
+          const baseSigned = base.type === 'in' ? baseAmt : -baseAmt;
+          const currSigned = curr.type === 'in' ? currAmt : -currAmt;
+          const netDelta = currSigned - baseSigned;
+          const metaChanged = (curr.date !== base.date) || (curr.title !== base.title) || (curr.type !== base.type);
+          if (Math.abs(netDelta) > 0.005 || metaChanged) {
+            const notes = [];
+            if (curr.date !== base.date) notes.push(`Date: ${formatDayLabel(base.date)} → ${formatDayLabel(curr.date)}`);
+            if (curr.title !== base.title) notes.push(`Renamed from "${base.title}"`);
+            if (curr.type !== base.type) notes.push(`Type changed to ${curr.type === 'in' ? 'Incoming' : 'Outgoing'}`);
+            changes.push({
+              id: curr.id,
+              txId: curr.id,
+              status: Math.abs(netDelta) > 0.005 ? 'Edited' : 'Date/Name',
+              title: curr.title,
+              category: curr.category || base.category || 'General',
+              type: curr.type,
+              date: curr.date,
+              baseAmt,
+              currAmt,
+              netDelta,
+              spendDelta: (curr.type === 'out' && base.type === 'out') ? (currAmt - baseAmt) : (curr.type === 'out' ? currAmt : (base.type === 'out' ? -baseAmt : 0)),
+              incomeDelta: (curr.type === 'in' && base.type === 'in') ? (currAmt - baseAmt) : (curr.type === 'in' ? currAmt : (base.type === 'in' ? -baseAmt : 0)),
+              note: notes.join(' • ')
+            });
+          }
+        }
+      });
+
+      baseRows.forEach(base => {
+        if (!currMap.has(base.id)) {
+          const baseAmt = Number(base.amount);
+          const netDelta = base.type === 'out' ? baseAmt : -baseAmt;
+          changes.push({
+            id: base.id,
+            txId: null,
+            status: 'Removed',
+            title: base.title,
+            category: base.category || 'General',
+            type: base.type,
+            date: base.date,
+            baseAmt,
+            currAmt: 0,
+            netDelta,
+            spendDelta: base.type === 'out' ? -baseAmt : 0,
+            incomeDelta: base.type === 'in' ? -baseAmt : 0,
+            note: 'Deleted or moved to another month'
+          });
+        }
+      });
+
+      extra.unbudgetedItems.forEach(l => {
+        const amt = Number(l.amount);
+        changes.push({
+          id: l.id,
+          txId: null,
+          logId: l.id,
+          status: 'Unbudgeted',
+          title: l.desc,
+          category: 'Unbudgeted',
+          type: 'out',
+          date: l.date || '',
+          baseAmt: 0,
+          currAmt: amt,
+          netDelta: -amt,
+          spendDelta: amt,
+          incomeDelta: 0,
+          note: `Logged by ${l.user}`
+        });
+      });
+
+      if (extra.costcoOver > 0.005) {
+        changes.push({
+          id: `over-costco-${mk}`,
+          txId: null,
+          status: 'Over Cap',
+          title: 'Costco Logged Overspend',
+          category: 'Food',
+          type: 'out',
+          date: '',
+          baseAmt: extra.costcoBudget,
+          currAmt: extra.costcoSpent,
+          netDelta: -extra.costcoOver,
+          spendDelta: extra.costcoOver,
+          incomeDelta: 0,
+          note: `Logged ${gbp(extra.costcoSpent)} vs ${gbp(extra.costcoBudget)} cap`
+        });
+      }
+
+      extra.potOvers.forEach((po, idx) => {
+        changes.push({
+          id: `over-pot-${mk}-${idx}`,
+          txId: null,
+          status: 'Over Cap',
+          title: `Weekly Shopping Over Cap — ${po.label}`,
+          category: 'Food',
+          type: 'out',
+          date: '',
+          baseAmt: po.budget,
+          currAmt: po.spent,
+          netDelta: -po.over,
+          spendDelta: po.over,
+          incomeDelta: 0,
+          note: `Logged ${gbp(po.spent)} vs ${gbp(po.budget)} cap`
+        });
+      });
+
+      let spentMore = 0, spentLess = 0, incomeMore = 0, incomeLess = 0;
+      const catMap = {};
+      changes.forEach(c => {
+        if (c.spendDelta > 0.005) spentMore += c.spendDelta;
+        if (c.spendDelta < -0.005) spentLess += Math.abs(c.spendDelta);
+        if (c.incomeDelta > 0.005) incomeMore += c.incomeDelta;
+        if (c.incomeDelta < -0.005) incomeLess += Math.abs(c.incomeDelta);
+        if (Math.abs(c.netDelta) > 0.005) {
+          if (!catMap[c.category]) catMap[c.category] = { category: c.category, netDelta: 0, count: 0 };
+          catMap[c.category].netDelta += c.netDelta;
+          catMap[c.category].count += 1;
+        }
+      });
+
+      const categories = Object.values(catMap).sort((a, b) => Math.abs(b.netDelta) - Math.abs(a.netDelta));
+      changes.sort((a, b) => Math.abs(b.netDelta) - Math.abs(a.netDelta));
+
+      const baselineNet = baselineIn - baselineOut;
+      const currentNet = currentIn - currentOut - extra.extraTotal;
+      const netDiff = currentNet - baselineNet;
+
+      return {
+        baselineIn, baselineOut, baselineNet,
+        currentIn, currentOut, extraTotal: extra.extraTotal, currentNet,
+        netDiff, spentMore, spentLess, incomeMore, incomeLess,
+        categories, changes
+      };
+    }
+
+    function lockCurrentAsBaseline() {
+      const mk = state.month;
+      if (!confirm(`Lock ${formatMonthLabel(mk)}'s current rows as the new Start-of-Month Assumptions? Current variances for this month will reset to £0.00.`)) return;
+      state.baselines[mk] = state.transactions
+        .filter(t => t.month === mk)
+        .map(t => ({
+          id: t.id,
+          series: t.series || null,
+          date: t.date,
+          title: t.title,
+          category: t.category,
+          type: t.type,
+          amount: Number(t.amount)
+        }));
+      state.baselineMeta[mk] = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      saveState();
+      render();
+    }
+
+    function resetMonthBaselineToDefault() {
+      const mk = state.month;
+      if (!confirm(`Restore ${formatMonthLabel(mk)}'s baseline back to the original default start-of-month assumptions?`)) return;
+      const defTxs = buildDefaultTransactions().filter(t => t.month === mk);
+      state.baselines[mk] = defTxs.map(t => ({
+        id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount)
+      }));
+      delete state.baselineMeta[mk];
+      saveState();
+      render();
+    }
+
+    function applyLoggedToCashFlow(txId, spentAmount) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      if (!confirm(`Update "${tx.title}" (${formatDayLabel(tx.date)}) in Cash Flow from ${gbp(tx.amount)} to your logged spend of ${gbp(spentAmount)} and mark it Gone?`)) return;
+      tx.amount = Number(spentAmount.toFixed(2));
+      state.checked[txId] = true;
+      saveState();
+      render();
     }
 
     function setUser(u) { state.user = u; saveState(); render(); }
@@ -530,6 +796,7 @@
     }
     function setTab(t) { state.tab = t; saveState(); render(); }
     function setFilter(f) { state.filter = f; saveState(); render(); }
+    function setVarFilter(f) { state.varFilter = f; saveState(); render(); }
     function setSearch(q) {
       state.search = q;
       const listEl = document.getElementById('txList');
@@ -553,6 +820,7 @@
       if (!tx) return;
       activeModalTxId = id;
       const isGone = !!state.checked[id];
+      const baseRow = (state.baselines[tx.month] || []).find(b => b.id === tx.id);
       document.getElementById('itemModalHeader').textContent = isGone ? 'Currently Marked Gone' : 'Left to Go';
       document.getElementById('itemModalTitle').value = tx.title;
       document.getElementById('itemModalDate').value = tx.date;
@@ -561,7 +829,9 @@
       document.getElementById('itemModalCategory').value = tx.category || 'General';
       document.getElementById('itemModalApplyFuture').checked = false;
       document.getElementById('itemModalApplyFutureWrap').classList.toggle('hidden', !tx.series);
-      document.getElementById('itemModalOriginal').textContent = tx.origAmount !== undefined ? `Original default amount: ${gbp(tx.origAmount)}` : 'Custom row';
+      document.getElementById('itemModalOriginal').textContent = baseRow
+        ? `Start-of-month assumption: ${gbp(baseRow.amount)} (${formatDayLabel(baseRow.date)})`
+        : 'Added after start-of-month baseline';
       document.getElementById('itemModalPrimaryBtn').textContent = isGone ? 'Save & Keep Gone' : 'Save & Mark Gone';
       document.getElementById('itemModalUntickBtn').classList.toggle('hidden', !isGone);
       document.getElementById('itemModal').classList.remove('hidden');
@@ -687,11 +957,19 @@
     }
 
     // Log Modal
-    function openLogModal() {
+    function toggleLogWeekVisibility() {
+      const cat = document.getElementById('logCategory').value;
+      document.getElementById('logWeekWrap').classList.toggle('hidden', cat !== 'Weekly Shopping');
+    }
+    function openLogModal(presetCat, presetWeekKey) {
+      const weeks = getShoppingWeeksForMonth(state.month);
       const sel = document.getElementById('logWeek');
-      sel.innerHTML = getWeeksForMonth(state.month).map(w => `<option value="${w}">${w}</option>`).join('');
+      sel.innerHTML = weeks.map(w => `<option value="${w.key}">${escapeHtml(w.label)}</option>`).join('');
       document.getElementById('logDesc').value = '';
       document.getElementById('logAmount').value = '';
+      document.getElementById('logCategory').value = presetCat || 'Weekly Shopping';
+      if (presetWeekKey) sel.value = presetWeekKey;
+      toggleLogWeekVisibility();
       document.getElementById('logModal').classList.remove('hidden');
     }
     function closeLogModal() { document.getElementById('logModal').classList.add('hidden'); }
@@ -699,11 +977,16 @@
       const desc = document.getElementById('logDesc').value.trim();
       const amt = parseFloat(document.getElementById('logAmount').value);
       if (!desc || isNaN(amt) || amt <= 0) return;
+      const cat = document.getElementById('logCategory').value;
+      const sel = document.getElementById('logWeek');
+      const weekKey = cat === 'Weekly Shopping' ? sel.value : '';
+      const weekLabel = cat === 'Weekly Shopping' && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : formatMonthLabel(state.month);
       state.logs.unshift({
         id: 'log-' + Date.now(),
         month: state.month,
-        week: document.getElementById('logWeek').value,
-        category: document.getElementById('logCategory').value,
+        weekKey,
+        week: weekLabel,
+        category: cat,
         desc,
         amount: amt,
         user: state.user,
@@ -752,20 +1035,26 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const def = getDefaultState();
-          state = { ...def, ...parsed, goal: { ...def.goal, ...(parsed.goal || {}) } };
+          state = {
+            ...def,
+            ...parsed,
+            goal: { ...def.goal, ...(parsed.goal || {}) },
+            baselines: { ...def.baselines, ...(parsed.baselines || {}) }
+          };
           saveState(); closeSyncModal(); render();
         } catch (err) { alert('Invalid backup file.'); }
       };
       reader.readAsText(file);
     }
     function resetToDefaults() {
-      if (!confirm('Reset all 16 months, custom rows, and targets back to the full default schedule?')) return;
+      if (!confirm('Reset all 16 months, baselines, custom rows, and targets back to the default schedule?')) return;
       state = getDefaultState();
       saveState(); closeSyncModal(); render();
     }
 
     function renderTxItems(monthTxs) {
       const q = (state.search || '').trim().toLowerCase();
+      const baseMap = new Map((state.baselines[state.month] || []).map(b => [b.id, b]));
       const filtered = monthTxs.filter(tx => {
         const gone = !!state.checked[tx.id];
         if (state.filter === 'left' && gone) return false;
@@ -780,7 +1069,16 @@
       }
       return filtered.map(tx => {
         const gone = !!state.checked[tx.id];
-        const changed = tx.origAmount !== undefined && Math.abs(tx.amount - tx.origAmount) > 0.009;
+        const base = baseMap.get(tx.id);
+        const diff = base ? (Number(tx.amount) - Number(base.amount)) : null;
+        const amtChanged = base && Math.abs(diff) > 0.005;
+        let diffBadge = '';
+        if (!base) {
+          diffBadge = `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">Added</span>`;
+        } else if (amtChanged) {
+          const good = (tx.type === 'out' && diff < 0) || (tx.type === 'in' && diff > 0);
+          diffBadge = `<span class="text-[10px] font-semibold ${good ? 'text-emerald-600' : 'text-rose-600'}">${diff > 0 ? '+' : ''}${gbp(diff)} vs plan</span>`;
+        }
         return `
           <div onclick="openItemModal('${tx.id}')" class="cursor-pointer w-full text-left bg-white rounded-xl p-3 border ${gone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -788,19 +1086,19 @@
                 ${gone ? '✓' : ''}
               </button>
               <div class="min-w-0">
-                <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${tx.title}</p>
-                <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${tx.category}</p>
+                <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${escapeHtml(tx.title)}</p>
+                <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${escapeHtml(tx.category)}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
               <p class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600' : 'text-slate-900'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
-              ${changed ? `<p class="text-[10px] text-slate-400 line-through">${gbp(tx.origAmount)}</p>` : `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
+              ${diffBadge || `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
             </div>
           </div>`;
       }).join('');
     }
 
-    function renderCashFlow(monthTxs, startBal) {
+    function renderCashFlow(monthTxs, startBal, variance) {
       let inGone = 0, inLeft = 0, outGone = 0, outLeft = 0;
       monthTxs.forEach(tx => {
         const amt = Number(tx.amount) || 0;
@@ -809,9 +1107,8 @@
         else { if (gone) outGone += amt; else outLeft += amt; }
       });
 
-      const extra = getExtraLogImpact(state.month);
-      const liveBal = startBal + inGone - outGone - extra.extraTotal;
-      const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - extra.extraTotal;
+      const liveBal = startBal + inGone - outGone - variance.extraTotal;
+      const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - variance.extraTotal;
 
       const pills = [
         { key: 'all', label: `All (${monthTxs.length})` },
@@ -820,6 +1117,17 @@
         { key: 'in', label: 'Incomings' },
         { key: 'out', label: 'Outgoings' }
       ];
+
+      const varText = Math.abs(variance.netDiff) < 0.005
+        ? 'On plan (£0.00 variance)'
+        : variance.netDiff > 0
+          ? `${gbp(variance.netDiff)} better off vs start of month`
+          : `${gbp(Math.abs(variance.netDiff))} worse off vs start of month`;
+      const varColor = Math.abs(variance.netDiff) < 0.005
+        ? 'bg-slate-800/80 border-slate-700 text-slate-300'
+        : variance.netDiff > 0
+          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+          : 'bg-rose-500/15 border-rose-500/30 text-rose-300';
 
       return `
         <section class="bg-[#0b172a] text-white rounded-2xl p-4 shadow-md space-y-3">
@@ -834,16 +1142,20 @@
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-emerald-200">In Gone</span><span class="font-bold text-emerald-300">+${gbp(inGone)}</span></div>
             <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">In Left</span><span class="font-bold">+${gbp(inLeft)}</span></div>
-            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + extra.extraTotal)}</span></div>
+            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + variance.extraTotal)}</span></div>
             <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">Out Left</span><span class="font-bold">-${gbp(outLeft)}</span></div>
           </div>
+          <button onclick="setTab('variance')" class="w-full ${varColor} border rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between">
+            <span>${varText}</span>
+            <span>View Changes ›</span>
+          </button>
         </section>
 
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
           ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${p.label}</button>`).join('')}
         </div>
 
-        <input type="search" value="${(state.search || '').replace(/"/g, '&quot;')}" oninput="setSearch(this.value)" placeholder="Filter bills (e.g. Mortgage, Zopa, Octopus, Council Tax)..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input type="search" value="${escapeHtml(state.search || '')}" oninput="setSearch(this.value)" placeholder="Filter bills (e.g. Weekly Shopping, Costco, Mortgage, Zopa)..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
         <p class="text-[11px] text-slate-500 px-1">Tap the checkbox to quick-tick Gone, or tap any row to edit date, description, amount, or delete.</p>
 
@@ -854,44 +1166,197 @@
     }
 
     function renderWeeklyPot(monthLogs) {
-      const weeks = getWeeksForMonth(state.month);
-      const costcoSpent = monthLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + l.amount, 0);
-      const costcoPct = Math.min(100, (costcoSpent / 150) * 100);
-      const costcoOver = costcoSpent > 150;
+      const weeks = getShoppingWeeksForMonth(state.month);
+      const costcoTx = state.transactions.find(t => t.month === state.month && t.series === 'costco');
+      const costcoCap = costcoTx ? Number(costcoTx.amount) : COSTCO_CAP;
+      const costcoSpent = monthLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + Number(l.amount), 0);
+      const costcoPct = Math.min(100, (costcoSpent / COSTCO_CAP) * 100);
+      const costcoOver = costcoSpent > COSTCO_CAP;
 
       return `
         <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold">Weekly Shopping &amp; Eating Out (£100/wk)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Tap <strong>+ Log</strong> to track spend against ${formatMonthLabel(state.month)}'s budgeted caps.</p>
+          <div>
+            <h2 class="text-base font-bold">Weekly Shopping (£170/wk)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">All weekly food &amp; groceries combined into £170/wk.</p>
+          </div>
           <div class="mt-4 space-y-3">
             ${weeks.map(w => {
-              const spent = monthLogs.filter(l => l.category === 'Weekly Pot' && l.week === w).reduce((s, l) => s + l.amount, 0);
-              const pct = Math.min(100, (spent / 100) * 100);
-              const over = spent > 100;
+              const spent = monthLogs.filter(l => l.category === 'Weekly Shopping' && l.weekKey === w.key).reduce((s, l) => s + Number(l.amount), 0);
+              const pct = Math.min(100, (spent / WEEKLY_SHOP_CAP) * 100);
+              const over = spent > WEEKLY_SHOP_CAP;
+              const rowDiff = w.txId && spent > 0 && Math.abs(spent - w.budget) > 0.005;
               return `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="flex justify-between text-xs font-semibold mb-1.5">
-                    <span>${w}</span>
-                    <span class="${over ? 'text-rose-600' : 'text-emerald-700'}">${gbp(spent)} / £100.00</span>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex justify-between items-center text-xs font-semibold">
+                    <span>${escapeHtml(w.label)}</span>
+                    <span class="${over ? 'text-rose-600' : 'text-emerald-700'}">${gbp(spent)} / £170.00</span>
                   </div>
                   <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                     <div class="h-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-1">${over ? 'Over cap by ' + gbp(spent - 100) + ' (deducted from Projected End)' : gbp(100 - spent) + ' left'}</p>
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-500">${over ? 'Over by ' + gbp(spent - WEEKLY_SHOP_CAP) : gbp(WEEKLY_SHOP_CAP - spent) + ' left'}</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="openLogModal('Weekly Shopping', '${w.key}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold">+ Log</button>
+                      ${rowDiff ? `<button onclick="applyLoggedToCashFlow('${w.txId}', ${spent})" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Sync ${gbp(spent)} to Plan</button>` : ''}
+                    </div>
+                  </div>
                 </div>`;
             }).join('')}
           </div>
         </section>
 
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-center mb-1.5">
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex justify-between items-center">
             <h3 class="text-sm font-bold">Costco Monthly Cap</h3>
             <span class="text-xs font-bold ${costcoOver ? 'text-rose-600' : 'text-emerald-700'}">${gbp(costcoSpent)} / £150.00</span>
           </div>
           <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
             <div class="h-full ${costcoOver ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${costcoPct}%"></div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1.5">${costcoOver ? 'Over £150 cap by ' + gbp(costcoSpent - 150) : gbp(150 - costcoSpent) + ' remaining this month'}</p>
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-500">${costcoOver ? 'Over £150 cap by ' + gbp(costcoSpent - COSTCO_CAP) : gbp(COSTCO_CAP - costcoSpent) + ' remaining'}</span>
+            <div class="flex gap-1.5">
+              <button onclick="openLogModal('Costco')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold">+ Log</button>
+              ${costcoTx && costcoSpent > 0 && Math.abs(costcoSpent - costcoCap) > 0.005 ? `<button onclick="applyLoggedToCashFlow('${costcoTx.id}', ${costcoSpent})" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Sync ${gbp(costcoSpent)} to Plan</button>` : ''}
+            </div>
+          </div>
+        </section>
+
+        <p class="text-[11px] text-slate-500 px-1">Tip: Log receipts through the week, then tap <strong>Sync to Plan</strong> at the end of the week so any underspend or overspend updates Cash Flow and shows in the <strong>Changes</strong> tab.</p>
+      `;
+    }
+
+    function renderVariance(v) {
+      const mk = state.month;
+      const customLockedDate = state.baselineMeta[mk];
+      const netGood = v.netDiff >= 0;
+      const netTitle = Math.abs(v.netDiff) < 0.005
+        ? 'Right on Start-of-Month Plan'
+        : netGood ? `${gbp(v.netDiff)} Better Off` : `${gbp(Math.abs(v.netDiff))} Worse Off`;
+
+      const filters = [
+        { key: 'all', label: `All (${v.changes.length})` },
+        { key: 'more', label: 'Spent More' },
+        { key: 'less', label: 'Spent Less' },
+        { key: 'income', label: 'Income' }
+      ];
+
+      const filteredChanges = v.changes.filter(c => {
+        if (state.varFilter === 'more') return c.spendDelta > 0.005;
+        if (state.varFilter === 'less') return c.spendDelta < -0.005;
+        if (state.varFilter === 'income') return Math.abs(c.incomeDelta) > 0.005;
+        return true;
+      });
+
+      const maxCatSwing = v.categories.length ? Math.max(...v.categories.map(c => Math.abs(c.netDelta))) : 1;
+
+      return `
+        <section class="bg-[#0b172a] text-white rounded-2xl p-4 shadow-md space-y-3">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${formatMonthLabel(mk)} vs Start-of-Month</p>
+            <p class="text-2xl font-bold mt-0.5 ${Math.abs(v.netDiff) < 0.005 ? 'text-white' : netGood ? 'text-emerald-400' : 'text-rose-400'}">${netTitle}</p>
+            <p class="text-xs text-slate-300 mt-1">Assumed Net: <strong>${gbp(v.baselineNet)}</strong> → Current Net: <strong>${gbp(v.currentNet)}</strong></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2">
+              <p class="text-[10px] text-rose-200 uppercase font-semibold">Spent More</p>
+              <p class="text-sm font-bold text-rose-300 mt-0.5">+${gbp(v.spentMore)}</p>
+            </div>
+            <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2">
+              <p class="text-[10px] text-emerald-200 uppercase font-semibold">Spent Less / Saved</p>
+              <p class="text-sm font-bold text-emerald-300 mt-0.5">-${gbp(v.spentLess)}</p>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between items-center">
+              <span class="text-slate-300">Extra Income</span>
+              <span class="font-bold text-emerald-300">+${gbp(v.incomeMore)}</span>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between items-center">
+              <span class="text-slate-300">Lower Income</span>
+              <span class="font-bold text-rose-300">-${gbp(v.incomeLess)}</span>
+            </div>
+          </div>
+        </section>
+
+        ${v.categories.length ? `
+          <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Where You Spent More or Less (By Category)</h3>
+            ${v.categories.map(c => {
+              const good = c.netDelta > 0;
+              const widthPct = Math.max(8, Math.round((Math.abs(c.netDelta) / maxCatSwing) * 100));
+              const labelText = c.category === 'Income'
+                ? (good ? `+${gbp(c.netDelta)} extra income` : `${gbp(c.netDelta)} lower income`)
+                : (good ? `${gbp(c.netDelta)} spent less` : `+${gbp(Math.abs(c.netDelta))} spent more`);
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs">
+                    <span class="font-semibold text-slate-800">${escapeHtml(c.category)} <span class="text-slate-400 font-normal">(${c.count})</span></span>
+                    <span class="font-bold ${good ? 'text-emerald-600' : 'text-rose-600'}">${labelText}</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full ${good ? 'bg-emerald-500' : 'bg-rose-500'} rounded-full" style="width:${widthPct}%"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </section>
+        ` : ''}
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${filters.map(f => `<button onclick="setVarFilter('${f.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.varFilter === f.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${f.label}</button>`).join('')}
+        </div>
+
+        <section class="space-y-2">
+          ${filteredChanges.length ? filteredChanges.map(c => {
+            const good = c.netDelta >= 0;
+            const badgeColors = {
+              'Edited': 'bg-amber-50 text-amber-700',
+              'Added': 'bg-sky-50 text-sky-700',
+              'Removed': 'bg-purple-50 text-purple-700',
+              'Unbudgeted': 'bg-rose-50 text-rose-700',
+              'Over Cap': 'bg-rose-50 text-rose-700',
+              'Date/Name': 'bg-slate-100 text-slate-600'
+            };
+            const impactText = Math.abs(c.netDelta) < 0.005
+              ? '£0.00'
+              : c.type === 'in'
+                ? (c.netDelta > 0 ? `+${gbp(c.netDelta)} income` : `${gbp(c.netDelta)} income`)
+                : (c.netDelta > 0 ? `-${gbp(c.netDelta)} less` : `+${gbp(Math.abs(c.netDelta))} more`);
+            const clickAttr = c.txId ? `onclick="openItemModal('${c.txId}')"` : '';
+            return `
+              <div ${clickAttr} class="${c.txId ? 'cursor-pointer' : ''} bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeColors[c.status] || 'bg-slate-100 text-slate-600'}">${c.status}</span>
+                    <span class="text-[11px] text-slate-400">${escapeHtml(c.category)}</span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-900 mt-1 truncate">${escapeHtml(c.title)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Assumed: <strong>${gbp(c.baseAmt)}</strong> → Now: <strong>${gbp(c.currAmt)}</strong></p>
+                  ${c.note ? `<p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(c.note)}</p>` : ''}
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-sm font-bold ${Math.abs(c.netDelta) < 0.005 ? 'text-slate-500' : good ? 'text-emerald-600' : 'text-rose-600'}">${impactText}</p>
+                  ${c.txId ? `<p class="text-[10px] text-slate-400 mt-0.5">Tap to edit</p>` : ''}
+                </div>
+              </div>`;
+          }).join('') : `
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center space-y-1">
+              <p class="text-sm font-semibold text-slate-800">No changes vs start-of-month assumptions</p>
+              <p class="text-xs text-slate-500">Edit any bill amount, add/delete a row, log unbudgeted spend, or sync your Weekly Shopping / Costco actuals to see exactly where you spent more or less.</p>
+            </div>
+          `}
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Baseline Controls (${formatMonthLabel(mk)})</h3>
+            <span class="text-[10px] text-slate-400">${customLockedDate ? 'Locked ' + customLockedDate : 'Default plan'}</span>
+          </div>
+          <p class="text-[11px] text-slate-500">If you adjust bills before a month starts, tap below to lock your updated numbers as that month's new starting assumptions.</p>
+          <div class="flex gap-2 pt-1">
+            <button onclick="lockCurrentAsBaseline()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-xl text-xs">Lock Current as Baseline</button>
+            ${customLockedDate ? `<button onclick="resetMonthBaselineToDefault()" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs">Reset</button>` : ''}
+          </div>
         </section>
       `;
     }
@@ -924,7 +1389,7 @@
         <section class="bg-[#0b172a] text-white rounded-2xl p-5 shadow-md space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">${g.name}</p>
+              <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">${escapeHtml(g.name)}</p>
               <p class="text-xs text-slate-400 mt-0.5">${g.startDate} → ${g.endDate}</p>
             </div>
             <button onclick="openGoalModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Edit Target</button>
@@ -974,8 +1439,8 @@
           ${monthLogs.map(l => `
             <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
               <div>
-                <p class="text-sm font-semibold text-slate-900">${l.desc}</p>
-                <p class="text-[11px] text-slate-500">${l.category} • ${l.week} • ${l.user}</p>
+                <p class="text-sm font-semibold text-slate-900">${escapeHtml(l.desc)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(l.category)} • ${escapeHtml(l.week)} • ${escapeHtml(l.user)}</p>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-sm font-bold text-slate-900">-${gbp(l.amount)}</span>
@@ -993,16 +1458,21 @@
       document.getElementById('userAnthony').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Anthony' ? 'bg-emerald-500 text-white' : 'text-slate-300');
       document.getElementById('userLaura').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Laura' ? 'bg-emerald-500 text-white' : 'text-slate-300');
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition ' + (btn.dataset.tab === state.tab ? 'bg-emerald-500/20 text-emerald-300 font-semibold' : 'text-slate-400');
+        btn.className = 'tab-btn relative flex flex-col items-center gap-1 py-1.5 rounded-lg transition ' + (btn.dataset.tab === state.tab ? 'bg-emerald-500/20 text-emerald-300 font-semibold' : 'text-slate-400');
       });
 
       const monthTxs = state.transactions.filter(tx => tx.month === state.month);
       const monthLogs = state.logs.filter(l => l.month === state.month);
       const startBal = state.startBalances[state.month] || 0;
-      const main = document.getElementById('mainContent');
+      const variance = computeMonthVariance(state.month);
 
-      if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal);
+      const badge = document.getElementById('changesBadge');
+      if (badge) badge.classList.toggle('hidden', variance.changes.length === 0);
+
+      const main = document.getElementById('mainContent');
+      if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal, variance);
       else if (state.tab === 'weekly') main.innerHTML = renderWeeklyPot(monthLogs);
+      else if (state.tab === 'variance') main.innerHTML = renderVariance(variance);
       else if (state.tab === 'goal') main.innerHTML = renderGoal();
       else main.innerHTML = renderLog(monthLogs);
     }
