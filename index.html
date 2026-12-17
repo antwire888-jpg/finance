@@ -16,7 +16,7 @@
   </style>
 </head>
 <body class="text-slate-900">
-  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative pb-32">
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative pb-36">
     <!-- Top Sticky Header -->
     <header class="sticky top-0 z-30 bg-[#0b172a] text-white px-4 pt-4 pb-3 rounded-b-2xl shadow-lg">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -86,7 +86,7 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <p id="itemModalHeader" class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wide"></p>
-          <h3 class="text-base font-bold text-slate-900">Edit & Confirm Item</h3>
+          <h3 class="text-base font-bold text-slate-900">Edit &amp; Confirm Row</h3>
         </div>
         <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
@@ -117,9 +117,13 @@
           <input id="itemModalCategory" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
+      <label id="itemModalApplyFutureWrap" class="flex items-center gap-2 text-xs text-slate-600 pt-0.5">
+        <input id="itemModalApplyFuture" type="checkbox" class="rounded text-emerald-600" />
+        <span>Also update matching future months (description, amount &amp; category)</span>
+      </label>
       <p id="itemModalOriginal" class="text-[11px] text-slate-400"></p>
       <div class="flex gap-2 pt-1">
-        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs">Save & Mark Gone</button>
+        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs">Save &amp; Mark Gone</button>
         <button onclick="saveItemModal(false)" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-xs">Save Only</button>
       </div>
       <div class="flex gap-2">
@@ -138,7 +142,7 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="newRowTitle" type="text" placeholder="e.g. Mortgage 2, Gas & Electric, Overtime" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="newRowTitle" type="text" placeholder="e.g. Car Insurance, Overtime, Birthday" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -163,10 +167,16 @@
           <input id="newRowCategory" type="text" value="Custom" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
-      <label class="flex items-center gap-2 text-xs text-slate-600 pt-1">
-        <input id="newRowGone" type="checkbox" class="rounded text-emerald-600" />
-        <span>Mark as already Gone</span>
-      </label>
+      <div class="space-y-1.5 pt-1">
+        <label class="flex items-center gap-2 text-xs text-slate-600">
+          <input id="newRowRepeat" type="checkbox" class="rounded text-emerald-600" />
+          <span>Repeat monthly on this day through Apr 2028</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-slate-600">
+          <input id="newRowGone" type="checkbox" class="rounded text-emerald-600" />
+          <span>Mark this month's row as already Gone</span>
+        </label>
+      </div>
       <button onclick="saveNewRow()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Add Row to Cash Flow</button>
     </div>
   </div>
@@ -178,7 +188,7 @@
         <h3 class="text-base font-bold">Set Starting Bank Balance</h3>
         <button onclick="closeBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Enter the balance in your bank account at the start of <span id="balanceModalMonth" class="font-semibold"></span>.</p>
+      <p class="text-xs text-slate-500">Enter the cash in your account at the start of <span id="balanceModalMonth" class="font-semibold"></span> (e.g. £778.40 if carrying over 31 Dec PIP into Jan 2027).</p>
       <input id="startBalanceInput" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       <button onclick="saveStartBalance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Save Starting Balance</button>
     </div>
@@ -188,12 +198,12 @@
   <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Log Manual Spend</h3>
+        <h3 class="text-base font-bold">Log Spend</h3>
         <button onclick="closeLogModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's top-up, takeaway" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's top-up, takeaway, Costco" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -203,9 +213,9 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
           <select id="logCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="Weekly Pot">Weekly Pot</option>
-            <option value="Costco">Costco</option>
-            <option value="Unbudgeted">Unbudgeted</option>
+            <option value="Weekly Pot">Weekly Pot (£100/wk cap)</option>
+            <option value="Costco">Costco (£150/mo cap)</option>
+            <option value="Unbudgeted">Unbudgeted (extra spend)</option>
           </select>
         </div>
       </div>
@@ -213,6 +223,7 @@
         <label class="block text-xs font-semibold text-slate-600 mb-1">Week (for Weekly Pot)</label>
         <select id="logWeek" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
       </div>
+      <p class="text-[11px] text-slate-500">Weekly Pot &amp; Costco are already budgeted in Cash Flow—only overspend above cap or Unbudgeted spend reduces your Projected End.</p>
       <button onclick="saveLogEntry()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm mt-1">Add to Log</button>
     </div>
   </div>
@@ -250,10 +261,10 @@
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Household Backup & Reset</h3>
+        <h3 class="text-base font-bold">Household Backup &amp; Reset</h3>
         <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
       </div>
-      <p class="text-xs text-slate-600">All changes, custom rows, edited dates/amounts, and your savings target save automatically in your browser. Use <strong>Export Backup</strong> to send a snapshot to Laura's phone.</p>
+      <p class="text-xs text-slate-600">All 16 months, edits, custom rows, and targets save automatically in this browser. Use <strong>Export Backup</strong> to share a snapshot with Laura's phone.</p>
       <div class="flex gap-2">
         <button onclick="exportData()" class="flex-1 bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-xs">Export Backup (.json)</button>
         <label class="flex-1 bg-slate-100 text-slate-800 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer border border-slate-200">
@@ -266,7 +277,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v2';
+    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v3_full';
 
     const MONTH_KEYS = [
       '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
@@ -283,6 +294,13 @@
       return `${y}-${m}-${day}`;
     }
 
+    function clampDate(mk, day) {
+      const [y, m] = mk.split('-').map(Number);
+      const last = new Date(y, m, 0).getDate();
+      const d = Math.min(day, last);
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
     function formatDayLabel(iso) {
       const [y, m, d] = iso.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
@@ -294,7 +312,7 @@
       return `${MONTH_NAMES[m - 1]} ${y}`;
     }
 
-    function generateRecurring(idPrefix, startISO, stepDays, endISO, title, category, type, amount) {
+    function generateRecurring(series, startISO, stepDays, endISO, title, category, type, amount) {
       const items = [];
       const [sy, sm, sd] = startISO.split('-').map(Number);
       const [ey, em, ed] = endISO.split('-').map(Number);
@@ -305,7 +323,8 @@
         if (cur >= minDate) {
           const iso = toISO(cur);
           items.push({
-            id: `${idPrefix}-${iso}`,
+            id: `${series}-${iso}`,
+            series,
             month: iso.slice(0, 7),
             date: iso,
             title,
@@ -321,6 +340,45 @@
       return items;
     }
 
+    const MONTHLY_FIXED = [
+      // 1st of month
+      { series: 'flexplus',  day: 1,  title: 'FlexPlus Account Fee',       category: 'Banking',       amount: 18.00 },
+      { series: 'jisa',      day: 1,  title: 'Junior ISA',                 category: 'Savings',       amount: 50.00 },
+      { series: 'santander', day: 1,  title: 'Santander',                  category: 'Savings',       amount: 100.00 },
+      { series: 'dvc',       day: 1,  title: 'DVC Dues',                   category: 'Bills',         amount: 100.00 },
+      { series: 'mort1',     day: 1,  title: 'Mortgage 1',                 category: 'Housing',       amount: 473.38 },
+      { series: 'mort2',     day: 1,  title: 'Mortgage 2',                 category: 'Housing',       amount: 815.47 },
+      { series: 'netball',   day: 1,  title: 'Netball',                    category: 'Family',        amount: 35.00 },
+      { series: 'tv',        day: 1,  title: 'TV Licence',                 category: 'Bills',         amount: 15.45 },
+      { series: 'animal',    day: 1,  title: 'Animal Health',              category: 'Pets',          amount: 19.99 },
+      { series: 'water',     day: 1,  title: 'United Utilities (Water)',   category: 'Utilities',     amount: 53.77 },
+      { series: 'bg',        day: 1,  title: 'British Gas',                category: 'Utilities',     amount: 56.54 },
+      { series: 'zurich',    day: 1,  title: 'Zurich Insurance',           category: 'Insurance',     amount: 75.44 },
+      { series: 'homeins',   day: 1,  title: 'Nationwide Home Insurance',  category: 'Insurance',     amount: 102.21 },
+      { series: 'octopus',   day: 1,  title: 'Octopus Energy',             category: 'Utilities',     amount: 218.41 },
+      // 5th of month (Council Tax handled separately below so Feb/Mar are £0 and Apr+ is £214)
+      { series: 'ee1',       day: 5,  title: 'EE',                         category: 'Bills',         amount: 31.50 },
+      { series: 'postcode',  day: 5,  title: 'Postcode Lottery',           category: 'Subscriptions', amount: 12.50 },
+      { series: 'nhsbsa1',   day: 5,  title: 'NHSBSA (1st)',               category: 'Health',        amount: 11.45 },
+      { series: 'cancer',    day: 5,  title: 'Cancer Research',            category: 'Charity',       amount: 10.00 },
+      { series: 'paypal',    day: 5,  title: 'PayPal',                     category: 'Subscriptions', amount: 4.79 },
+      // 8th–16th of month
+      { series: 'prospect',  day: 8,  title: 'Prospect',                   category: 'Memberships',   amount: 17.96 },
+      { series: 'allwyn',    day: 12, title: 'Allwyn',                     category: 'Subscriptions', amount: 40.50 },
+      { series: 'ee2',       day: 13, title: 'EE Limited',                 category: 'Bills',         amount: 139.60 },
+      { series: 'three',     day: 14, title: 'Three',                      category: 'Bills',         amount: 13.50 },
+      { series: 'jasper',    day: 15, title: 'Jasper',                     category: 'Bills',         amount: 48.00 },
+      { series: 'manypets',  day: 16, title: 'ManyPets',                   category: 'Pets',          amount: 66.59 },
+      { series: 'nhsbsa2',   day: 16, title: 'NHSBSA (2nd)',               category: 'Health',        amount: 11.45 },
+      // 19th–30th of month
+      { series: 'costco',    day: 19, title: 'Costco (Monthly Cap)',       category: 'Food',          amount: 150.00 },
+      { series: 'ring',      day: 24, title: 'Ring',                       category: 'Subscriptions', amount: 4.99 },
+      { series: 'zopa',      day: 28, title: 'Zopa Loan',                  category: 'Loans',         amount: 719.19 },
+      { series: 'netflix',   day: 28, title: 'Netflix',                    category: 'Subscriptions', amount: 20.99 },
+      { series: 'apple',     day: 29, title: 'Apple',                      category: 'Subscriptions', amount: 26.99 },
+      { series: 'zoo',       day: 30, title: 'Zoo',                        category: 'Memberships',   amount: 13.35 }
+    ];
+
     function buildDefaultTransactions() {
       const txs = [];
       const END = '2028-04-30';
@@ -328,40 +386,53 @@
       MONTH_KEYS.forEach(mk => {
         const [y, m] = mk.split('-').map(Number);
 
-        // Incomings
-        txs.push({ id: `wages-${mk}`, month: mk, date: `${mk}-01`, title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
-        txs.push({ id: `pen-${mk}`, month: mk, date: `${mk}-18`, title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
+        // Monthly Incomings
+        txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1), title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
+        txs.push({ id: `pen-${mk}`, series: 'pen', month: mk, date: clampDate(mk, 18), title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
 
-        // Mortgages, Loans, Credit Card & DVC Dues
-        txs.push({ id: `mort-${mk}`, month: mk, date: `${mk}-01`, title: 'Mortgages (x2 combined)', category: 'Housing', type: 'out', amount: 1288.85, origAmount: 1288.85, isCustom: false });
-        txs.push({ id: `zopa-${mk}`, month: mk, date: `${mk}-28`, title: 'Zopa Loan', category: 'Loans', type: 'out', amount: 719.19, origAmount: 719.19, isCustom: false });
-        txs.push({ id: `dvc-${mk}`, month: mk, date: `${mk}-01`, title: 'DVC Dues', category: 'Bills', type: 'out', amount: 100.00, origAmount: 100.00, isCustom: false });
+        // All Fixed Monthly Direct Debits & Bills
+        MONTHLY_FIXED.forEach(item => {
+          txs.push({
+            id: `${item.series}-${mk}`,
+            series: item.series,
+            month: mk,
+            date: clampDate(mk, item.day),
+            title: item.title,
+            category: item.category,
+            type: 'out',
+            amount: item.amount,
+            origAmount: item.amount,
+            isCustom: false
+          });
+        });
 
+        // Virgin Money Credit Card DD: £185 in Jan 2027, £100/mo from Feb 2027 onwards (4th)
         const vmAmt = (mk === '2027-01') ? 185.00 : 100.00;
-        txs.push({ id: `vm-${mk}`, month: mk, date: `${mk}-04`, title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, isCustom: false });
+        txs.push({ id: `vm-${mk}`, series: 'vm', month: mk, date: clampDate(mk, 4), title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, isCustom: false });
 
-        // Council Tax: £214 in Jan 2027, £0 in Feb & Mar 2027, added back in from Apr 2027 onwards (except Feb/Mar 2028)
+        // Council Tax: £214 on 5th (Jan 2027, then £0 in Feb & Mar 2027, back ON from Apr 2027 - Jan 2028, £0 Feb & Mar 2028, £214 Apr 2028)
         if (m !== 2 && m !== 3) {
-          txs.push({ id: `ct-${mk}`, month: mk, date: `${mk}-01`, title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
+          txs.push({ id: `ct-${mk}`, series: 'ct', month: mk, date: clampDate(mk, 5), title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
         }
       });
 
       // One-off Jan 2027
-      txs.push({ id: 'atd-2027-01', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, isCustom: false });
+      txs.push({ id: 'atd-2027-01', series: 'atd', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, isCustom: false });
 
-      // Recurring Benefits
+      // Recurring Benefits (exact 14/28-day schedules)
       txs.push(...generateRecurring('pip', '2026-11-05', 28, END, 'DWP PIP', 'Income', 'in', 778.40));
       txs.push(...generateRecurring('dla', '2026-11-23', 28, END, 'DWP DLA', 'Income', 'in', 589.60));
       txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA', 'Income', 'in', 253.54));
       txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20));
 
-      // Recurring Outgoings
+      // Recurring Weekly / Biweekly Outgoings
       txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Sunflower Maths)', 'Education', 'out', 35.00));
       txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)', 'Home', 'out', 51.00));
-      txs.push(...generateRecurring('gousto',  '2026-12-17', 7,  END, 'Weekly Meal Shop', 'Food', 'out', 70.00));
+      txs.push(...generateRecurring('gousto',  '2026-12-17', 7,  END, 'Weekly Meal Shop / Gousto', 'Food', 'out', 70.00));
       txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money', 'Family', 'out', 10.00));
+      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping & Eating Out Pot', 'Food', 'out', 100.00));
 
-      return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+      return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
     }
 
     function getWeeksForMonth(mk) {
@@ -386,15 +457,16 @@
         month: '2027-01',
         tab: 'cashflow',
         filter: 'all',
+        search: '',
         startBalances,
         transactions: buildDefaultTransactions(),
         checked: {},
         logs: [],
         goal: {
-          name: 'Florida Trip Target',
+          name: 'Jan–Mar 2027 Savings Target',
           amount: 2000,
           startDate: '2027-01-01',
-          endDate: '2027-03-25'
+          endDate: '2027-03-31'
         }
       };
     }
@@ -431,6 +503,20 @@
       return sign + '£' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
+    function getExtraLogImpact(mk) {
+      const mLogs = state.logs.filter(l => l.month === mk);
+      const unbudgeted = mLogs.filter(l => l.category === 'Unbudgeted').reduce((s, l) => s + l.amount, 0);
+      const costcoSpent = mLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + l.amount, 0);
+      const costcoOver = Math.max(0, costcoSpent - 150);
+      const weeks = getWeeksForMonth(mk);
+      let potOver = 0;
+      weeks.forEach(w => {
+        const wSpent = mLogs.filter(l => l.category === 'Weekly Pot' && l.week === w).reduce((s, l) => s + l.amount, 0);
+        if (wSpent > 100) potOver += (wSpent - 100);
+      });
+      return { unbudgeted, costcoOver, potOver, extraTotal: unbudgeted + costcoOver + potOver };
+    }
+
     function setUser(u) { state.user = u; saveState(); render(); }
     function setMonth(m) { state.month = m; saveState(); render(); }
     function stepMonth(delta) {
@@ -444,7 +530,24 @@
     }
     function setTab(t) { state.tab = t; saveState(); render(); }
     function setFilter(f) { state.filter = f; saveState(); render(); }
+    function setSearch(q) {
+      state.search = q;
+      const listEl = document.getElementById('txList');
+      if (listEl) {
+        const monthTxs = state.transactions.filter(tx => tx.month === state.month);
+        listEl.innerHTML = renderTxItems(monthTxs);
+      }
+    }
 
+    function quickToggle(ev, id) {
+      ev.stopPropagation();
+      if (state.checked[id]) delete state.checked[id];
+      else state.checked[id] = true;
+      saveState();
+      render();
+    }
+
+    // Edit / Confirm Modal
     function openItemModal(id) {
       const tx = state.transactions.find(x => x.id === id);
       if (!tx) return;
@@ -456,7 +559,9 @@
       document.getElementById('itemModalType').value = tx.type;
       document.getElementById('itemModalAmount').value = Number(tx.amount).toFixed(2);
       document.getElementById('itemModalCategory').value = tx.category || 'General';
-      document.getElementById('itemModalOriginal').textContent = tx.origAmount !== undefined ? `Original scheduled amount: ${gbp(tx.origAmount)}` : 'Custom row';
+      document.getElementById('itemModalApplyFuture').checked = false;
+      document.getElementById('itemModalApplyFutureWrap').classList.toggle('hidden', !tx.series);
+      document.getElementById('itemModalOriginal').textContent = tx.origAmount !== undefined ? `Original default amount: ${gbp(tx.origAmount)}` : 'Custom row';
       document.getElementById('itemModalPrimaryBtn').textContent = isGone ? 'Save & Keep Gone' : 'Save & Mark Gone';
       document.getElementById('itemModalUntickBtn').classList.toggle('hidden', !isGone);
       document.getElementById('itemModal').classList.remove('hidden');
@@ -476,13 +581,28 @@
       const type = document.getElementById('itemModalType').value;
       const amount = parseFloat(document.getElementById('itemModalAmount').value);
       const category = document.getElementById('itemModalCategory').value.trim() || 'General';
+      const applyFuture = document.getElementById('itemModalApplyFuture').checked;
+      const origDate = tx.date;
+
       if (title) tx.title = title;
       if (date) { tx.date = date; tx.month = date.slice(0, 7); }
       tx.type = type === 'in' ? 'in' : 'out';
       if (!isNaN(amount) && amount >= 0) tx.amount = amount;
       tx.category = category;
+
+      if (applyFuture && tx.series) {
+        state.transactions.forEach(other => {
+          if (other.id !== tx.id && other.series === tx.series && other.date > origDate) {
+            if (title) other.title = title;
+            other.type = tx.type;
+            if (!isNaN(amount) && amount >= 0) other.amount = amount;
+            other.category = category;
+          }
+        });
+      }
+
       if (markGone) state.checked[activeModalTxId] = true;
-      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
       saveState();
       closeItemModal();
       render();
@@ -506,12 +626,14 @@
       render();
     }
 
+    // Add New Row Modal
     function openAddRowModal() {
       document.getElementById('newRowTitle').value = '';
       document.getElementById('newRowDate').value = `${state.month}-01`;
       document.getElementById('newRowType').value = 'out';
       document.getElementById('newRowAmount').value = '';
       document.getElementById('newRowCategory').value = 'Custom';
+      document.getElementById('newRowRepeat').checked = false;
       document.getElementById('newRowGone').checked = false;
       document.getElementById('addRowModal').classList.remove('hidden');
     }
@@ -522,16 +644,36 @@
       const type = document.getElementById('newRowType').value;
       const amount = parseFloat(document.getElementById('newRowAmount').value);
       const category = document.getElementById('newRowCategory').value.trim() || 'Custom';
+      const repeat = document.getElementById('newRowRepeat').checked;
+      const gone = document.getElementById('newRowGone').checked;
       if (!title || isNaN(amount) || amount < 0) return;
-      const id = 'custom-' + Date.now();
-      state.transactions.push({ id, month: date.slice(0, 7), date, title, category, type, amount, origAmount: amount, isCustom: true });
-      if (document.getElementById('newRowGone').checked) state.checked[id] = true;
-      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1));
+
+      const baseSeries = 'custom-' + Date.now();
+      const startMk = date.slice(0, 7);
+      const dayNum = parseInt(date.slice(8, 10), 10) || 1;
+
+      if (repeat) {
+        const startIdx = Math.max(0, MONTH_KEYS.indexOf(startMk));
+        for (let i = startIdx; i < MONTH_KEYS.length; i++) {
+          const mk = MONTH_KEYS[i];
+          const dIso = (i === startIdx) ? date : clampDate(mk, dayNum);
+          const id = `${baseSeries}-${mk}`;
+          state.transactions.push({ id, series: baseSeries, month: mk, date: dIso, title, category, type, amount, origAmount: amount, isCustom: true });
+          if (i === startIdx && gone) state.checked[id] = true;
+        }
+      } else {
+        const id = baseSeries;
+        state.transactions.push({ id, series: baseSeries, month: startMk, date, title, category, type, amount, origAmount: amount, isCustom: true });
+        if (gone) state.checked[id] = true;
+      }
+
+      state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
       saveState();
       closeAddRowModal();
       render();
     }
 
+    // Start Balance Modal
     function openBalanceModal() {
       document.getElementById('balanceModalMonth').textContent = formatMonthLabel(state.month);
       document.getElementById('startBalanceInput').value = (state.startBalances[state.month] || 0).toFixed(2);
@@ -544,6 +686,7 @@
       saveState(); closeBalanceModal(); render();
     }
 
+    // Log Modal
     function openLogModal() {
       const sel = document.getElementById('logWeek');
       sel.innerHTML = getWeeksForMonth(state.month).map(w => `<option value="${w}">${w}</option>`).join('');
@@ -573,11 +716,12 @@
       saveState(); render();
     }
 
+    // Goal Modal
     function openGoalModal() {
       document.getElementById('goalNameInput').value = state.goal.name || 'Savings Target';
       document.getElementById('goalAmountInput').value = state.goal.amount || 2000;
       document.getElementById('goalStartInput').value = state.goal.startDate || '2027-01-01';
-      document.getElementById('goalEndInput').value = state.goal.endDate || '2027-03-25';
+      document.getElementById('goalEndInput').value = state.goal.endDate || '2027-03-31';
       document.getElementById('goalModal').classList.remove('hidden');
     }
     function closeGoalModal() { document.getElementById('goalModal').classList.add('hidden'); }
@@ -585,11 +729,12 @@
       const name = document.getElementById('goalNameInput').value.trim() || 'Savings Target';
       const amount = parseFloat(document.getElementById('goalAmountInput').value);
       const startDate = document.getElementById('goalStartInput').value || '2027-01-01';
-      const endDate = document.getElementById('goalEndInput').value || '2027-03-25';
+      const endDate = document.getElementById('goalEndInput').value || '2027-03-31';
       state.goal = { name, amount: (!isNaN(amount) && amount > 0) ? amount : 2000, startDate, endDate };
       saveState(); closeGoalModal(); render();
     }
 
+    // Sync / Backup Modal
     function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
     function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
     function exportData() {
@@ -614,12 +759,48 @@
       reader.readAsText(file);
     }
     function resetToDefaults() {
-      if (!confirm('Reset all months, custom rows, and targets back to the original defaults?')) return;
+      if (!confirm('Reset all 16 months, custom rows, and targets back to the full default schedule?')) return;
       state = getDefaultState();
       saveState(); closeSyncModal(); render();
     }
 
-    function renderCashFlow(monthTxs, startBal, monthLogs) {
+    function renderTxItems(monthTxs) {
+      const q = (state.search || '').trim().toLowerCase();
+      const filtered = monthTxs.filter(tx => {
+        const gone = !!state.checked[tx.id];
+        if (state.filter === 'left' && gone) return false;
+        if (state.filter === 'gone' && !gone) return false;
+        if (state.filter === 'in' && tx.type !== 'in') return false;
+        if (state.filter === 'out' && tx.type !== 'out') return false;
+        if (q && !tx.title.toLowerCase().includes(q) && !(tx.category || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        return '<div class="bg-white rounded-xl p-5 border border-slate-200 text-center text-xs text-slate-400">No matching rows found.</div>';
+      }
+      return filtered.map(tx => {
+        const gone = !!state.checked[tx.id];
+        const changed = tx.origAmount !== undefined && Math.abs(tx.amount - tx.origAmount) > 0.009;
+        return `
+          <div onclick="openItemModal('${tx.id}')" class="cursor-pointer w-full text-left bg-white rounded-xl p-3 border ${gone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="quickToggle(event, '${tx.id}')" class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 text-xs font-bold ${gone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'}">
+                ${gone ? '✓' : ''}
+              </button>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${tx.title}</p>
+                <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${tx.category}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600' : 'text-slate-900'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
+              ${changed ? `<p class="text-[10px] text-slate-400 line-through">${gbp(tx.origAmount)}</p>` : `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCashFlow(monthTxs, startBal) {
       let inGone = 0, inLeft = 0, outGone = 0, outLeft = 0;
       monthTxs.forEach(tx => {
         const amt = Number(tx.amount) || 0;
@@ -627,18 +808,10 @@
         if (tx.type === 'in') { if (gone) inGone += amt; else inLeft += amt; }
         else { if (gone) outGone += amt; else outLeft += amt; }
       });
-      const logsTotal = monthLogs.reduce((s, l) => s + l.amount, 0);
-      const liveBal = startBal + inGone - outGone - logsTotal;
-      const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - logsTotal;
 
-      const filtered = monthTxs.filter(tx => {
-        const gone = !!state.checked[tx.id];
-        if (state.filter === 'left') return !gone;
-        if (state.filter === 'gone') return gone;
-        if (state.filter === 'in') return tx.type === 'in';
-        if (state.filter === 'out') return tx.type === 'out';
-        return true;
-      });
+      const extra = getExtraLogImpact(state.month);
+      const liveBal = startBal + inGone - outGone - extra.extraTotal;
+      const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - extra.extraTotal;
 
       const pills = [
         { key: 'all', label: `All (${monthTxs.length})` },
@@ -654,14 +827,14 @@
             <div>
               <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Bank Balance</p>
               <p class="text-3xl font-bold mt-0.5">${gbp(liveBal)}</p>
-              <p class="text-xs text-emerald-400 mt-1">Projected End: <span class="font-bold">${gbp(projectedEnd)}</span></p>
+              <p class="text-xs ${projectedEnd >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">Projected End: <span class="font-bold">${gbp(projectedEnd)}</span></p>
             </div>
             <button onclick="openBalanceModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Start: ${gbp(startBal)}</button>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-emerald-200">In Gone</span><span class="font-bold text-emerald-300">+${gbp(inGone)}</span></div>
             <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">In Left</span><span class="font-bold">+${gbp(inLeft)}</span></div>
-            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + logsTotal)}</span></div>
+            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + extra.extraTotal)}</span></div>
             <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">Out Left</span><span class="font-bold">-${gbp(outLeft)}</span></div>
           </div>
         </section>
@@ -670,39 +843,26 @@
           ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${p.label}</button>`).join('')}
         </div>
 
-        <p class="text-[11px] text-slate-500 px-1">Tap any row to edit date, description, amount, or delete. Use <strong>+ Row</strong> above to add new items.</p>
+        <input type="search" value="${(state.search || '').replace(/"/g, '&quot;')}" oninput="setSearch(this.value)" placeholder="Filter bills (e.g. Mortgage, Zopa, Octopus, Council Tax)..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
-        <section class="space-y-2">
-          ${filtered.map(tx => {
-            const gone = !!state.checked[tx.id];
-            const changed = tx.origAmount !== undefined && Math.abs(tx.amount - tx.origAmount) > 0.009;
-            return `
-              <button onclick="openItemModal('${tx.id}')" class="w-full text-left bg-white rounded-xl p-3 border ${gone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${gone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
-                    ${gone ? '✓' : ''}
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${tx.title}</p>
-                    <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${tx.category}</p>
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600' : 'text-slate-900'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
-                  ${changed ? `<p class="text-[10px] text-slate-400 line-through">${gbp(tx.origAmount)}</p>` : `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
-                </div>
-              </button>`;
-          }).join('')}
+        <p class="text-[11px] text-slate-500 px-1">Tap the checkbox to quick-tick Gone, or tap any row to edit date, description, amount, or delete.</p>
+
+        <section id="txList" class="space-y-2">
+          ${renderTxItems(monthTxs)}
         </section>
       `;
     }
 
     function renderWeeklyPot(monthLogs) {
       const weeks = getWeeksForMonth(state.month);
+      const costcoSpent = monthLogs.filter(l => l.category === 'Costco').reduce((s, l) => s + l.amount, 0);
+      const costcoPct = Math.min(100, (costcoSpent / 150) * 100);
+      const costcoOver = costcoSpent > 150;
+
       return `
         <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <h2 class="text-base font-bold">Weekly Shopping & Eating Out (£100/wk)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Tap <strong>+ Log</strong> in the top bar to record spend against any week in ${formatMonthLabel(state.month)}.</p>
+          <h2 class="text-base font-bold">Weekly Shopping &amp; Eating Out (£100/wk)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tap <strong>+ Log</strong> to track spend against ${formatMonthLabel(state.month)}'s budgeted caps.</p>
           <div class="mt-4 space-y-3">
             ${weeks.map(w => {
               const spent = monthLogs.filter(l => l.category === 'Weekly Pot' && l.week === w).reduce((s, l) => s + l.amount, 0);
@@ -717,10 +877,21 @@
                   <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                     <div class="h-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-1">${over ? 'Over budget by ' + gbp(spent - 100) : gbp(100 - spent) + ' left'}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">${over ? 'Over cap by ' + gbp(spent - 100) + ' (deducted from Projected End)' : gbp(100 - spent) + ' left'}</p>
                 </div>`;
             }).join('')}
           </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-1.5">
+            <h3 class="text-sm font-bold">Costco Monthly Cap</h3>
+            <span class="text-xs font-bold ${costcoOver ? 'text-rose-600' : 'text-emerald-700'}">${gbp(costcoSpent)} / £150.00</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${costcoOver ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${costcoPct}%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">${costcoOver ? 'Over £150 cap by ' + gbp(costcoSpent - 150) : gbp(150 - costcoSpent) + ' remaining this month'}</p>
         </section>
       `;
     }
@@ -730,12 +901,24 @@
       const inWindow = state.transactions.filter(tx => tx.date >= g.startDate && tx.date <= g.endDate);
       const totalIn = inWindow.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount), 0);
       const totalOut = inWindow.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount), 0);
-      const windowMonths = new Set(inWindow.map(t => t.month));
-      const manual = state.logs.filter(l => windowMonths.has(l.month)).reduce((s, l) => s + l.amount, 0);
-      const surplus = totalIn - totalOut - manual;
+      const windowMonths = [...new Set(inWindow.map(t => t.month))].sort();
+      let extraLogs = 0;
+      windowMonths.forEach(mk => { extraLogs += getExtraLogImpact(mk).extraTotal; });
+      const surplus = totalIn - totalOut - extraLogs;
       const pct = Math.max(0, Math.min(100, Math.round((surplus / g.amount) * 100)));
       const dash = 220;
       const offset = dash - (dash * pct) / 100;
+
+      const monthRows = windowMonths.map(mk => {
+        const mIn = inWindow.filter(t => t.month === mk && t.type === 'in').reduce((s, t) => s + Number(t.amount), 0);
+        const mOut = inWindow.filter(t => t.month === mk && t.type === 'out').reduce((s, t) => s + Number(t.amount), 0);
+        const mExtra = getExtraLogImpact(mk).extraTotal;
+        const mNet = mIn - mOut - mExtra;
+        return `<div class="flex justify-between text-xs py-1 border-b border-slate-100 last:border-0">
+          <span class="font-semibold text-slate-700">${formatMonthLabel(mk)}</span>
+          <span class="font-bold ${mNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${mNet >= 0 ? '+' : ''}${gbp(mNet)}</span>
+        </div>`;
+      }).join('');
 
       return `
         <section class="bg-[#0b172a] text-white rounded-2xl p-5 shadow-md space-y-4">
@@ -768,18 +951,23 @@
         <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
           <div class="flex justify-between"><span>Total Incomings in Window</span><span class="font-bold text-emerald-600">+${gbp(totalIn)}</span></div>
           <div class="flex justify-between"><span>Total Scheduled Outgoings</span><span class="font-bold text-slate-900">-${gbp(totalOut)}</span></div>
-          <div class="flex justify-between"><span>Manual Logs (Months in Window)</span><span class="font-bold text-rose-600">-${gbp(manual)}</span></div>
+          <div class="flex justify-between"><span>Unbudgeted / Overspend Logs</span><span class="font-bold text-rose-600">-${gbp(extraLogs)}</span></div>
           <hr class="border-slate-200 my-1" />
-          <div class="flex justify-between text-sm"><span class="font-bold text-slate-900">Gap / Remaining</span><span class="font-bold ${surplus >= g.amount ? 'text-emerald-600' : 'text-rose-600'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span></div>
+          <div class="flex justify-between text-sm"><span class="font-bold text-slate-900">Status vs Target</span><span class="font-bold ${surplus >= g.amount ? 'text-emerald-600' : 'text-rose-600'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span></div>
         </section>
 
-        <p class="text-[11px] text-slate-500 px-1">Note: Council Tax (£214) is £0 in Feb &amp; Mar and added back from Apr onwards. Tap <strong>Edit Target</strong> above anytime to change your goal amount or dates.</p>
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Monthly Breakdown in Window</h3>
+          ${monthRows || '<p class="text-xs text-slate-400">No months in selected window.</p>'}
+        </section>
+
+        <p class="text-[11px] text-slate-500 px-1">Council Tax (£214) is automatically £0 in Feb &amp; Mar and added back from Apr onwards. Tap <strong>Edit Target</strong> anytime to set a new target &amp; date range after March.</p>
       `;
     }
 
     function renderLog(monthLogs) {
       if (!monthLogs.length) {
-        return `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">No manual entries logged for ${formatMonthLabel(state.month)} yet. Tap <strong>+ Log</strong> in the header to add one.</div>`;
+        return `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">No entries logged for ${formatMonthLabel(state.month)} yet. Tap <strong>+ Log</strong> in the header to add one.</div>`;
       }
       return `
         <section class="space-y-2">
@@ -813,7 +1001,7 @@
       const startBal = state.startBalances[state.month] || 0;
       const main = document.getElementById('mainContent');
 
-      if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal, monthLogs);
+      if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal);
       else if (state.tab === 'weekly') main.innerHTML = renderWeeklyPot(monthLogs);
       else if (state.tab === 'goal') main.innerHTML = renderGoal();
       else main.innerHTML = renderLog(monthLogs);
