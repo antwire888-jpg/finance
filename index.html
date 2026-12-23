@@ -125,7 +125,7 @@
   </style>
 </head>
 <body>
-  <div id="app" class="max-w-md mx-auto min-h-screen relative" style="padding-bottom: calc(56px + var(--safe-bottom));">
+  <div id="app" class="max-w-md mx-auto min-h-screen relative" style="padding-bottom: calc(120px + var(--safe-bottom));">
 
     <!-- PERSISTENT STICKY TOP HEADER (Never blocked by iPhone Safari bottom bar) -->
     <header class="sticky top-0 z-30 glass-header px-3.5 pb-2.5 space-y-2.5">
@@ -488,12 +488,12 @@
         <h3 class="text-lg font-bold">Settings &amp; Backup</h3>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
-      <div class="rounded-2xl p-3.5 space-y-2" style="background:var(--surface-2);">
+      <div class="rounded-2xl p-3.5 space-y-2.5" style="background:var(--surface-2);">
         <div class="flex items-center justify-between">
           <p class="text-xs font-bold">Screenshot Reader Mode</p>
-          <span id="ocrModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full">Built-In OCR</span>
+          <span id="ocrModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full">Fast Cloud OCR</span>
         </div>
-        <p class="text-[11px]" style="color:var(--text-2);">Built-in OCR runs directly in your browser. Optionally paste a free Gemini API key (aistudio.google.com) for instant 99% AI Vision reading of any UK bank screenshot:</p>
+        <p class="text-[11px]" style="color:var(--text-2);">Uses fast Cloud Table OCR by default (works straight away on iPhone Safari without hanging), with local fallback. Optionally add a free Gemini API key (aistudio.google.com) for AI Vision reading:</p>
         <div class="flex gap-1.5">
           <input id="geminiKeyInput" type="password" placeholder="Optional Gemini API Key (AIza...)" class="input-field flex-1 px-3 py-2 text-xs" />
           <button onclick="saveGeminiKey()" class="text-white text-xs font-bold px-3.5 rounded-xl" style="background:var(--accent);">Save</button>
@@ -1153,7 +1153,7 @@
       let prevCandidates = [];
 
       for (let i = 0; i < rawLines.length; i++) {
-        let line = rawLines[i].replace(/[|¦•·›»>]+/g, ' ').replace(/\s+/g, ' ').trim();
+        let line = rawLines[i].replace(/[\t|¦•·›»>]+/g, ' ').replace(/\s+/g, ' ').trim();
         if (!line || ignoreExact.test(line) || dateOnlyRe.test(line)) continue;
         if (skipMerchant.test(line)) { prevCandidates = []; continue; }
 
@@ -1201,15 +1201,14 @@
       return items;
     }
 
-    function preprocessImageForOCR(file) {
+    function compressScreenshotForCloudOCR(file, invertDark) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(url);
-          // Cap resolution cleanly for iOS Safari memory safety while keeping text sharp
-          const maxDim = 1500;
-          const scale = Math.min(2.0, maxDim / Math.max(img.width, img.height, 1));
+          const maxDim = 1350;
+          const scale = Math.min(1.0, maxDim / Math.max(img.width, img.height, 1));
           const w = Math.max(1, Math.round(img.width * scale));
           const h = Math.max(1, Math.round(img.height * scale));
           const canvas = document.createElement('canvas');
@@ -1218,24 +1217,34 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
 
-          const imgData = ctx.getImageData(0, 0, w, h);
-          const d = imgData.data;
-          let lumSum = 0, cnt = 0;
-          for (let i = 0; i < d.length; i += 64) {
-            lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            cnt++;
+          if (invertDark) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            let lumSum = 0, cnt = 0;
+            for (let i = 0; i < d.length; i += 64) {
+              lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              cnt++;
+            }
+            const isDark = (lumSum / Math.max(cnt, 1)) < 128;
+            for (let i = 0; i < d.length; i += 4) {
+              let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              if (isDark) g = 255 - g;
+              g = Math.max(0, Math.min(255, (g - 128) * 1.4 + 128));
+              d[i] = d[i + 1] = d[i + 2] = g;
+            }
+            ctx.putImageData(imgData, 0, 0);
           }
-          const isDark = (lumSum / Math.max(cnt, 1)) < 128;
-          for (let i = 0; i < d.length; i += 4) {
-            let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            if (isDark) g = 255 - g;
-            g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
-            d[i] = d[i + 1] = d[i + 2] = g;
+
+          // Guarantee output stays comfortably below OCR.space 1MB limit
+          let quality = 0.80;
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          while (dataUrl.length > 1100000 && quality > 0.45) {
+            quality -= 0.12;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
           }
-          ctx.putImageData(imgData, 0, 0);
-          resolve(canvas.toDataURL('image/jpeg', 0.92));
+          resolve(dataUrl);
         };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not load image')); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not decode image')); };
         img.src = url;
       });
     }
@@ -1253,22 +1262,90 @@
       const b64 = await fileToBase64(file);
       const acctName = getAccount(accountId)?.name || accountId;
       const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, available balance, credit limits, headers, and standalone dates). Return ONLY a valid JSON array of objects: [{"merchant":"string","amount":12.34,"type":"out"|"in"}].`;
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-      if (!resp.ok) throw new Error('Gemini Vision error ' + resp.status);
-      const data = await resp.json();
-      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const parsed = JSON.parse(txt);
-      if (!Array.isArray(parsed)) return [];
-      return parsed
-        .filter(x => x && x.merchant && Number(x.amount) > 0)
-        .map(x => ({ merchant: String(x.merchant).trim(), amount: Number(parseFloat(x.amount).toFixed(2)), type: x.type === 'in' ? 'in' : 'out' }));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!resp.ok) throw new Error('Gemini Vision error ' + resp.status);
+        const data = await resp.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(txt);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter(x => x && x.merchant && Number(x.amount) > 0)
+          .map(x => ({ merchant: String(x.merchant).trim(), amount: Number(parseFloat(x.amount).toFixed(2)), type: x.type === 'in' ? 'in' : 'out' }));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function extractWithCloudOCR(file) {
+      const dataUrl = await compressScreenshotForCloudOCR(file, false);
+      const fd = new FormData();
+      fd.append('base64Image', dataUrl);
+      fd.append('apikey', 'helloworld');
+      fd.append('OCREngine', '2');
+      fd.append('isTable', 'true');
+      fd.append('scale', 'true');
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const resp = await fetch('https://api.ocr.space/parse/image', {
+          method: 'POST',
+          body: fd,
+          signal: controller.signal
+        });
+        if (!resp.ok) throw new Error('Cloud OCR HTTP ' + resp.status);
+        const json = await resp.json();
+        if (json.IsErroredOnProcessing) {
+          const msg = Array.isArray(json.ErrorMessage) ? json.ErrorMessage.join(' ') : (json.ErrorMessage || 'Cloud OCR error');
+          throw new Error(msg);
+        }
+        const text = (json.ParsedResults || []).map(r => r.ParsedText || '').join('\n').trim();
+        return text;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function extractWithLocalTesseract(file, onStatus) {
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('Local OCR script unavailable.');
+      }
+      const processed = await compressScreenshotForCloudOCR(file, true);
+      let worker = null;
+      try {
+        worker = await Promise.race([
+          Tesseract.createWorker('eng', 1, {
+            cacheMethod: 'none',
+            workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+            corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
+            langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast',
+            logger: m => {
+              if (onStatus && m && m.status) {
+                onStatus(m.status, typeof m.progress === 'number' ? m.progress : 0);
+              }
+            }
+          }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Local OCR timed out on Safari')), 20000))
+        ]);
+        const res = await Promise.race([
+          worker.recognize(processed),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Image recognition timed out')), 20000))
+        ]);
+        return (res?.data?.text || '').trim();
+      } finally {
+        if (worker) { try { await worker.terminate(); } catch (e) {} }
+      }
     }
 
     function enqueueExtractedItems(extracted, accountId) {
@@ -1308,7 +1385,6 @@
       const checkIn = getTodayCheckIn();
       checkIn.accounts[accountId].skipped = false;
 
-      // Immediately show uploaded screenshot cards on screen so user gets instant feedback
       const uploadedEntries = files.map((file, idx) => {
         const entry = {
           id: `ss-${Date.now()}-${idx}`,
@@ -1323,92 +1399,82 @@
         return { file, entry };
       });
 
-      scanProgress = { running: true, text: `Preparing ${files.length} ${getAccount(accountId)?.short} screenshot${files.length > 1 ? 's' : ''}...`, pct: 8, error: '' };
+      scanProgress = { running: true, text: `Compressing ${files.length} ${getAccount(accountId)?.short} photo${files.length > 1 ? 's' : ''}...`, pct: 12, error: '' };
       saveState();
       render();
 
       let totalAdded = 0, totalDupes = 0;
-      let worker = null;
+      const errors = [];
+      const useGemini = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
 
-      try {
-        const useGemini = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
+      for (let i = 0; i < uploadedEntries.length; i++) {
+        const { file, entry } = uploadedEntries[i];
+        const basePct = Math.round(15 + (i / uploadedEntries.length) * 75);
+        entry.status = 'Reading...';
+        scanProgress = {
+          running: true,
+          text: `Reading ${getAccount(accountId)?.short} (${i + 1} of ${uploadedEntries.length})...`,
+          pct: basePct,
+          error: ''
+        };
+        render();
 
-        if (!useGemini) {
-          if (typeof Tesseract === 'undefined') {
-            throw new Error('OCR engine is still loading — wait 3 seconds and tap + Photos again, or tap "Paste Text".');
-          }
-          scanProgress = { running: true, text: 'Loading OCR engine (first time takes ~5s)...', pct: 15, error: '' };
-          render();
-          worker = await Promise.race([
-            Tesseract.createWorker('eng', 1, {
-              logger: m => {
-                if (m && typeof m.progress === 'number') {
-                  const p = Math.round(15 + m.progress * 75);
-                  if (scanProgress.running && Math.abs(p - scanProgress.pct) >= 5) {
-                    scanProgress.pct = Math.min(95, p);
-                    const bar = document.getElementById('scanProgBar');
-                    const txt = document.getElementById('scanProgPct');
-                    if (bar) bar.style.width = scanProgress.pct + '%';
-                    if (txt) txt.textContent = scanProgress.pct + '%';
-                  }
-                }
-              }
-            }),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('OCR took too long to load on mobile network — use "Paste Text" or add a free Gemini API key in Settings.')), 30000))
-          ]);
-        }
-
-        for (let i = 0; i < uploadedEntries.length; i++) {
-          const { file, entry } = uploadedEntries[i];
-          entry.status = 'Reading...';
-          scanProgress = {
-            running: true,
-            text: `Reading ${getAccount(accountId)?.short} (${i + 1} of ${uploadedEntries.length})...`,
-            pct: Math.round(20 + (i / uploadedEntries.length) * 70),
-            error: ''
-          };
-          render();
-
-          let extracted = [];
+        let extracted = [];
+        try {
           if (useGemini) {
             extracted = await extractWithGeminiVision(file, accountId);
             entry.rawText = extracted.map(x => `${x.merchant}  ${x.type === 'in' ? '+' : '-'}${gbp(x.amount)}`).join('\n');
           } else {
-            const processed = await preprocessImageForOCR(file);
-            const res = await worker.recognize(processed);
-            entry.rawText = (res?.data?.text || '').trim();
-            extracted = parseBankOCRText(entry.rawText, accountId);
+            // Fast Cloud Table OCR first (takes ~2s on iPhone Safari), with fixed local Tesseract fallback
+            try {
+              entry.rawText = await extractWithCloudOCR(file);
+              extracted = parseBankOCRText(entry.rawText, accountId);
+            } catch (cloudErr) {
+              scanProgress.text = `Switching to local OCR (${i + 1} of ${uploadedEntries.length})...`;
+              render();
+              entry.rawText = await extractWithLocalTesseract(file, (st, prog) => {
+                const bar = document.getElementById('scanProgBar');
+                const pctEl = document.getElementById('scanProgPct');
+                const p = Math.min(95, Math.round(basePct + prog * 25));
+                if (bar) bar.style.width = p + '%';
+                if (pctEl) pctEl.textContent = p + '%';
+              });
+              extracted = parseBankOCRText(entry.rawText, accountId);
+            }
           }
 
           const { added, dupes } = enqueueExtractedItems(extracted, accountId);
           totalAdded += added;
           totalDupes += dupes;
           entry.foundCount = added;
-          entry.status = added > 0 ? `Found ${added} item${added > 1 ? 's' : ''}` : (dupes > 0 ? `${dupes} already in list` : '0 auto-detected — tap Inspect');
-          saveState();
-          render();
+          entry.status = added > 0
+            ? `Found ${added} item${added > 1 ? 's' : ''}`
+            : (dupes > 0 ? `${dupes} already in list` : '0 auto-detected — tap Inspect');
+        } catch (err) {
+          entry.status = 'Read failed — tap Paste Text';
+          errors.push(err.message || 'Could not read image');
         }
-
-        if (worker) await worker.terminate();
-        scanProgress = { running: false, text: '', pct: 100, error: '' };
         saveState();
         render();
+      }
 
-        if (totalAdded > 0) {
-          showToast(`Extracted ${totalAdded} item${totalAdded > 1 ? 's' : ''} — scroll down to confirm`);
-          const target = document.getElementById('scanResultsAnchor');
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else if (totalDupes > 0) {
-          showToast(`${totalDupes} overlapping item${totalDupes > 1 ? 's' : ''} already in your list`);
-        } else {
-          showToast('Saved! Tap "Inspect text" on the screenshot or use Paste Text');
-        }
-      } catch (err) {
-        if (worker) { try { await worker.terminate(); } catch (e) {} }
-        uploadedEntries.forEach(({ entry }) => { if (entry.status === 'Queued...' || entry.status === 'Reading...') entry.status = 'Read failed — tap Paste Text'; });
-        scanProgress = { running: false, text: '', pct: 0, error: err.message || 'OCR failed on this image.' };
-        saveState();
-        render();
+      scanProgress = {
+        running: false,
+        text: '',
+        pct: 100,
+        error: errors.length ? errors[0] : ''
+      };
+      saveState();
+      render();
+
+      if (totalAdded > 0) {
+        showToast(`Extracted ${totalAdded} item${totalAdded > 1 ? 's' : ''} — scroll down to confirm`);
+        const target = document.getElementById('scanResultsAnchor');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (totalDupes > 0) {
+        showToast(`${totalDupes} overlapping item${totalDupes > 1 ? 's' : ''} already in your list`);
+      } else if (!errors.length) {
+        showToast('Read complete — tap "Inspect text" on the photo or use Paste Text');
       }
     }
 
@@ -1888,7 +1954,7 @@
         badge.style.background = 'var(--accent-bg)';
         badge.style.color = 'var(--accent)';
       } else {
-        badge.textContent = 'Built-In OCR';
+        badge.textContent = 'Fast Cloud OCR';
         badge.style.background = 'var(--mint-bg)';
         badge.style.color = 'var(--mint)';
       }
