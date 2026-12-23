@@ -1,178 +1,235 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Stephens" />
-  <meta name="theme-color" content="#F6F7F9" />
-  <title>Team Stephens • Money</title>
+  <meta name="theme-color" content="#090B10" />
+  <title>Stephens Money</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
-      --canvas: #F6F7F9;
-      --surface: #FFFFFF;
-      --ink: #111827;
-      --muted: #6B7280;
-      --line: #ECEEF2;
-      --coral: #FF4D5E;
-      --blue: #0075EB;
-      --emerald: #00A86B;
+      --bg: #090B10;
+      --surface: #13161F;
+      --surface-2: #1B1F2C;
+      --surface-hover: #222738;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F9FAFB;
+      --text-2: #9CA3AF;
+      --text-3: #6B7280;
+      --mint: #12D890;
+      --mint-bg: rgba(18, 216, 144, 0.14);
+      --coral: #FF4F64;
+      --coral-bg: rgba(255, 79, 100, 0.14);
+      --accent: #4F8CFF;
+      --accent-bg: rgba(79, 140, 255, 0.15);
+      --amber: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --hero-bg: linear-gradient(145deg, #171D31 0%, #111521 52%, #0E1B1C 100%);
+      --header-bg: rgba(9, 11, 16, 0.86);
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html[data-theme="light"] {
+      --bg: #F3F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #EEF1F6;
+      --surface-hover: #E5E9F0;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text: #0F172A;
+      --text-2: #475569;
+      --text-3: #64748B;
+      --mint: #009B63;
+      --mint-bg: rgba(0, 155, 99, 0.11);
+      --coral: #E11D48;
+      --coral-bg: rgba(225, 29, 72, 0.10);
+      --accent: #2563EB;
+      --accent-bg: rgba(37, 99, 235, 0.11);
+      --amber: #D97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --hero-bg: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 65%, #EFF6FF 100%);
+      --header-bg: rgba(243, 245, 249, 0.88);
     }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html, body {
-      background: var(--canvas);
-      color: var(--ink);
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .tnum { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .card {
+
+    .surface-card {
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 22px;
-      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
     }
-    .frosted {
-      background: rgba(255, 255, 255, 0.88);
+    .hero-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+    html[data-theme="light"] .hero-card {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .glass-header {
+      background: var(--header-bg);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: calc(10px + var(--safe-top));
     }
-    .sheet-anim {
-      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    .input-field {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .pill-btn-active {
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+    }
+    .divider-list > * + * {
+      border-top: 1px solid var(--border);
+    }
+    .sheet-panel {
+      background: var(--surface);
+      color: var(--text);
+      border-top: 1px solid var(--border-strong);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0.6; }
+      from { transform: translateY(20px); opacity: 0.7; }
       to { transform: translateY(0); opacity: 1; }
-    }
-    .bottom-nav-pad {
-      padding-bottom: calc(96px + var(--safe-bottom));
-    }
-    .nav-bar-safe {
-      padding-bottom: calc(8px + var(--safe-bottom));
     }
   </style>
 </head>
 <body>
-  <div id="app" class="max-w-md mx-auto min-h-screen bg-[#F6F7F9] relative bottom-nav-pad">
+  <div id="app" class="max-w-md mx-auto min-h-screen relative" style="padding-bottom: calc(56px + var(--safe-bottom));">
 
-    <!-- Clean Neobank Top Bar (Revolut / Monzo Light Minimalist Style) -->
-    <header class="sticky top-0 z-30 frosted border-b border-[#ECEEF2]/80 px-4 pt-3 pb-2.5">
+    <!-- PERSISTENT STICKY TOP HEADER (Never blocked by iPhone Safari bottom bar) -->
+    <header class="sticky top-0 z-30 glass-header px-3.5 pb-2.5 space-y-2.5">
+      <!-- Top Row: Home Back / User | Month Switcher | Theme + 9pm Bell + Settings -->
       <div class="flex items-center justify-between gap-2">
-        <!-- Profile Switcher Pill -->
-        <div class="flex items-center gap-2 min-w-0">
-          <button onclick="toggleUser()" class="w-9 h-9 rounded-full bg-[#111827] text-white font-bold text-xs flex items-center justify-center shadow-sm active:scale-95 transition shrink-0" title="Switch person">
-            <span id="userAvatar">AS</span>
-          </button>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <button onclick="stepMonth(-1)" class="w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-500 font-semibold text-sm">‹</button>
-              <select id="monthSelect" onchange="setMonth(this.value)" class="bg-transparent text-[15px] font-bold text-[#111827] focus:outline-none cursor-pointer pr-1"></select>
-              <button onclick="stepMonth(1)" class="w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-500 font-semibold text-sm">›</button>
-            </div>
-            <p id="headerSubtitle" class="text-[11px] text-[#6B7280] leading-none mt-0.5 pl-1.5 truncate"></p>
-          </div>
+        <div id="headerLeft" class="flex items-center gap-2 shrink-0"></div>
+
+        <!-- Real-Date Aware Month Switcher -->
+        <div class="flex items-center gap-0.5 rounded-full px-1.5 py-1" style="background:var(--surface-2);border:1px solid var(--border);">
+          <button onclick="stepMonth(-1)" class="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold" style="color:var(--text-2);" aria-label="Previous month">‹</button>
+          <select id="monthSelect" onchange="setMonth(this.value, true)" class="bg-transparent text-[13px] font-bold px-1 focus:outline-none cursor-pointer" style="color:var(--text);"></select>
+          <button onclick="stepMonth(1)" class="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold" style="color:var(--text-2);" aria-label="Next month">›</button>
         </div>
 
-        <!-- Top Right Controls: 9pm Bell & Backup -->
+        <!-- Right Controls -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openReminderModal()" class="relative w-9 h-9 rounded-full bg-white border border-[#ECEEF2] flex items-center justify-center text-[#111827] hover:bg-gray-50 active:scale-95 transition" title="9pm Check-In Settings">
-            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-            <span id="bellDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF4D5E] ring-2 ring-white"></span>
+          <button onclick="toggleTheme()" id="themeBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);" title="Switch Dark / Light">☀</button>
+          <button onclick="openReminderModal()" class="relative w-8 h-8 rounded-full flex items-center justify-center" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);" title="9pm Check-In">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span id="bellDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full" style="background:var(--coral);"></span>
           </button>
-          <button onclick="openSyncModal()" class="w-9 h-9 rounded-full bg-white border border-[#ECEEF2] flex items-center justify-center text-[#111827] hover:bg-gray-50 active:scale-95 transition" title="Backup & Settings">
-            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <button onclick="openSyncModal()" class="w-8 h-8 rounded-full flex items-center justify-center" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);" title="Settings & Backup">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
           </button>
         </div>
       </div>
+
+      <!-- Persistent Top Tab Navigation (Always visible, unmistakable way back to Home) -->
+      <nav class="grid grid-cols-5 gap-1 p-1 rounded-2xl" style="background:var(--surface-2);border:1px solid var(--border);">
+        <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>Home</span>
+        </button>
+        <button onclick="setTab('scan')" data-tab="scan" class="tab-btn relative py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>Scan</span>
+          <span id="scanBadge" class="hidden w-1.5 h-1.5 rounded-full" style="background:var(--coral);"></span>
+        </button>
+        <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>Pots</span>
+        </button>
+        <button onclick="setTab('variance')" data-tab="variance" class="tab-btn relative py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>Changes</span>
+          <span id="changesBadge" class="hidden w-1.5 h-1.5 rounded-full" style="background:var(--accent);"></span>
+        </button>
+        <button onclick="setTab('goal')" data-tab="goal" class="tab-btn py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition">
+          <span>Goal</span>
+        </button>
+      </nav>
+
+      <!-- Live Real-Date Strip / Jump to Today -->
+      <div id="todayStrip" class="flex items-center justify-between text-[11px] px-1"></div>
     </header>
 
-    <!-- 9:00 PM Auto Prompt Banner (appears at/after 21:00 if today not done) -->
-    <div id="eveningBanner" class="hidden px-4 pt-3">
-      <div class="bg-[#111827] text-white rounded-[20px] p-4 shadow-lg flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-[#FF4D5E] animate-pulse"></span>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-300">9:00 PM Daily Check-In</span>
+    <!-- 9:00 PM Auto Prompt Banner -->
+    <div id="eveningBanner" class="hidden px-3.5 pt-3">
+      <div class="rounded-[22px] p-4 space-y-2.5" style="background:linear-gradient(135deg,#251524 0%,#161A2B 100%);border:1px solid rgba(255,79,100,0.35);color:#fff;">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background:var(--coral);"></span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">9:00 PM Daily Check-In</span>
           </div>
-          <p class="text-[14px] font-bold mt-1">Upload today's bank screenshots</p>
-          <p class="text-[12px] text-gray-400 mt-0.5">Monzo, Nationwide, Revolut &amp; Virgin CC — skip any with £0 spend.</p>
-          <div class="flex gap-2 mt-3">
-            <button onclick="startEveningCheckIn()" class="bg-[#FF4D5E] hover:bg-[#e63e4f] text-white text-xs font-semibold px-3.5 py-2 rounded-full">Upload Now</button>
-            <button onclick="markTodayNoSpend()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-full">Nothing Today</button>
-            <button onclick="snoozeEveningPrompt()" class="text-gray-400 hover:text-white text-xs font-medium px-2 py-2">Later</button>
-          </div>
+          <span id="bannerClock" class="text-[11px] text-gray-400 tnum"></span>
+        </div>
+        <p class="text-[14px] font-bold leading-snug">Upload today's bank screenshots</p>
+        <p class="text-[12px] text-gray-300">Monzo, Nationwide, Revolut &amp; Virgin CC — skip any with £0 spend.</p>
+        <div class="flex gap-2 pt-0.5">
+          <button onclick="startEveningCheckIn()" class="text-xs font-bold px-4 py-2 rounded-full text-white" style="background:var(--coral);">Upload Now</button>
+          <button onclick="markTodayNoSpend()" class="text-xs font-semibold px-3.5 py-2 rounded-full bg-white/10 text-white">Nothing Today</button>
+          <button onclick="snoozeEveningPrompt()" class="text-xs font-medium px-2 py-2 text-gray-400">Later</button>
         </div>
       </div>
     </div>
 
     <!-- Main View -->
-    <main id="mainContent" class="px-4 pt-4 space-y-4"></main>
-
-    <!-- Native-Feel Floating Frosted Bottom Tab Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
-      <div class="w-full max-w-md frosted border-t border-[#ECEEF2] px-2 pt-2 nav-bar-safe pointer-events-auto">
-        <div class="grid grid-cols-5 gap-1">
-          <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            <span class="text-[10px] font-semibold">Home</span>
-          </button>
-          <button onclick="setTab('scan')" data-tab="scan" class="tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span class="text-[10px] font-semibold">Scan</span>
-            <span id="scanBadge" class="hidden absolute top-0.5 right-3.5 w-2 h-2 rounded-full bg-[#FF4D5E]"></span>
-          </button>
-          <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span class="text-[10px] font-semibold">Pots</span>
-          </button>
-          <button onclick="setTab('variance')" data-tab="variance" class="tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            <span class="text-[10px] font-semibold">Changes</span>
-            <span id="changesBadge" class="hidden absolute top-0.5 right-3.5 w-2 h-2 rounded-full bg-[#0075EB]"></span>
-          </button>
-          <button onclick="setTab('goal')" data-tab="goal" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-            <span class="text-[10px] font-semibold">Goal</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+    <main id="mainContent" class="px-3.5 pt-3.5 space-y-3.5"></main>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-[#111827] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full text-xs font-bold shadow-2xl whitespace-nowrap" style="background:var(--text);color:var(--bg);"></div>
 
-  <!-- ================= BOTTOM SHEET MODALS ================= -->
+  <!-- ================= MODALS ================= -->
 
   <!-- 1. Edit / Confirm Row Modal -->
-  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-start justify-between">
         <div>
-          <p id="itemModalHeader" class="text-[11px] font-bold uppercase tracking-wider text-[#0075EB]"></p>
-          <h3 class="text-lg font-bold text-[#111827]">Edit Transaction</h3>
+          <p id="itemModalHeader" class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent);"></p>
+          <h3 class="text-lg font-bold">Edit Transaction</h3>
         </div>
-        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Description</label>
-        <input id="itemModalTitle" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Description</label>
+        <input id="itemModalTitle" type="text" class="input-field w-full px-3.5 py-2.5 text-sm font-semibold" />
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Date</label>
-          <input id="itemModalDate" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Date</label>
+          <input id="itemModalDate" type="date" class="input-field w-full px-3 py-2.5 text-sm font-medium" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Type</label>
-          <select id="itemModalType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Type</label>
+          <select id="itemModalType" class="input-field w-full px-3 py-2.5 text-sm font-medium">
             <option value="in">Incoming (+)</option>
             <option value="out">Outgoing (-)</option>
           </select>
@@ -180,17 +237,17 @@
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
-          <input id="itemModalAmount" type="number" step="0.01" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Amount (£)</label>
+          <input id="itemModalAmount" type="number" step="0.01" class="input-field w-full px-3.5 py-2.5 text-base font-bold tnum" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Category</label>
-          <input id="itemModalCategory" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Category</label>
+          <input id="itemModalCategory" type="text" class="input-field w-full px-3.5 py-2.5 text-sm font-medium" />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
-        <select id="itemModalAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Account</label>
+        <select id="itemModalAccount" class="input-field w-full px-3 py-2.5 text-sm font-medium">
           <option value="">Unassigned</option>
           <option value="nationwide">Nationwide</option>
           <option value="monzo">Monzo</option>
@@ -198,42 +255,42 @@
           <option value="virgin">Virgin Credit Card</option>
         </select>
       </div>
-      <label id="itemModalApplyFutureWrap" class="flex items-center gap-2 text-xs text-[#6B7280]">
-        <input id="itemModalApplyFuture" type="checkbox" class="rounded accent-[#0075EB]" />
+      <label id="itemModalApplyFutureWrap" class="flex items-center gap-2 text-xs" style="color:var(--text-2);">
+        <input id="itemModalApplyFuture" type="checkbox" class="rounded accent-blue-500" />
         <span>Also update matching future months</span>
       </label>
-      <p id="itemModalOriginal" class="text-[11px] text-[#6B7280]"></p>
+      <p id="itemModalOriginal" class="text-[11px]" style="color:var(--text-3);"></p>
       <div class="flex gap-2 pt-1">
-        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-[#111827] hover:bg-black text-white font-semibold py-3 rounded-full text-xs">Save &amp; Mark Gone</button>
-        <button onclick="saveItemModal(false)" class="flex-1 bg-[#F6F7F9] hover:bg-gray-200 text-[#111827] font-semibold py-3 rounded-full text-xs">Save Only</button>
+        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 text-white font-bold py-3 rounded-full text-xs" style="background:var(--accent);">Save &amp; Mark Gone</button>
+        <button onclick="saveItemModal(false)" class="flex-1 font-bold py-3 rounded-full text-xs" style="background:var(--surface-2);color:var(--text);">Save Only</button>
       </div>
       <div class="flex gap-2">
-        <button id="itemModalUntickBtn" onclick="untickItemModal()" class="hidden flex-1 bg-[#F6F7F9] text-[#6B7280] font-semibold py-2.5 rounded-full text-xs">Mark Left to Go</button>
-        <button onclick="deleteItemModal()" class="flex-1 bg-red-50 text-[#FF4D5E] font-semibold py-2.5 rounded-full text-xs">Delete Row</button>
+        <button id="itemModalUntickBtn" onclick="untickItemModal()" class="hidden flex-1 font-bold py-2.5 rounded-full text-xs" style="background:var(--surface-2);color:var(--text-2);">Mark Left to Go</button>
+        <button onclick="deleteItemModal()" class="flex-1 font-bold py-2.5 rounded-full text-xs" style="background:var(--coral-bg);color:var(--coral);">Delete Row</button>
       </div>
     </div>
   </div>
 
   <!-- 2. Add New Row Modal -->
-  <div id="addRowModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <div id="addRowModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-[#111827]">Add In / Out Row</h3>
-        <button onclick="closeAddRowModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <h3 class="text-lg font-bold">Add In / Out Row</h3>
+        <button onclick="closeAddRowModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Description</label>
-        <input id="newRowTitle" type="text" placeholder="e.g. Car Service, Overtime, Refund" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Description</label>
+        <input id="newRowTitle" type="text" placeholder="e.g. Car Service, Overtime, Refund" class="input-field w-full px-3.5 py-2.5 text-sm font-medium" />
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Date</label>
-          <input id="newRowDate" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Date</label>
+          <input id="newRowDate" type="date" class="input-field w-full px-3 py-2.5 text-sm font-medium" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Type</label>
-          <select id="newRowType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Type</label>
+          <select id="newRowType" class="input-field w-full px-3 py-2.5 text-sm font-medium">
             <option value="out">Outgoing (-)</option>
             <option value="in">Incoming (+)</option>
           </select>
@@ -241,17 +298,17 @@
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
-          <input id="newRowAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Amount (£)</label>
+          <input id="newRowAmount" type="number" step="0.01" placeholder="0.00" class="input-field w-full px-3.5 py-2.5 text-base font-bold tnum" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Category</label>
-          <input id="newRowCategory" type="text" value="Custom" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Category</label>
+          <input id="newRowCategory" type="text" value="Custom" class="input-field w-full px-3.5 py-2.5 text-sm font-medium" />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
-        <select id="newRowAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Account</label>
+        <select id="newRowAccount" class="input-field w-full px-3 py-2.5 text-sm font-medium">
           <option value="nationwide">Nationwide</option>
           <option value="monzo">Monzo</option>
           <option value="revolut">Revolut</option>
@@ -260,53 +317,53 @@
         </select>
       </div>
       <div class="space-y-1.5">
-        <label class="flex items-center gap-2 text-xs text-[#6B7280]">
-          <input id="newRowRepeat" type="checkbox" class="rounded accent-[#0075EB]" />
+        <label class="flex items-center gap-2 text-xs" style="color:var(--text-2);">
+          <input id="newRowRepeat" type="checkbox" class="rounded accent-blue-500" />
           <span>Repeat monthly on this day through Apr 2028</span>
         </label>
-        <label class="flex items-center gap-2 text-xs text-[#6B7280]">
-          <input id="newRowGone" type="checkbox" class="rounded accent-[#0075EB]" />
+        <label class="flex items-center gap-2 text-xs" style="color:var(--text-2);">
+          <input id="newRowGone" type="checkbox" class="rounded accent-blue-500" />
           <span>Mark this month's row as already Gone</span>
         </label>
       </div>
-      <button onclick="saveNewRow()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Add to Cash Flow</button>
+      <button onclick="saveNewRow()" class="w-full text-white font-bold py-3.5 rounded-full text-sm" style="background:var(--accent);">Add to Cash Flow</button>
     </div>
   </div>
 
   <!-- 3. Start Balance Modal -->
-  <div id="balanceModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <div id="balanceModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Starting Balance</h3>
-        <button onclick="closeBalanceModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeBalanceModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
-      <p class="text-xs text-[#6B7280]">Cash in bank at the start of <span id="balanceModalMonth" class="font-semibold text-[#111827]"></span> (e.g. £778.40 if carrying over 31 Dec PIP).</p>
-      <input id="startBalanceInput" type="number" step="0.01" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-4 py-3 text-xl font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
-      <button onclick="saveStartBalance()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Balance</button>
+      <p class="text-xs" style="color:var(--text-2);">Bank balance at the start of <span id="balanceModalMonth" class="font-bold" style="color:var(--text);"></span>.</p>
+      <input id="startBalanceInput" type="number" step="0.01" class="input-field w-full px-4 py-3 text-xl font-bold tnum" />
+      <button onclick="saveStartBalance()" class="w-full text-white font-bold py-3.5 rounded-full text-sm" style="background:var(--accent);">Save Balance</button>
     </div>
   </div>
 
   <!-- 4. Log Spend Modal -->
-  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Log Spend</h3>
-        <button onclick="closeLogModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeLogModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Merchant / Note</label>
-        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's, Aldi, Costco, Coffee" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Merchant / Note</label>
+        <input id="logDesc" type="text" placeholder="e.g. Tesco, Sainsbury's, Costco, Coffee" class="input-field w-full px-3.5 py-2.5 text-sm font-medium" />
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
-          <input id="logAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Amount (£)</label>
+          <input id="logAmount" type="number" step="0.01" placeholder="0.00" class="input-field w-full px-3.5 py-2.5 text-base font-bold tnum" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Pot / Category</label>
-          <select id="logCategory" onchange="toggleLogWeekVisibility()" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Pot / Category</label>
+          <select id="logCategory" onchange="toggleLogWeekVisibility()" class="input-field w-full px-3 py-2.5 text-sm font-medium">
             <option value="Weekly Shopping">Weekly Shopping (£170)</option>
             <option value="Costco">Costco (£150/mo)</option>
             <option value="Unbudgeted">Unbudgeted</option>
@@ -314,25 +371,27 @@
         </div>
       </div>
       <div id="logWeekWrap">
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Shopping Week</label>
-        <select id="logWeek" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium"></select>
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Shopping Week</label>
+        <select id="logWeek" class="input-field w-full px-3 py-2.5 text-sm font-medium"></select>
       </div>
-      <button onclick="saveLogEntry()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Spend</button>
+      <button onclick="saveLogEntry()" class="w-full text-white font-bold py-3.5 rounded-full text-sm" style="background:var(--accent);">Save Spend</button>
     </div>
   </div>
 
-  <!-- 5. Manual Screenshot Line Modal (Quick-Add to Scan Review Queue) -->
-  <div id="manualScanModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <!-- 5. Paste Bank Text (iPhone Live Text) / Manual Line Modal -->
+  <div id="pasteTextModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Add Line From Screenshot</h3>
-        <button onclick="closeManualScanModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--mint);">Instant 100% Accuracy</p>
+          <h3 class="text-lg font-bold">Paste Bank Text or Add Line</h3>
+        </div>
+        <button onclick="closePasteTextModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
-      <p class="text-xs text-[#6B7280]">Missed a faint line on a screenshot? Add it here and it will immediately match against your Ins &amp; Outs.</p>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
-        <select id="msAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium">
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Account</label>
+        <select id="ptAccount" class="input-field w-full px-3 py-2.5 text-sm font-medium">
           <option value="monzo">Monzo</option>
           <option value="nationwide">Nationwide</option>
           <option value="revolut">Revolut</option>
@@ -340,152 +399,133 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Merchant / Payee on Screenshot</label>
-        <input id="msMerchant" type="text" placeholder="e.g. Emily Fletcher, Andrea Molnar, Tesco" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Paste copied text from screenshot (iPhone Live Text) or type lines</label>
+        <textarea id="ptRaw" rows="5" placeholder="Example:&#10;Emily Fletcher £35.00&#10;Andrea Molnar £51.00&#10;Tesco Extra £42.85&#10;Costa Coffee £4.50" class="input-field w-full px-3.5 py-2.5 text-xs font-mono"></textarea>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
-          <input id="msAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+      <button onclick="parsePastedBankText()" class="w-full text-white font-bold py-3 rounded-full text-sm" style="background:var(--accent);">Extract &amp; Match Lines</button>
+      <div class="pt-2 border-t" style="border-color:var(--border);">
+        <p class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color:var(--text-3);">Or Add Single Transaction</p>
+        <div class="grid grid-cols-3 gap-2 mb-2">
+          <input id="msMerchant" type="text" placeholder="Merchant / Payee" class="col-span-2 input-field px-3 py-2 text-xs font-semibold" />
+          <input id="msAmount" type="number" step="0.01" placeholder="£0.00" class="input-field px-3 py-2 text-xs font-bold tnum text-right" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Direction</label>
-          <select id="msType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium">
+        <div class="flex gap-2">
+          <select id="msType" class="input-field px-3 py-2 text-xs font-semibold">
             <option value="out">Money Out (-)</option>
             <option value="in">Money In (+)</option>
           </select>
+          <button onclick="saveManualScanLine()" class="flex-1 font-bold py-2 rounded-full text-xs" style="background:var(--mint-bg);color:var(--mint);">+ Check Against Ins &amp; Outs</button>
         </div>
       </div>
-      <button onclick="saveManualScanLine()" class="w-full bg-[#0075EB] hover:bg-blue-700 text-white font-semibold py-3.5 rounded-full text-sm">Check Against Ins &amp; Outs</button>
     </div>
   </div>
 
-  <!-- 6. Edit Savings Target Modal -->
-  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <!-- 6. Edit Savings Goal Modal -->
+  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Edit Savings Goal</h3>
-        <button onclick="closeGoalModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeGoalModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Goal Name</label>
-        <input id="goalNameInput" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Goal Name</label>
+        <input id="goalNameInput" type="text" class="input-field w-full px-3.5 py-2.5 text-sm font-medium" />
       </div>
       <div>
-        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Target Amount (£)</label>
-        <input id="goalAmountInput" type="number" step="1" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+        <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Target Amount (£)</label>
+        <input id="goalAmountInput" type="number" step="1" class="input-field w-full px-3.5 py-2.5 text-base font-bold tnum" />
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">From Date</label>
-          <input id="goalStartInput" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">From Date</label>
+          <input id="goalStartInput" type="date" class="input-field w-full px-3 py-2.5 text-sm font-medium" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Deadline Date</label>
-          <input id="goalEndInput" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium" />
+          <label class="block text-xs font-semibold mb-1" style="color:var(--text-2);">Deadline Date</label>
+          <input id="goalEndInput" type="date" class="input-field w-full px-3 py-2.5 text-sm font-medium" />
         </div>
       </div>
-      <button onclick="saveGoalSettings()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Goal</button>
+      <button onclick="saveGoalSettings()" class="w-full text-white font-bold py-3.5 rounded-full text-sm" style="background:var(--accent);">Save Goal</button>
     </div>
   </div>
 
-  <!-- 7. 9:00 PM Daily Reminder & iPhone Alert Modal -->
-  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim max-h-[88vh] overflow-y-auto">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <!-- 7. 9:00 PM Daily Reminder Modal -->
+  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-[#FF4D5E]">Daily Routine</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--coral);">Daily Routine</p>
           <h3 class="text-lg font-bold">9:00 PM Screenshot Prompt</h3>
         </div>
-        <button onclick="closeReminderModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeReminderModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
-
-      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 flex items-center justify-between">
+      <div class="rounded-2xl p-3.5 flex items-center justify-between" style="background:var(--surface-2);">
         <div>
-          <p class="text-sm font-bold text-[#111827]">In-App Daily Prompt</p>
-          <p class="text-xs text-[#6B7280]">Shows automatically at/after this time</p>
+          <p class="text-sm font-bold">In-App Daily Prompt</p>
+          <p class="text-xs" style="color:var(--text-2);">Appears automatically at/after time</p>
         </div>
         <div class="flex items-center gap-2">
-          <input id="reminderTimeInput" type="time" value="21:00" onchange="saveReminderSettings()" class="bg-white border border-[#ECEEF2] rounded-xl px-2.5 py-1.5 text-sm font-bold tnum" />
-          <input id="reminderEnabledInput" type="checkbox" onchange="saveReminderSettings()" class="w-5 h-5 accent-[#FF4D5E] rounded" />
+          <input id="reminderTimeInput" type="time" value="21:00" onchange="saveReminderSettings()" class="input-field px-2.5 py-1.5 text-sm font-bold tnum" />
+          <input id="reminderEnabledInput" type="checkbox" onchange="saveReminderSettings()" class="w-5 h-5 accent-rose-500 rounded" />
         </div>
       </div>
-
-      <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 space-y-2.5">
-        <p class="text-xs font-bold text-[#0075EB]">Guaranteed iPhone 9:00 PM Lock-Screen Alert</p>
-        <p class="text-[11px] text-[#374151] leading-relaxed">iPhone Safari won't wake a closed web page on its own. Tap below to add a recurring <strong>9:00 PM daily alert</strong> straight to Apple Calendar with a direct link to open the Scan screen:</p>
-        <button onclick="download9pmCalendarAlert()" class="w-full bg-[#0075EB] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-full text-xs">
-          Add Daily 9:00 PM iPhone Alert (.ics)
-        </button>
-        <button onclick="requestBrowserNotification()" class="w-full bg-white border border-blue-200 text-[#0075EB] font-semibold py-2 rounded-full text-xs">
-          Enable Browser Notification (While Open)
-        </button>
-      </div>
-
-      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 space-y-1.5">
-        <p class="text-xs font-bold text-[#111827]">Optional: Apple Shortcuts Auto-Open (30 sec)</p>
-        <ol class="text-[11px] text-[#6B7280] space-y-1 list-decimal pl-4">
-          <li>Open <strong>Shortcuts</strong> on iPhone → <strong>Automation</strong> → <strong>+</strong>.</li>
-          <li>Pick <strong>Time of Day</strong> → <strong>21:00 Daily</strong> → <strong>Run After Confirmation</strong>.</li>
-          <li>Add action <strong>Open URLs</strong> and paste your link below:</li>
-        </ol>
-        <button onclick="copyCheckInUrl()" class="mt-1.5 w-full bg-white border border-[#ECEEF2] text-[#111827] font-semibold py-2 rounded-xl text-[11px]">Copy Direct Check-In Link</button>
+      <div class="rounded-2xl p-3.5 space-y-2.5" style="background:var(--accent-bg);border:1px solid rgba(79,140,255,0.28);">
+        <p class="text-xs font-bold" style="color:var(--accent);">Guaranteed iPhone 9:00 PM Lock-Screen Alert</p>
+        <p class="text-[11px] leading-relaxed" style="color:var(--text-2);">Add a daily 9:00 PM Apple Calendar alert with a 1-tap link straight to your Scan screen:</p>
+        <button onclick="download9pmCalendarAlert()" class="w-full text-white font-bold py-2.5 rounded-full text-xs" style="background:var(--accent);">Add Daily 9:00 PM iPhone Alert (.ics)</button>
+        <button onclick="copyCheckInUrl()" class="w-full font-bold py-2 rounded-full text-xs" style="background:var(--surface);color:var(--text);">Copy Direct Check-In Link (for Shortcuts)</button>
       </div>
     </div>
   </div>
 
   <!-- 8. Settings / AI Vision / Backup Modal -->
-  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim max-h-[88vh] overflow-y-auto">
-      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-panel w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full mx-auto opacity-25" style="background:var(--text);"></div>
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Settings &amp; Backup</h3>
-        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background:var(--surface-2);color:var(--text-2);">✕</button>
       </div>
-
-      <!-- Optional Gemini AI Key for Ultra-Accurate Screenshot OCR -->
-      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 space-y-2">
+      <div class="rounded-2xl p-3.5 space-y-2" style="background:var(--surface-2);">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-bold text-[#111827]">Screenshot Reader Mode</p>
-          <span id="ocrModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Built-In OCR</span>
+          <p class="text-xs font-bold">Screenshot Reader Mode</p>
+          <span id="ocrModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full">Built-In OCR</span>
         </div>
-        <p class="text-[11px] text-[#6B7280]">Built-in browser OCR works free out of the box. For even sharper AI reading of complex bank screenshots, optionally paste a Gemini API key (stored only on this phone):</p>
+        <p class="text-[11px]" style="color:var(--text-2);">Built-in OCR runs directly in your browser. Optionally paste a free Gemini API key (aistudio.google.com) for instant 99% AI Vision reading of any UK bank screenshot:</p>
         <div class="flex gap-1.5">
-          <input id="geminiKeyInput" type="password" placeholder="Optional Gemini API Key (AIza...)" class="flex-1 bg-white border border-[#ECEEF2] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
-          <button onclick="saveGeminiKey()" class="bg-[#111827] text-white text-xs font-semibold px-3.5 rounded-xl">Save</button>
+          <input id="geminiKeyInput" type="password" placeholder="Optional Gemini API Key (AIza...)" class="input-field flex-1 px-3 py-2 text-xs" />
+          <button onclick="saveGeminiKey()" class="text-white text-xs font-bold px-3.5 rounded-xl" style="background:var(--accent);">Save</button>
         </div>
       </div>
-
       <div class="space-y-2">
-        <p class="text-xs font-bold text-[#111827]">Household Snapshot (Anthony &amp; Laura)</p>
+        <p class="text-xs font-bold">Household Backup (Anthony &amp; Laura)</p>
         <div class="flex gap-2">
-          <button onclick="exportData()" class="flex-1 bg-[#111827] text-white font-semibold py-2.5 rounded-full text-xs">Export Backup</button>
-          <label class="flex-1 bg-[#F6F7F9] border border-[#ECEEF2] text-[#111827] font-semibold py-2.5 rounded-full text-xs text-center cursor-pointer">
+          <button onclick="exportData()" class="flex-1 text-white font-bold py-2.5 rounded-full text-xs" style="background:var(--accent);">Export Backup</button>
+          <label class="flex-1 font-bold py-2.5 rounded-full text-xs text-center cursor-pointer" style="background:var(--surface-2);color:var(--text);">
             Import Backup
             <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
           </label>
         </div>
       </div>
-
-      <button onclick="resetToDefaults()" class="w-full bg-red-50 text-[#FF4D5E] font-semibold py-2.5 rounded-full text-xs">Reset All Data to Default Schedule</button>
+      <button onclick="resetToDefaults()" class="w-full font-bold py-2.5 rounded-full text-xs" style="background:var(--coral-bg);color:var(--coral);">Reset All Data to Default Schedule</button>
     </div>
   </div>
 
+  <!-- Full-Size Screenshot Lightbox -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="hidden fixed inset-0 z-[65] bg-black/90 flex items-center justify-center p-4">
+    <img id="lightboxImg" src="" alt="Screenshot preview" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl" />
+  </div>
+
   <script>
-    const STORAGE_KEY = 'team_stephens_fintech_v5';
+    const STORAGE_KEY = 'team_stephens_obsidian_v6';
     const WEEKLY_SHOP_CAP = 170.00;
     const COSTCO_CAP = 150.00;
 
-    const ACCOUNTS = [
-      { id: 'monzo',      name: 'Monzo',              short: 'Monzo',     color: '#FF4D5E', bg: '#FFF0F2', text: '#C81E32', initials: 'M' },
-      { id: 'nationwide', name: 'Nationwide',         short: 'Nationwide',color: '#002D72', bg: '#EEF3FA', text: '#002D72', initials: 'NW' },
-      { id: 'revolut',    name: 'Revolut',            short: 'Revolut',   color: '#111827', bg: '#F3F4F6', text: '#111827', initials: 'R' },
-      { id: 'virgin',     name: 'Virgin Credit Card', short: 'Virgin CC', color: '#E10A0A', bg: '#FEF2F2', text: '#B91C1C', initials: 'V' }
-    ];
-
+    // 17 Months: Dec 2026 (Live Test Bed!) through Apr 2028
     const MONTH_KEYS = [
+      '2026-12',
       '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
       '2027-07','2027-08','2027-09','2027-10','2027-11','2027-12',
       '2028-01','2028-02','2028-03','2028-04'
@@ -493,7 +533,13 @@
     const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-    // Smart Alias & Keyword Matching Map for Bank Screenshot Reconciliation
+    const ACCOUNTS = [
+      { id: 'monzo',      name: 'Monzo',              short: 'Monzo',      color: '#FF4F64', pillBg: 'rgba(255,79,100,0.16)',  pillText: '#FF6B7C', initials: 'M' },
+      { id: 'nationwide', name: 'Nationwide',         short: 'Nationwide', color: '#2E6BE6', pillBg: 'rgba(46,107,230,0.18)',  pillText: '#6EA0FF', initials: 'NW' },
+      { id: 'revolut',    name: 'Revolut',            short: 'Revolut',    color: '#6366F1', pillBg: 'rgba(99,102,241,0.18)',  pillText: '#A5B4FC', initials: 'R' },
+      { id: 'virgin',     name: 'Virgin Credit Card', short: 'Virgin CC',  color: '#E11D48', pillBg: 'rgba(225,29,72,0.16)',   pillText: '#FB7185', initials: 'V' }
+    ];
+
     const SERIES_ALIASES = {
       cleaner:   ['andrea molnar', 'molnar', 'andrea', 'cleaner'],
       tutor:     ['emily fletcher', 'fletcher', 'sunflower', 'sunflower maths', 'tutor'],
@@ -544,32 +590,47 @@
 
     const TRANSFER_KEYWORDS = ['transfer to', 'transfer from', 'from nationwide', 'to monzo', 'from monzo', 'to revolut', 'from revolut', 'internal transfer', 'pot transfer', 'flex transfer', 'top up', 'apple pay top-up', 'payment received - thank you'];
 
-    const CAT_COLORS = {
-      Income:        { bg: '#E6F7F0', fg: '#008A57', icon: '↓' },
-      Housing:       { bg: '#EEF3FA', fg: '#002D72', icon: '⌂' },
-      Loans:         { bg: '#FEF2F2', fg: '#DC2626', icon: '£' },
-      'Credit Card': { bg: '#FFF0F2', fg: '#E10A0A', icon: '▭' },
-      Utilities:     { bg: '#FFF7ED', fg: '#EA580C', icon: '⚡' },
-      Food:          { bg: '#ECFDF5', fg: '#059669', icon: '🛒' },
-      Education:     { bg: '#F5F3FF', fg: '#7C3AED', icon: '✎' },
-      Home:          { bg: '#F0F9FF', fg: '#0284C7', icon: '✦' },
-      Insurance:     { bg: '#EFF6FF', fg: '#2563EB', icon: '🛡' },
-      Bills:         { bg: '#F3F4F6', fg: '#374151', icon: '☰' },
-      Subscriptions: { bg: '#FDF2F8', fg: '#DB2777', icon: '▶' },
-      Savings:       { bg: '#ECFDF5', fg: '#047857', icon: '★' },
-      Family:        { bg: '#FFFBEB', fg: '#D97706', icon: '♥' },
-      Pets:          { bg: '#FEFCE8', fg: '#CA8A04', icon: '🐾' },
-      Health:        { bg: '#F0FDFA', fg: '#0D9488', icon: '+' },
-      Banking:       { bg: '#F3F4F6', fg: '#4B5563', icon: '◈' },
-      Memberships:   { bg: '#EEF2FF', fg: '#4F46E5', icon: '◎' },
-      Charity:       { bg: '#FFF1F2', fg: '#E11D48', icon: '♡' },
-      'One-off':     { bg: '#FFF7ED', fg: '#C2410C', icon: '◆' },
-      Custom:        { bg: '#F3F4F6', fg: '#374151', icon: '•' }
+    const CAT_STYLES = {
+      Income:        { bg: 'rgba(18,216,144,0.16)',  fg: '#12D890', icon: '↓' },
+      Housing:       { bg: 'rgba(79,140,255,0.16)',  fg: '#6EA0FF', icon: '⌂' },
+      Loans:         { bg: 'rgba(255,79,100,0.16)',  fg: '#FF6B7C', icon: '£' },
+      'Credit Card': { bg: 'rgba(225,29,72,0.18)',   fg: '#FB7185', icon: '▭' },
+      Utilities:     { bg: 'rgba(249,115,22,0.16)',  fg: '#FB923C', icon: '⚡' },
+      Food:          { bg: 'rgba(16,185,129,0.16)',  fg: '#34D399', icon: '🛒' },
+      Education:     { bg: 'rgba(168,85,247,0.18)',  fg: '#C084FC', icon: '✎' },
+      Home:          { bg: 'rgba(14,165,233,0.16)',  fg: '#38BDF8', icon: '✦' },
+      Insurance:     { bg: 'rgba(59,130,246,0.16)',  fg: '#60A5FA', icon: '🛡' },
+      Bills:         { bg: 'rgba(148,163,184,0.16)', fg: '#CBD5E1', icon: '☰' },
+      Subscriptions: { bg: 'rgba(236,72,153,0.16)',  fg: '#F472B6', icon: '▶' },
+      Savings:       { bg: 'rgba(20,184,166,0.16)',  fg: '#2DD4BF', icon: '★' },
+      Family:        { bg: 'rgba(245,158,11,0.16)',  fg: '#FBBF24', icon: '♥' },
+      Pets:          { bg: 'rgba(234,179,8,0.16)',   fg: '#FACC15', icon: '🐾' },
+      Health:        { bg: 'rgba(45,212,191,0.16)',  fg: '#5EEAD4', icon: '+' },
+      Banking:       { bg: 'rgba(148,163,184,0.16)', fg: '#94A3B8', icon: '◈' },
+      Memberships:   { bg: 'rgba(99,102,241,0.18)',  fg: '#818CF8', icon: '◎' },
+      Charity:       { bg: 'rgba(244,63,94,0.16)',   fg: '#FB7185', icon: '♡' },
+      'One-off':     { bg: 'rgba(249,115,22,0.16)',  fg: '#FDBA74', icon: '◆' },
+      Custom:        { bg: 'rgba(148,163,184,0.16)', fg: '#94A3B8', icon: '•' }
     };
 
-    function todayISO() {
+    // ==================== REAL-TIME DATE HELPERS ====================
+
+    function getRealTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getRealMonthKey() {
+      const mk = getRealTodayISO().slice(0, 7);
+      if (MONTH_KEYS.includes(mk)) return mk;
+      if (mk < MONTH_KEYS[0]) return MONTH_KEYS[0];
+      return MONTH_KEYS[MONTH_KEYS.length - 1];
+    }
+
+    function getSmartDateForMonth(mk) {
+      const today = getRealTodayISO();
+      if (today.slice(0, 7) === mk) return today;
+      return `${mk}-01`;
     }
 
     function toISO(d) {
@@ -613,8 +674,10 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
+
+    // ==================== SCHEDULE GENERATION (DEC 2026 - APR 2028) ====================
 
     function generateRecurring(series, startISO, stepDays, endISO, title, category, type, amount, account) {
       const items = [];
@@ -622,7 +685,7 @@
       const [ey, em, ed] = endISO.split('-').map(Number);
       let cur = new Date(sy, sm - 1, sd);
       const end = new Date(ey, em - 1, ed);
-      const minDate = new Date(2027, 0, 1);
+      const minDate = new Date(2026, 11, 1); // Start from 1 Dec 2026!
       while (cur <= end) {
         if (cur >= minDate) {
           const iso = toISO(cur);
@@ -687,7 +750,7 @@
       MONTH_KEYS.forEach(mk => {
         const [y, m] = mk.split('-').map(Number);
 
-        txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1),  title: 'BT Wages',                   category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, account: 'nationwide', isCustom: false });
+        txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1),  title: 'BT Wages',                    category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, account: 'nationwide', isCustom: false });
         txs.push({ id: `pen-${mk}`,   series: 'pen',   month: mk, date: clampDate(mk, 18), title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17,  origAmount: 534.17,  account: 'nationwide', isCustom: false });
 
         MONTHLY_FIXED.forEach(item => {
@@ -709,6 +772,7 @@
         const vmAmt = (mk === '2027-01') ? 185.00 : 100.00;
         txs.push({ id: `vm-${mk}`, series: 'vm', month: mk, date: clampDate(mk, 4), title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, account: 'virgin', isCustom: false });
 
+        // Council Tax: £214 every month EXCEPT Feb & Mar (10 instalments/yr)
         if (m !== 2 && m !== 3) {
           txs.push({ id: `ct-${mk}`, series: 'ct', month: mk, date: clampDate(mk, 5), title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, account: 'nationwide', isCustom: false });
         }
@@ -722,10 +786,10 @@
       txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20, 'nationwide'));
 
       // Tutor: Emily Fletcher trading as Sunflower (£35/wk Wed) | Cleaner: Andrea Molnar (£51/2wk Wed)
-      txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Emily Fletcher / Sunflower)', 'Education', 'out', 35.00, 'nationwide'));
-      txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)',            'Home',      'out', 51.00, 'nationwide'));
-      txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money',               'Family',    'out', 10.00, 'monzo'));
-      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping',                    'Food',      'out', WEEKLY_SHOP_CAP, 'monzo'));
+      txs.push(...generateRecurring('tutor',   '2026-12-02', 7,  END, 'Tutor (Emily Fletcher / Sunflower)', 'Education', 'out', 35.00, 'nationwide'));
+      txs.push(...generateRecurring('cleaner', '2026-12-09', 14, END, 'Cleaner (Andrea Molnar)',            'Home',      'out', 51.00, 'nationwide'));
+      txs.push(...generateRecurring('matilda', '2026-12-07', 7,  END, 'Matilda Pocket Money',               'Family',    'out', 10.00, 'monzo'));
+      txs.push(...generateRecurring('shoppot', '2026-12-07', 7,  END, 'Weekly Shopping',                    'Food',      'out', WEEKLY_SHOP_CAP, 'monzo'));
 
       return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
     }
@@ -746,9 +810,13 @@
       const startBalances = {};
       MONTH_KEYS.forEach(mk => { startBalances[mk] = 0; });
       const txs = buildDefaultTransactions();
+      const realMk = getRealMonthKey();
       return {
+        theme: 'dark',
         user: 'Anthony',
-        month: '2027-01',
+        month: realMk,
+        lastRealMonth: realMk,
+        lastSeenDate: getRealTodayISO(),
         tab: 'cashflow',
         filter: 'all',
         varFilter: 'all',
@@ -771,8 +839,8 @@
           snoozedUntil: 0
         },
         geminiApiKey: '',
-        checkIns: {}, // { 'YYYY-MM-DD': { done: bool, accounts: { monzo: { count, skipped }, ... } } }
-        scanQueue: [] // Extracted items waiting to be reconciled
+        checkIns: {},
+        scanQueue: []
       };
     }
 
@@ -782,7 +850,7 @@
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
         const def = getDefaultState();
-        return {
+        const merged = {
           ...def,
           ...parsed,
           goal: { ...def.goal, ...(parsed.goal || {}) },
@@ -796,6 +864,7 @@
           checkIns: parsed.checkIns || {},
           scanQueue: Array.isArray(parsed.scanQueue) ? parsed.scanQueue : []
         };
+        return merged;
       } catch (e) {
         return getDefaultState();
       }
@@ -804,15 +873,49 @@
     let state = loadState();
     let activeModalTxId = null;
     let selectedScanAccount = 'monzo';
-    let sessionScreenshots = { monzo: [], nationwide: [], revolut: [], virgin: [] }; // In-memory previews for current session
-    let scanProgress = { running: false, text: '', pct: 0 };
+    // In-memory uploaded screenshots with their OCR raw text & status
+    let sessionScreenshots = { monzo: [], nationwide: [], revolut: [], virgin: [] };
+    let scanProgress = { running: false, text: '', pct: 0, error: '' };
+    let expandedRawId = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
+    function syncRealDateRollover(forceJump) {
+      const today = getRealTodayISO();
+      const realMk = getRealMonthKey();
+      let changed = false;
+      if (forceJump || state.lastRealMonth !== realMk || state.lastSeenDate !== today) {
+        if (forceJump || state.lastRealMonth !== realMk) {
+          state.month = realMk;
+        }
+        state.lastRealMonth = realMk;
+        state.lastSeenDate = today;
+        changed = true;
+      }
+      if (changed) saveState();
+      return changed;
+    }
+
+    function applyTheme() {
+      const t = state.theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t === 'dark' ? '#090B10' : '#F3F5F9');
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      render();
+    }
+
     function getTodayCheckIn() {
-      const key = todayISO();
+      const key = getRealTodayISO();
       if (!state.checkIns[key]) {
         state.checkIns[key] = {
           done: false,
@@ -889,23 +992,20 @@
             baseAmt: 0, currAmt, netDelta,
             spendDelta: curr.type === 'out' ? currAmt : 0,
             incomeDelta: curr.type === 'in' ? currAmt : 0,
-            note: curr.account ? `Added from ${getAccount(curr.account)?.short || curr.account}` : 'Added since start of month'
+            note: curr.account ? `From ${getAccount(curr.account)?.short || curr.account}` : 'Added'
           });
         } else {
           const baseAmt = Number(base.amount);
           const netDelta = (curr.type === 'in' ? currAmt : -currAmt) - (base.type === 'in' ? baseAmt : -baseAmt);
           const metaChanged = (curr.date !== base.date) || (curr.title !== base.title) || (curr.type !== base.type);
           if (Math.abs(netDelta) > 0.005 || metaChanged) {
-            const notes = [];
-            if (curr.date !== base.date) notes.push(`Date: ${formatDayLabel(base.date)} → ${formatDayLabel(curr.date)}`);
-            if (curr.title !== base.title) notes.push(`Renamed`);
             changes.push({
               id: curr.id, txId: curr.id, status: Math.abs(netDelta) > 0.005 ? 'Edited' : 'Date/Name',
               title: curr.title, category: curr.category || base.category || 'General', type: curr.type, date: curr.date,
               baseAmt, currAmt, netDelta,
               spendDelta: (curr.type === 'out' && base.type === 'out') ? (currAmt - baseAmt) : (curr.type === 'out' ? currAmt : (base.type === 'out' ? -baseAmt : 0)),
               incomeDelta: (curr.type === 'in' && base.type === 'in') ? (currAmt - baseAmt) : (curr.type === 'in' ? currAmt : (base.type === 'in' ? -baseAmt : 0)),
-              note: notes.join(' • ')
+              note: ''
             });
           }
         }
@@ -939,7 +1039,7 @@
           id: `over-costco-${mk}`, txId: null, status: 'Over Cap', title: 'Costco Over Cap', category: 'Food',
           type: 'out', date: '', baseAmt: extra.costcoBudget, currAmt: extra.costcoSpent,
           netDelta: -extra.costcoOver, spendDelta: extra.costcoOver, incomeDelta: 0,
-          note: `${gbp(extra.costcoSpent)} logged vs ${gbp(extra.costcoBudget)} cap`
+          note: `${gbp(extra.costcoSpent)} vs ${gbp(extra.costcoBudget)}`
         });
       }
 
@@ -948,7 +1048,7 @@
           id: `over-pot-${mk}-${idx}`, txId: null, status: 'Over Cap', title: `Weekly Shopping Over Cap — ${po.label}`,
           category: 'Food', type: 'out', date: '', baseAmt: po.budget, currAmt: po.spent,
           netDelta: -po.over, spendDelta: po.over, incomeDelta: 0,
-          note: `${gbp(po.spent)} logged vs ${gbp(po.budget)} cap`
+          note: `${gbp(po.spent)} vs ${gbp(po.budget)}`
         });
       });
 
@@ -979,7 +1079,7 @@
       };
     }
 
-    // ==================== SCREENSHOT OCR + SMART MATCHING ENGINE ====================
+    // ==================== ROBUST UK BANK OCR + MATCHING ENGINE ====================
 
     function normaliseText(s) {
       return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1002,7 +1102,6 @@
         let score = 0;
         const txNorm = normaliseText(tx.title);
 
-        // 1. Direct alias match (includes Andrea Molnar & Emily Fletcher / Sunflower)
         const aliases = SERIES_ALIASES[tx.series] || [];
         let aliasHit = false;
         for (const a of aliases) {
@@ -1010,32 +1109,23 @@
         }
         if (aliasHit) score += 65;
 
-        // 2. Word overlap with transaction title
-        const words = txNorm.split(' ').filter(w => w.length >= 3 && !['the','and','ltd','limited','monthly','cap','weekly'].includes(w));
+        const words = txNorm.split(' ').filter(w => w.length >= 3 && !['the','and','ltd','limited','monthly','cap','weekly','account','fee'].includes(w));
         let wordHits = 0;
         words.forEach(w => { if (norm.includes(w)) wordHits++; });
         if (wordHits > 0) score += Math.min(50, wordHits * 25);
 
-        // 3. Amount closeness
         const diff = Math.abs(Number(tx.amount) - amt);
         if (diff < 0.02) score += 40;
         else if (diff <= 2.00) score += 25;
         else if (diff <= 10.00 && score > 0) score += 12;
-        else if (tx.series === 'shoppot' && aliasHit) score += 15; // Supermarket spend maps to Weekly Shopping
+        else if (tx.series === 'shoppot' && aliasHit) score += 15;
 
-        // 4. Prefer unchecked (Left to Go) rows when multiple recurring rows exist (e.g. 4x Tutor or 2x Cleaner)
         if (!state.checked[tx.id]) score += 8;
-
-        // 5. Disambiguate Mortgage 1 (£473.38) vs Mortgage 2 (£815.47) by amount
         if ((tx.series === 'mort1' || tx.series === 'mort2') && diff > 50) score -= 40;
 
-        if (score > bestScore) {
-          bestScore = score;
-          best = tx;
-        }
+        if (score > bestScore) { bestScore = score; best = tx; }
       });
 
-      // Only accept confident match (>= 55) or exact-amount + partial name (>= 48)
       if (best && bestScore >= 52) {
         return {
           matchedTxId: best.id,
@@ -1049,45 +1139,103 @@
       return null;
     }
 
+    // Much smarter UK bank OCR parser: handles £/E/L/f OCR noise, trailing icons, separate lines, & balances
+    function parseBankOCRText(rawText, accountId) {
+      const rawLines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const ignoreExact = /^(today|yesterday|pending|completed|upcoming|scheduled|balance|available|current balance|credit limit|total|activity|transactions|home|payments|savings|cards|hub|search|filter|statement|monzo|nationwide|revolut|virgin money|feed|more|all|pots|trends|flex|manage|pay|add money|transfer|details|statement|direct debits|standing orders|5g|4g|lte|wi-fi|\d{1,2}:\d{2}|\d{1,3}%)$/i;
+      const skipMerchant = /(available balance|current balance|total balance|credit limit|remaining credit|spent today|left to spend|minimum payment|statement balance|balance after|arranged overdraft|account number|sort code)/i;
+      const dateOnlyRe = /^(mon|tue|wed|thu|fri|sat|sun)?\s*\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(\s+\d{4})?$/i;
+
+      // Matches amounts like: -£14.50, +£2,800.00, £51.00 >, E35.00, 14.50 DR, 51.00
+      const amtRe = /([+\-−–])?\s*(?:[£$€]|(?<![A-Za-z])[ELf](?=\d))?\s*(\d{1,3}(?:,\d{3})*\.\d{2})\s*(CR|DR)?\b/g;
+
+      const items = [];
+      let prevCandidates = [];
+
+      for (let i = 0; i < rawLines.length; i++) {
+        let line = rawLines[i].replace(/[|¦•·›»>]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!line || ignoreExact.test(line) || dateOnlyRe.test(line)) continue;
+        if (skipMerchant.test(line)) { prevCandidates = []; continue; }
+
+        const matches = [...line.matchAll(amtRe)];
+        if (matches.length > 0) {
+          // Take the last money-like number on the line (in UK bank rows, amount sits on the right; if 2 numbers, e.g. Nationwide "Amount | Balance", take the FIRST if line has 2 amounts!)
+          const chosen = (matches.length >= 2 && accountId === 'nationwide') ? matches[0] : matches[matches.length - 1];
+          const signStr = (chosen[1] || '').trim();
+          const num = parseFloat(chosen[2].replace(/,/g, ''));
+          const crdr = (chosen[3] || '').toUpperCase();
+
+          if (isNaN(num) || num <= 0 || num > 25000) continue;
+
+          // Pull merchant from before the chosen amount on the same line
+          let merchant = line.slice(0, chosen.index).replace(/[£$€+\-−–]+$/, '').trim();
+          merchant = merchant.replace(/^\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+/i, '').trim();
+          merchant = merchant.replace(/\b\d{1,2}:\d{2}\b/g, '').trim();
+          merchant = merchant.replace(/^[^A-Za-z0-9]+/, '').trim();
+
+          // If amount was on its own line, look back up to 2 recent text lines for the merchant name
+          if (merchant.length < 2 && prevCandidates.length > 0) {
+            merchant = prevCandidates[prevCandidates.length - 1];
+          }
+          if (skipMerchant.test(merchant)) { prevCandidates = []; continue; }
+          if (!merchant || merchant.length < 2) {
+            merchant = `${getAccount(accountId)?.short || 'Bank'} Payment`;
+          }
+
+          let type = 'out';
+          if (signStr === '+' || crdr === 'CR') type = 'in';
+          else if (/^(bt |dwp |hmrc|child benefit|cheshire|salary|wages|pension|refund)/i.test(merchant) && !signStr) type = 'in';
+
+          items.push({ merchant, amount: Number(num.toFixed(2)), type });
+          prevCandidates = [];
+        } else {
+          // Non-amount line: remember if it looks like a merchant name (not a tiny noise string or subtitle)
+          const clean = line.replace(/^[^A-Za-z0-9]+/, '').trim();
+          const isSubtitle = /^(direct debit|faster payment|card payment|debit card|contactless|apple pay|standing order|groceries|eating out|bills|general|transport|shopping|entertainment|pending|\d{1,2}:\d{2})$/i.test(clean);
+          if (clean.length >= 3 && !isSubtitle && !/^\d+$/.test(clean)) {
+            prevCandidates.push(clean);
+            if (prevCandidates.length > 2) prevCandidates.shift();
+          }
+        }
+      }
+      return items;
+    }
+
     function preprocessImageForOCR(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
         img.onload = () => {
           URL.revokeObjectURL(url);
-          const scale = Math.min(2.2, Math.max(1.2, 1400 / Math.max(img.width, 1)));
-          const w = Math.round(img.width * scale);
-          const h = Math.round(img.height * scale);
+          // Cap resolution cleanly for iOS Safari memory safety while keeping text sharp
+          const maxDim = 1500;
+          const scale = Math.min(2.0, maxDim / Math.max(img.width, img.height, 1));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
 
-          // Detect dark mode screenshot (e.g. Revolut / Monzo dark mode) & invert + boost contrast for Tesseract
           const imgData = ctx.getImageData(0, 0, w, h);
           const d = imgData.data;
-          let lumSum = 0;
-          const step = 16;
-          let count = 0;
-          for (let i = 0; i < d.length; i += 4 * step) {
+          let lumSum = 0, cnt = 0;
+          for (let i = 0; i < d.length; i += 64) {
             lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            count++;
+            cnt++;
           }
-          const avgLum = lumSum / Math.max(count, 1);
-          const isDark = avgLum < 125;
-
+          const isDark = (lumSum / Math.max(cnt, 1)) < 128;
           for (let i = 0; i < d.length; i += 4) {
             let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
             if (isDark) g = 255 - g;
-            // Mild contrast stretch
-            g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+            g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
             d[i] = d[i + 1] = d[i + 2] = g;
           }
           ctx.putImageData(imgData, 0, 0);
-          resolve(canvas.toDataURL('image/png'));
+          resolve(canvas.toDataURL('image/jpeg', 0.92));
         };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not load image')); };
         img.src = url;
       });
     }
@@ -1101,86 +1249,54 @@
       });
     }
 
-    function parseBankOCRText(rawText, accountId) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const ignoreRe = /^(today|yesterday|pending|completed|balance|available|current balance|credit limit|total|activity|transactions|home|payments|savings|cards|hub|search|filter|statement|monzo|nationwide|revolut|virgin money|feed|upcoming|\d{1,2}:\d{2}|5g|4g|lte|\d{1,3}%)$/i;
-      const amtRe = /([+-]?)\s*[£$€]?\s*(\d{1,3}(?:,\d{3})*\.\d{2})\s*(CR|DR)?$/i;
-      const items = [];
-      let prevTextLine = '';
-
-      for (let i = 0; i < lines.length; i++) {
-        let line = lines[i].replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!line || ignoreRe.test(line)) { prevTextLine = ''; continue; }
-
-        const m = line.match(amtRe);
-        if (m) {
-          const signStr = (m[1] || '').trim();
-          const num = parseFloat(m[2].replace(/,/g, ''));
-          const crdr = (m[3] || '').toUpperCase();
-          if (isNaN(num) || num <= 0 || num > 25000) continue;
-
-          // Extract merchant from same line before the amount, or fallback to previous line
-          let merchant = line.slice(0, m.index).replace(/[£$€]+$/, '').trim();
-          merchant = merchant.replace(/^[•·\-–—\*\s]+/, '').trim();
-          if (merchant.length < 2 && prevTextLine && !ignoreRe.test(prevTextLine)) {
-            merchant = prevTextLine;
-          }
-          // Skip balance headers like "Available balance £1,234.56"
-          if (/balance|available|limit|credit remaining|minimum payment|statement/i.test(merchant)) {
-            prevTextLine = '';
-            continue;
-          }
-          if (!merchant || merchant.length < 2) merchant = `${getAccount(accountId)?.short || 'Bank'} Transaction`;
-
-          // Clean common OCR artifacts
-          merchant = merchant.replace(/\s+\d{1,2}:\d{2}$/, '').trim();
-
-          let type = 'out';
-          if (signStr === '+' || crdr === 'CR') type = 'in';
-          else if (/salary|wages|dwp|hmrc|child benefit|pension|refund/i.test(merchant) && signStr !== '-') type = 'in';
-
-          items.push({ merchant, amount: Number(num.toFixed(2)), type });
-          prevTextLine = '';
-        } else {
-          // Keep as potential merchant line if next line only has the £ amount
-          if (line.length >= 2 && !/^\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(line)) {
-            prevTextLine = line;
-          }
-        }
-      }
-      return items;
-    }
-
     async function extractWithGeminiVision(file, accountId) {
       const b64 = await fileToBase64(file);
       const acctName = getAccount(accountId)?.name || accountId;
-      const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, available balance, credit limits, headers, and dates alone). Return ONLY a valid JSON array of objects with keys: "merchant" (string), "amount" (positive number in GBP), "type" ("out" for money spent/paid out, "in" for money received/refunded).`;
-
+      const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, available balance, credit limits, headers, and standalone dates). Return ONLY a valid JSON array of objects: [{"merchant":"string","amount":12.34,"type":"out"|"in"}].`;
       const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }
-            ]
-          }],
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
           generationConfig: { responseMimeType: 'application/json' }
         })
       });
-      if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
+      if (!resp.ok) throw new Error('Gemini Vision error ' + resp.status);
       const data = await resp.json();
       const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
       const parsed = JSON.parse(txt);
       if (!Array.isArray(parsed)) return [];
       return parsed
         .filter(x => x && x.merchant && Number(x.amount) > 0)
-        .map(x => ({
-          merchant: String(x.merchant).trim(),
-          amount: Number(parseFloat(x.amount).toFixed(2)),
-          type: x.type === 'in' ? 'in' : 'out'
-        }));
+        .map(x => ({ merchant: String(x.merchant).trim(), amount: Number(parseFloat(x.amount).toFixed(2)), type: x.type === 'in' ? 'in' : 'out' }));
+    }
+
+    function enqueueExtractedItems(extracted, accountId) {
+      let added = 0, dupes = 0;
+      const targetDate = getSmartDateForMonth(state.month);
+      extracted.forEach((rawItem, j) => {
+        const normKey = `${accountId}|${normaliseText(rawItem.merchant).slice(0, 18)}|${Number(rawItem.amount).toFixed(2)}|${rawItem.type}`;
+        if (state.scanQueue.some(q => q.dedupeKey === normKey && q.month === state.month)) {
+          dupes++;
+          return;
+        }
+        const match = matchExtractedToPlan(rawItem, state.month);
+        state.scanQueue.unshift({
+          id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${j}`,
+          dedupeKey: normKey,
+          month: state.month,
+          date: targetDate,
+          account: accountId,
+          merchant: rawItem.merchant,
+          amount: Number(rawItem.amount),
+          type: rawItem.type,
+          isTransfer: isLikelyTransfer(rawItem.merchant),
+          match,
+          status: 'pending'
+        });
+        added++;
+      });
+      return { added, dupes };
     }
 
     async function handleScreenshotUpload(event, accountId) {
@@ -1192,89 +1308,121 @@
       const checkIn = getTodayCheckIn();
       checkIn.accounts[accountId].skipped = false;
 
-      scanProgress = { running: true, text: `Preparing ${files.length} screenshot${files.length > 1 ? 's' : ''}...`, pct: 8 };
+      // Immediately show uploaded screenshot cards on screen so user gets instant feedback
+      const uploadedEntries = files.map((file, idx) => {
+        const entry = {
+          id: `ss-${Date.now()}-${idx}`,
+          name: file.name,
+          url: URL.createObjectURL(file),
+          status: 'Queued...',
+          foundCount: 0,
+          rawText: ''
+        };
+        sessionScreenshots[accountId].unshift(entry);
+        checkIn.accounts[accountId].count = (checkIn.accounts[accountId].count || 0) + 1;
+        return { file, entry };
+      });
+
+      scanProgress = { running: true, text: `Preparing ${files.length} ${getAccount(accountId)?.short} screenshot${files.length > 1 ? 's' : ''}...`, pct: 8, error: '' };
+      saveState();
       render();
 
-      let totalExtracted = 0;
-      let duplicatesSkipped = 0;
+      let totalAdded = 0, totalDupes = 0;
       let worker = null;
 
       try {
         const useGemini = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
+
         if (!useGemini) {
           if (typeof Tesseract === 'undefined') {
-            throw new Error('OCR library still loading — please wait 3 seconds and try again.');
+            throw new Error('OCR engine is still loading — wait 3 seconds and tap + Photos again, or tap "Paste Text".');
           }
-          scanProgress = { running: true, text: 'Starting built-in OCR reader...', pct: 15 };
+          scanProgress = { running: true, text: 'Loading OCR engine (first time takes ~5s)...', pct: 15, error: '' };
           render();
-          worker = await Tesseract.createWorker('eng');
+          worker = await Promise.race([
+            Tesseract.createWorker('eng', 1, {
+              logger: m => {
+                if (m && typeof m.progress === 'number') {
+                  const p = Math.round(15 + m.progress * 75);
+                  if (scanProgress.running && Math.abs(p - scanProgress.pct) >= 5) {
+                    scanProgress.pct = Math.min(95, p);
+                    const bar = document.getElementById('scanProgBar');
+                    const txt = document.getElementById('scanProgPct');
+                    if (bar) bar.style.width = scanProgress.pct + '%';
+                    if (txt) txt.textContent = scanProgress.pct + '%';
+                  }
+                }
+              }
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('OCR took too long to load on mobile network — use "Paste Text" or add a free Gemini API key in Settings.')), 30000))
+          ]);
         }
 
-        for (let idx = 0; idx < files.length; idx++) {
-          const file = files[idx];
-          const previewUrl = URL.createObjectURL(file);
-          sessionScreenshots[accountId].push({ id: 'ss-' + Date.now() + '-' + idx, name: file.name, url: previewUrl });
-          checkIn.accounts[accountId].count = (checkIn.accounts[accountId].count || 0) + 1;
-
+        for (let i = 0; i < uploadedEntries.length; i++) {
+          const { file, entry } = uploadedEntries[i];
+          entry.status = 'Reading...';
           scanProgress = {
             running: true,
-            text: `Reading ${getAccount(accountId)?.short} (${idx + 1} of ${files.length})...`,
-            pct: Math.round(20 + ((idx) / files.length) * 70)
+            text: `Reading ${getAccount(accountId)?.short} (${i + 1} of ${uploadedEntries.length})...`,
+            pct: Math.round(20 + (i / uploadedEntries.length) * 70),
+            error: ''
           };
           render();
 
           let extracted = [];
           if (useGemini) {
             extracted = await extractWithGeminiVision(file, accountId);
+            entry.rawText = extracted.map(x => `${x.merchant}  ${x.type === 'in' ? '+' : '-'}${gbp(x.amount)}`).join('\n');
           } else {
             const processed = await preprocessImageForOCR(file);
             const res = await worker.recognize(processed);
-            extracted = parseBankOCRText(res.data.text || '', accountId);
+            entry.rawText = (res?.data?.text || '').trim();
+            extracted = parseBankOCRText(entry.rawText, accountId);
           }
 
-          // Deduplicate overlapping scrolling screenshots & enqueue
-          extracted.forEach((rawItem, j) => {
-            const normKey = `${accountId}|${normaliseText(rawItem.merchant).slice(0, 18)}|${rawItem.amount.toFixed(2)}|${rawItem.type}`;
-            const exists = state.scanQueue.some(q => q.dedupeKey === normKey && q.month === state.month);
-            if (exists) {
-              duplicatesSkipped++;
-              return;
-            }
-            const match = matchExtractedToPlan(rawItem, state.month);
-            state.scanQueue.unshift({
-              id: `scan-${Date.now()}-${idx}-${j}`,
-              dedupeKey: normKey,
-              month: state.month,
-              date: clampDate(state.month, new Date().getDate()),
-              account: accountId,
-              merchant: rawItem.merchant,
-              amount: rawItem.amount,
-              type: rawItem.type,
-              isTransfer: isLikelyTransfer(rawItem.merchant),
-              match,
-              status: 'pending' // pending | resolved | ignored
-            });
-            totalExtracted++;
-          });
+          const { added, dupes } = enqueueExtractedItems(extracted, accountId);
+          totalAdded += added;
+          totalDupes += dupes;
+          entry.foundCount = added;
+          entry.status = added > 0 ? `Found ${added} item${added > 1 ? 's' : ''}` : (dupes > 0 ? `${dupes} already in list` : '0 auto-detected — tap Inspect');
+          saveState();
+          render();
         }
 
         if (worker) await worker.terminate();
+        scanProgress = { running: false, text: '', pct: 100, error: '' };
         saveState();
-        scanProgress = { running: false, text: '', pct: 100 };
         render();
 
-        if (totalExtracted > 0) {
-          showToast(`Found ${totalExtracted} item${totalExtracted > 1 ? 's' : ''}${duplicatesSkipped ? ` (${duplicatesSkipped} overlap skipped)` : ''}`);
+        if (totalAdded > 0) {
+          showToast(`Extracted ${totalAdded} item${totalAdded > 1 ? 's' : ''} — scroll down to confirm`);
+          const target = document.getElementById('scanResultsAnchor');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (totalDupes > 0) {
+          showToast(`${totalDupes} overlapping item${totalDupes > 1 ? 's' : ''} already in your list`);
         } else {
-          showToast('Screenshot saved — tap "+ Add Line" if text was unclear');
+          showToast('Saved! Tap "Inspect text" on the screenshot or use Paste Text');
         }
       } catch (err) {
         if (worker) { try { await worker.terminate(); } catch (e) {} }
-        scanProgress = { running: false, text: '', pct: 0 };
+        uploadedEntries.forEach(({ entry }) => { if (entry.status === 'Queued...' || entry.status === 'Reading...') entry.status = 'Read failed — tap Paste Text'; });
+        scanProgress = { running: false, text: '', pct: 0, error: err.message || 'OCR failed on this image.' };
         saveState();
         render();
-        showToast(err.message || 'Could not read screenshot — add lines manually');
       }
+    }
+
+    function toggleRawInspect(ssId) {
+      expandedRawId = (expandedRawId === ssId) ? null : ssId;
+      render();
+    }
+
+    function openLightbox(url) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
     }
 
     function rematchScanQueue() {
@@ -1291,7 +1439,6 @@
       const tx = state.transactions.find(t => t.id === item.match.matchedTxId);
       if (!tx) return;
 
-      // If it's a supermarket spend matched to Weekly Shopping, log into that week's Shopping Pot!
       if (item.match.isSupermarket) {
         state.logs.unshift({
           id: 'log-' + Date.now(),
@@ -1305,7 +1452,7 @@
           date: new Date().toLocaleDateString('en-GB')
         });
         item.status = 'resolved';
-        item.resolvedNote = `Logged to Weekly Shopping pot`;
+        item.resolvedNote = 'Logged to £170 Shopping Pot';
       } else {
         tx.amount = Number(item.amount);
         tx.account = item.account;
@@ -1338,18 +1485,17 @@
           date: new Date().toLocaleDateString('en-GB')
         });
         item.status = 'resolved';
-        item.resolvedNote = 'Added to Weekly Shopping Pot';
+        item.resolvedNote = 'Added to £170 Shopping Pot';
       } else {
         const txType = mode === 'in' ? 'in' : 'out';
         const id = 'scan-tx-' + Date.now();
-        const cat = txType === 'in' ? 'Income' : 'Custom';
         state.transactions.push({
           id,
           series: null,
           month: state.month,
-          date: item.date || clampDate(state.month, new Date().getDate()),
+          date: item.date || getSmartDateForMonth(state.month),
           title: item.merchant,
-          category: cat,
+          category: txType === 'in' ? 'Income' : 'Custom',
           type: txType,
           amount: Number(item.amount),
           origAmount: Number(item.amount),
@@ -1408,7 +1554,7 @@
       showToast('Today’s check-in complete ✓');
     }
 
-    // ==================== 9:00 PM DAILY PROMPT & IPHONE ALERT ====================
+    // ==================== 9:00 PM REMINDER LOGIC ====================
 
     function checkShouldShowEveningPrompt() {
       if (!state.reminder || !state.reminder.enabled) return false;
@@ -1418,55 +1564,33 @@
 
       const now = new Date();
       const [h, m] = (state.reminder.time || '21:00').split(':').map(Number);
-      const minsNow = now.getHours() * 60 + now.getMinutes();
-      const minsTarget = h * 60 + m;
-      return minsNow >= minsTarget;
+      return (now.getHours() * 60 + now.getMinutes()) >= (h * 60 + m);
     }
 
     function updateEveningBanner() {
       const show = checkShouldShowEveningPrompt();
       const banner = document.getElementById('eveningBanner');
       const bellDot = document.getElementById('bellDot');
+      const clockEl = document.getElementById('bannerClock');
       if (banner) banner.classList.toggle('hidden', !show || state.tab === 'scan');
       if (bellDot) bellDot.classList.toggle('hidden', !show);
-
-      // Fire browser notification once per day if permitted and app is active at/after 9pm
-      if (show && 'Notification' in window && Notification.permission === 'granted') {
-        const key = 'notified_' + todayISO();
-        if (!sessionStorage.getItem(key)) {
-          sessionStorage.setItem(key, '1');
-          try {
-            new Notification('9:00 PM Money Check-In', {
-              body: 'Upload today’s screenshots for Monzo, Nationwide, Revolut & Virgin CC.'
-            });
-          } catch (e) {}
-        }
+      if (clockEl) {
+        const d = new Date();
+        clockEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
     }
 
-    function startEveningCheckIn() {
-      state.tab = 'scan';
-      saveState();
-      render();
-      updateEveningBanner();
-    }
-
+    function startEveningCheckIn() { state.tab = 'scan'; saveState(); render(); updateEveningBanner(); }
     function markTodayNoSpend() {
       const checkIn = getTodayCheckIn();
-      ACCOUNTS.forEach(a => {
-        if ((checkIn.accounts[a.id].count || 0) === 0) checkIn.accounts[a.id].skipped = true;
-      });
+      ACCOUNTS.forEach(a => { if ((checkIn.accounts[a.id].count || 0) === 0) checkIn.accounts[a.id].skipped = true; });
       checkIn.done = true;
-      saveState();
-      updateEveningBanner();
-      render();
-      showToast('Marked nothing to upload today ✓');
+      saveState(); updateEveningBanner(); render();
+      showToast('Marked nothing today ✓');
     }
-
     function snoozeEveningPrompt() {
       state.reminder.snoozedUntil = Date.now() + 60 * 60 * 1000;
-      saveState();
-      updateEveningBanner();
+      saveState(); updateEveningBanner();
     }
 
     function openReminderModal() {
@@ -1479,96 +1603,61 @@
       state.reminder.time = document.getElementById('reminderTimeInput').value || '21:00';
       state.reminder.enabled = document.getElementById('reminderEnabledInput').checked;
       state.reminder.snoozedUntil = 0;
-      saveState();
-      updateEveningBanner();
+      saveState(); updateEveningBanner();
       showToast(`Daily prompt set for ${state.reminder.time}`);
     }
-
-    function getCheckInUrl() {
-      const base = window.location.href.split('?')[0];
-      return `${base}?checkin=1`;
-    }
-
+    function getCheckInUrl() { return `${window.location.href.split('?')[0]}?checkin=1`; }
     function copyCheckInUrl() {
       const url = getCheckInUrl();
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('Direct Check-In link copied'));
-      } else {
-        prompt('Copy this link:', url);
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('Direct link copied'));
+      else prompt('Copy this link:', url);
     }
-
     function download9pmCalendarAlert() {
       const [hh, mm] = (state.reminder.time || '21:00').split(':');
       const now = new Date();
-      const y = now.getFullYear();
-      const mo = String(now.getMonth() + 1).padStart(2, '0');
-      const da = String(now.getDate()).padStart(2, '0');
-      const dtStart = `${y}${mo}${da}T${hh}${mm}00`;
+      const dtStart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}T${hh}${mm}00`;
       const endMin = (parseInt(mm, 10) + 10) % 60;
       const endHr = (parseInt(hh, 10) + (parseInt(mm, 10) + 10 >= 60 ? 1 : 0)) % 24;
-      const dtEnd = `${y}${mo}${da}T${String(endHr).padStart(2, '0')}${String(endMin).padStart(2, '0')}00`;
+      const dtEnd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}T${String(endHr).padStart(2, '0')}${String(endMin).padStart(2, '0')}00`;
       const url = getCheckInUrl();
-
       const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Team Stephens Budget//9pm Check-In//EN',
-        'BEGIN:VEVENT',
-        `UID:team-stephens-9pm-checkin-${Date.now()}@stephens.app`,
-        `DTSTAMP:${dtStart}Z`,
-        `DTSTART:${dtStart}`,
-        `DTEND:${dtEnd}`,
-        'RRULE:FREQ=DAILY',
-        'SUMMARY:Upload Bank Screenshots (Monzo / Nationwide / Revolut / Virgin)',
-        `DESCRIPTION:9pm daily check-in — tap to open Team Stephens Budget and upload today's screenshots:\\n${url}`,
-        `URL:${url}`,
-        'BEGIN:VALARM',
-        'TRIGGER:PT0M',
-        'ACTION:DISPLAY',
-        'DESCRIPTION:Time to upload today\'s bank screenshots!',
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
+        'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stephens Money//9pm Check-In//EN','BEGIN:VEVENT',
+        `UID:stephens-9pm-${Date.now()}@stephens.app`,`DTSTAMP:${dtStart}Z`,`DTSTART:${dtStart}`,`DTEND:${dtEnd}`,
+        'RRULE:FREQ=DAILY','SUMMARY:Upload Bank Screenshots (Monzo / Nationwide / Revolut / Virgin)',
+        `DESCRIPTION:Tap to upload today's screenshots:\\n${url}`,`URL:${url}`,
+        'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:9pm Bank Screenshot Check-In','END:VALARM',
+        'END:VEVENT','END:VCALENDAR'
       ].join('\r\n');
-
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'team-stephens-9pm-checkin.ics';
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'stephens-9pm-checkin.ics';
       a.click();
-      showToast('Calendar alert downloaded — open to add to iPhone');
+      showToast('Calendar alert downloaded ✓');
     }
 
-    function requestBrowserNotification() {
-      if (!('Notification' in window)) {
-        showToast('Use the Calendar alert (.ics) on iPhone Safari');
-        return;
-      }
-      Notification.requestPermission().then(res => {
-        showToast(res === 'granted' ? 'Notifications enabled ✓' : 'Notification permission not granted');
-      });
-    }
-
-    // ==================== STANDARD APP ACTIONS ====================
+    // ==================== UI ACTIONS & MODALS ====================
 
     function toggleUser() {
       state.user = state.user === 'Anthony' ? 'Laura' : 'Anthony';
-      saveState();
-      render();
+      saveState(); render();
       showToast(`Switched to ${state.user}`);
     }
     function setMonth(m) { state.month = m; saveState(); render(); }
+    function jumpToToday() {
+      state.month = getRealMonthKey();
+      state.tab = 'cashflow';
+      saveState(); render();
+      showToast(`Jumped to ${formatDayLabel(getRealTodayISO())}`);
+    }
     function stepMonth(delta) {
       const idx = MONTH_KEYS.indexOf(state.month);
       const next = idx + delta;
       if (next >= 0 && next < MONTH_KEYS.length) {
         state.month = MONTH_KEYS[next];
-        saveState();
-        render();
+        saveState(); render();
       }
     }
-    function setTab(t) { state.tab = t; saveState(); render(); updateEveningBanner(); }
+    function setTab(t) { state.tab = t; saveState(); render(); updateEveningBanner(); window.scrollTo({ top: 0, behavior: 'instant' }); }
     function setFilter(f) { state.filter = f; saveState(); render(); }
     function setVarFilter(f) { state.varFilter = f; saveState(); render(); }
     function setSearch(q) {
@@ -1584,11 +1673,9 @@
       ev.stopPropagation();
       if (state.checked[id]) delete state.checked[id];
       else state.checked[id] = true;
-      saveState();
-      render();
+      saveState(); render();
     }
 
-    // Edit Item Modal
     function openItemModal(id) {
       const tx = state.transactions.find(x => x.id === id);
       if (!tx) return;
@@ -1660,10 +1747,9 @@
       saveState(); closeItemModal(); render();
     }
 
-    // Add Row Modal
     function openAddRowModal() {
       document.getElementById('newRowTitle').value = '';
-      document.getElementById('newRowDate').value = `${state.month}-01`;
+      document.getElementById('newRowDate').value = getSmartDateForMonth(state.month);
       document.getElementById('newRowType').value = 'out';
       document.getElementById('newRowAmount').value = '';
       document.getElementById('newRowCategory').value = 'Custom';
@@ -1675,7 +1761,7 @@
     function closeAddRowModal() { document.getElementById('addRowModal').classList.add('hidden'); }
     function saveNewRow() {
       const title = document.getElementById('newRowTitle').value.trim();
-      const date = document.getElementById('newRowDate').value || `${state.month}-01`;
+      const date = document.getElementById('newRowDate').value || getSmartDateForMonth(state.month);
       const type = document.getElementById('newRowType').value;
       const amount = parseFloat(document.getElementById('newRowAmount').value);
       const category = document.getElementById('newRowCategory').value.trim() || 'Custom';
@@ -1687,7 +1773,6 @@
       const baseSeries = 'custom-' + Date.now();
       const startMk = date.slice(0, 7);
       const dayNum = parseInt(date.slice(8, 10), 10) || 1;
-
       if (repeat) {
         const startIdx = Math.max(0, MONTH_KEYS.indexOf(startMk));
         for (let i = startIdx; i < MONTH_KEYS.length; i++) {
@@ -1701,13 +1786,11 @@
         state.transactions.push({ id: baseSeries, series: baseSeries, month: startMk, date, title, category, type, amount, origAmount: amount, account, isCustom: true });
         if (gone) state.checked[baseSeries] = true;
       }
-
       state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
       saveState(); closeAddRowModal(); render();
       showToast('Row added ✓');
     }
 
-    // Balance Modal
     function openBalanceModal() {
       document.getElementById('balanceModalMonth').textContent = formatMonthLabel(state.month);
       document.getElementById('startBalanceInput').value = (state.startBalances[state.month] || 0).toFixed(2);
@@ -1720,10 +1803,8 @@
       saveState(); closeBalanceModal(); render();
     }
 
-    // Log Modal
     function toggleLogWeekVisibility() {
-      const cat = document.getElementById('logCategory').value;
-      document.getElementById('logWeekWrap').classList.toggle('hidden', cat !== 'Weekly Shopping');
+      document.getElementById('logWeekWrap').classList.toggle('hidden', document.getElementById('logCategory').value !== 'Weekly Shopping');
     }
     function openLogModal(presetCat, presetWeekKey) {
       const weeks = getShoppingWeeksForMonth(state.month);
@@ -1751,47 +1832,37 @@
       saveState(); closeLogModal(); render();
       showToast('Spend logged ✓');
     }
-    function deleteLog(id) {
-      state.logs = state.logs.filter(l => l.id !== id);
-      saveState(); render();
-    }
+    function deleteLog(id) { state.logs = state.logs.filter(l => l.id !== id); saveState(); render(); }
 
-    // Manual Scan Line Modal
-    function openManualScanModal(acctId) {
-      document.getElementById('msAccount').value = acctId || selectedScanAccount || 'monzo';
+    function openPasteTextModal(acctId) {
+      document.getElementById('ptAccount').value = acctId || selectedScanAccount || 'monzo';
+      document.getElementById('ptRaw').value = '';
       document.getElementById('msMerchant').value = '';
       document.getElementById('msAmount').value = '';
       document.getElementById('msType').value = 'out';
-      document.getElementById('manualScanModal').classList.remove('hidden');
+      document.getElementById('pasteTextModal').classList.remove('hidden');
     }
-    function closeManualScanModal() { document.getElementById('manualScanModal').classList.add('hidden'); }
+    function closePasteTextModal() { document.getElementById('pasteTextModal').classList.add('hidden'); }
+    function parsePastedBankText() {
+      const acct = document.getElementById('ptAccount').value;
+      const raw = document.getElementById('ptRaw').value.trim();
+      if (!raw) return;
+      const extracted = parseBankOCRText(raw, acct);
+      const { added } = enqueueExtractedItems(extracted, acct);
+      saveState(); closePasteTextModal(); render();
+      showToast(added > 0 ? `Extracted ${added} item${added > 1 ? 's' : ''} ✓` : 'No £ amounts found — use the single line box below');
+    }
     function saveManualScanLine() {
-      const account = document.getElementById('msAccount').value;
+      const account = document.getElementById('ptAccount').value;
       const merchant = document.getElementById('msMerchant').value.trim();
       const amount = parseFloat(document.getElementById('msAmount').value);
       const type = document.getElementById('msType').value;
       if (!merchant || isNaN(amount) || amount <= 0) return;
-
-      const rawItem = { merchant, amount: Number(amount.toFixed(2)), type };
-      const match = matchExtractedToPlan(rawItem, state.month);
-      state.scanQueue.unshift({
-        id: 'scan-man-' + Date.now(),
-        dedupeKey: `man-${Date.now()}`,
-        month: state.month,
-        date: clampDate(state.month, new Date().getDate()),
-        account,
-        merchant,
-        amount: rawItem.amount,
-        type,
-        isTransfer: isLikelyTransfer(merchant),
-        match,
-        status: 'pending'
-      });
-      saveState(); closeManualScanModal(); render();
-      showToast(match ? `Matched to ${match.matchedTitle}` : 'Added as unlisted item');
+      enqueueExtractedItems([{ merchant, amount: Number(amount.toFixed(2)), type }], account);
+      saveState(); closePasteTextModal(); render();
+      showToast('Added to Scan review ✓');
     }
 
-    // Goal Modal
     function openGoalModal() {
       document.getElementById('goalNameInput').value = state.goal.name || 'Savings Goal';
       document.getElementById('goalAmountInput').value = state.goal.amount || 2000;
@@ -1809,16 +1880,17 @@
       saveState(); closeGoalModal(); render();
     }
 
-    // Settings / Sync Modal
     function openSyncModal() {
       document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
       const badge = document.getElementById('ocrModeBadge');
       if (state.geminiApiKey) {
         badge.textContent = 'Gemini AI Vision';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#0075EB]';
+        badge.style.background = 'var(--accent-bg)';
+        badge.style.color = 'var(--accent)';
       } else {
         badge.textContent = 'Built-In OCR';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        badge.style.background = 'var(--mint-bg)';
+        badge.style.color = 'var(--mint)';
       }
       document.getElementById('syncModal').classList.remove('hidden');
     }
@@ -1826,13 +1898,12 @@
     function saveGeminiKey() {
       state.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
       saveState(); openSyncModal();
-      showToast(state.geminiApiKey ? 'Gemini AI Vision enabled ✓' : 'Switched to Built-In OCR');
+      showToast(state.geminiApiKey ? 'Gemini AI Vision enabled ✓' : 'Using Built-In OCR');
     }
     function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'team-stephens-money-backup.json';
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'stephens-money-backup.json';
       a.click();
     }
     function importData(e) {
@@ -1844,17 +1915,17 @@
           const parsed = JSON.parse(ev.target.result);
           const def = getDefaultState();
           state = { ...def, ...parsed, goal: { ...def.goal, ...(parsed.goal || {}) }, baselines: { ...def.baselines, ...(parsed.baselines || {}) } };
-          saveState(); closeSyncModal(); render();
+          saveState(); applyTheme(); closeSyncModal(); render();
           showToast('Backup restored ✓');
         } catch (err) { alert('Invalid backup file.'); }
       };
       reader.readAsText(file);
     }
     function resetToDefaults() {
-      if (!confirm('Reset all 16 months, baselines, scans, and targets to defaults?')) return;
+      if (!confirm('Reset all 17 months, baselines, scans, and goals back to defaults?')) return;
       state = getDefaultState();
       sessionScreenshots = { monzo: [], nationwide: [], revolut: [], virgin: [] };
-      saveState(); closeSyncModal(); render();
+      saveState(); applyTheme(); closeSyncModal(); render();
     }
 
     function lockCurrentAsBaseline() {
@@ -1870,8 +1941,8 @@
     function resetMonthBaselineToDefault() {
       const mk = state.month;
       if (!confirm(`Restore ${formatMonthLabel(mk)}'s baseline back to defaults?`)) return;
-      const defTxs = buildDefaultTransactions().filter(t => t.month === mk);
-      state.baselines[mk] = defTxs.map(t => ({ id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount) }));
+      state.baselines[mk] = buildDefaultTransactions().filter(t => t.month === mk)
+        .map(t => ({ id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount) }));
       delete state.baselineMeta[mk];
       saveState(); render();
     }
@@ -1885,9 +1956,10 @@
       showToast('Synced to Cash Flow ✓');
     }
 
-    // ==================== VIEWS (MONZO / REVOLUT INSPIRED) ====================
+    // ==================== VIEWS ====================
 
     function renderGroupedTxFeed(monthTxs) {
+      const today = getRealTodayISO();
       const q = (state.search || '').trim().toLowerCase();
       const baseMap = new Map((state.baselines[state.month] || []).map(b => [b.id, b]));
       const filtered = monthTxs.filter(tx => {
@@ -1900,10 +1972,9 @@
         return true;
       });
       if (!filtered.length) {
-        return `<div class="card p-6 text-center text-xs text-[#6B7280]">No transactions match this filter.</div>`;
+        return `<div class="surface-card p-6 text-center text-xs" style="color:var(--text-2);">No transactions match this filter.</div>`;
       }
 
-      // Group by date like Monzo & Revolut
       const groups = [];
       const groupMap = new Map();
       filtered.forEach(tx => {
@@ -1915,46 +1986,53 @@
         groupMap.get(tx.date).items.push(tx);
       });
 
-      return groups.map(g => `
+      return groups.map(g => {
+        const isToday = g.date === today;
+        return `
         <div class="space-y-1.5">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] px-1 pt-1">${formatDayLabel(g.date)}</p>
-          <div class="card overflow-hidden divide-y divide-[#ECEEF2]">
+          <div class="flex items-center justify-between px-1 pt-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider" style="color:${isToday ? 'var(--mint)' : 'var(--text-3)'};">
+              ${isToday ? '● Today · ' : ''}${formatDayLabel(g.date)}
+            </p>
+            ${isToday ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--mint-bg);color:var(--mint);">Current Day</span>` : ''}
+          </div>
+          <div class="surface-card overflow-hidden divider-list">
             ${g.items.map(tx => {
               const gone = !!state.checked[tx.id];
-              const catStyle = CAT_COLORS[tx.category] || CAT_COLORS.Custom;
+              const cs = CAT_STYLES[tx.category] || CAT_STYLES.Custom;
               const acct = getAccount(tx.account);
               const base = baseMap.get(tx.id);
               const diff = base ? (Number(tx.amount) - Number(base.amount)) : null;
               const amtChanged = base && Math.abs(diff) > 0.005;
               let subTag = '';
-              if (!base) subTag = `<span class="text-[10px] font-bold text-[#0075EB]">Added</span>`;
+              if (!base) subTag = `<span class="text-[10px] font-bold" style="color:var(--accent);">Added</span>`;
               else if (amtChanged) {
                 const good = (tx.type === 'out' && diff < 0) || (tx.type === 'in' && diff > 0);
-                subTag = `<span class="text-[10px] font-bold ${good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${diff > 0 ? '+' : ''}${gbp(diff)}</span>`;
+                subTag = `<span class="text-[10px] font-bold" style="color:${good ? 'var(--mint)' : 'var(--coral)'};">${diff > 0 ? '+' : ''}${gbp(diff)}</span>`;
               }
               return `
-                <div onclick="openItemModal('${tx.id}')" class="cursor-pointer px-3.5 py-3 flex items-center justify-between gap-3 active:bg-gray-50 transition ${gone ? 'opacity-65' : ''}">
+                <div onclick="openItemModal('${tx.id}')" class="cursor-pointer px-3.5 py-3 flex items-center justify-between gap-3 transition ${gone ? 'opacity-55' : ''}">
                   <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" onclick="quickToggle(event, '${tx.id}')" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-sm font-bold transition relative" style="background:${gone ? '#E6F7F0' : catStyle.bg};color:${gone ? '#00A86B' : catStyle.fg}">
-                      ${gone ? '✓' : catStyle.icon}
+                    <button type="button" onclick="quickToggle(event, '${tx.id}')" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-sm font-bold transition" style="background:${gone ? 'var(--mint-bg)' : cs.bg};color:${gone ? 'var(--mint)' : cs.fg};">
+                      ${gone ? '✓' : cs.icon}
                     </button>
                     <div class="min-w-0">
-                      <p class="text-[14px] font-semibold text-[#111827] truncate ${gone ? 'line-through text-gray-500' : ''}">${escapeHtml(tx.title)}</p>
+                      <p class="text-[14px] font-semibold truncate ${gone ? 'line-through' : ''}" style="color:${gone ? 'var(--text-2)' : 'var(--text)'};">${escapeHtml(tx.title)}</p>
                       <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                        <span class="text-[11px] text-[#6B7280]">${escapeHtml(tx.category)}</span>
-                        ${acct ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
+                        <span class="text-[11px]" style="color:var(--text-3);">${escapeHtml(tx.category)}</span>
+                        ${acct ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="background:${acct.pillBg};color:${acct.pillText};">${acct.short}</span>` : ''}
                       </div>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <p class="text-[14px] font-bold tnum ${tx.type === 'in' ? 'text-[#00A86B]' : 'text-[#111827]'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
-                    <div class="mt-0.5">${subTag || `<span class="text-[10px] font-medium ${gone ? 'text-[#00A86B]' : 'text-[#9CA3AF]'}">${gone ? 'Gone' : 'Left'}</span>`}</div>
+                    <p class="text-[14px] font-bold tnum" style="color:${tx.type === 'in' ? 'var(--mint)' : 'var(--text)'};">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
+                    <div class="mt-0.5">${subTag || `<span class="text-[10px] font-semibold" style="color:${gone ? 'var(--mint)' : 'var(--text-3)'};">${gone ? 'Gone' : 'Left'}</span>`}</div>
                   </div>
                 </div>`;
             }).join('')}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     function renderCashFlow(monthTxs, startBal, variance) {
@@ -1968,108 +2046,122 @@
 
       const liveBal = startBal + inGone - outGone - variance.extraTotal;
       const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - variance.extraTotal;
+      const totalPlannedOut = outGone + outLeft + variance.extraTotal;
+      const clearedPct = totalPlannedOut > 0 ? Math.min(100, Math.round(((outGone + variance.extraTotal) / totalPlannedOut) * 100)) : 0;
       const pendingScans = state.scanQueue.filter(q => q.status === 'pending' && q.month === state.month).length;
 
       const pills = [
         { key: 'all', label: `All (${monthTxs.length})` },
-        { key: 'left', label: 'Left' },
+        { key: 'left', label: 'Left to Go' },
         { key: 'gone', label: 'Gone' },
         { key: 'in', label: 'In' },
         { key: 'out', label: 'Out' }
       ];
 
       const varText = Math.abs(variance.netDiff) < 0.005
-        ? 'On start-of-month plan'
+        ? 'Right on start-of-month plan'
         : variance.netDiff > 0
           ? `${gbp(variance.netDiff)} better off vs plan`
           : `${gbp(Math.abs(variance.netDiff))} worse off vs plan`;
 
       return `
-        <!-- Hero Balance Card (Clean White Revolut/Monzo Surface) -->
-        <section class="card p-5 space-y-4">
+        <!-- Revolut Metal / Copilot Hero Card -->
+        <section class="hero-card p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-xs font-semibold text-[#6B7280]">Live Balance</p>
-              <p class="text-[36px] leading-tight font-extrabold tracking-tight text-[#111827] tnum mt-0.5">${gbp(liveBal)}</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--text-2);">
+                ${state.month === '2026-12' ? 'Dec 2026 Test Bed · Live Balance' : 'Live Bank Balance'}
+              </p>
+              <p class="text-[38px] leading-tight font-extrabold tracking-tight tnum mt-0.5">${gbp(liveBal)}</p>
               <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${projectedEnd >= 0 ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#FFF0F2] text-[#E11D48]'} tnum">
-                  End of Month: ${gbp(projectedEnd)}
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full tnum" style="background:${projectedEnd >= 0 ? 'var(--mint-bg)' : 'var(--coral-bg)'};color:${projectedEnd >= 0 ? 'var(--mint)' : 'var(--coral)'};">
+                  Projected End: ${gbp(projectedEnd)}
                 </span>
               </div>
             </div>
-            <button onclick="openBalanceModal()" class="text-xs font-semibold text-[#111827] bg-[#F6F7F9] hover:bg-gray-200 px-3 py-1.5 rounded-full tnum">
+            <button onclick="openBalanceModal()" class="text-xs font-bold px-3 py-1.5 rounded-full tnum" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);">
               Start ${gbp(startBal)}
             </button>
           </div>
 
-          <!-- Revolut-style Circular Quick Actions -->
-          <div class="grid grid-cols-4 gap-2 pt-1">
-            <button onclick="setTab('scan')" class="flex flex-col items-center gap-1.5 group">
-              <div class="relative w-12 h-12 rounded-full bg-[#111827] text-white flex items-center justify-center shadow-sm group-active:scale-95 transition">
+          <!-- Outgoings Progress Bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold" style="color:var(--text-2);">
+              <span>Bills &amp; spend cleared</span>
+              <span class="tnum">${clearedPct}% (${gbp(outGone + variance.extraTotal)} / ${gbp(totalPlannedOut)})</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--surface-2);">
+              <div class="h-full rounded-full transition-all" style="width:${clearedPct}%;background:linear-gradient(90deg,var(--accent),var(--mint));"></div>
+            </div>
+          </div>
+
+          <!-- Circular Quick Actions -->
+          <div class="grid grid-cols-4 gap-2 pt-0.5">
+            <button onclick="setTab('scan')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+              <div class="relative w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg" style="background:var(--accent);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
-                ${pendingScans ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4D5E] text-white text-[10px] font-bold flex items-center justify-center">${pendingScans}</span>` : ''}
+                ${pendingScans ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center" style="background:var(--coral);">${pendingScans}</span>` : ''}
               </div>
-              <span class="text-[11px] font-semibold text-[#111827]">Scan</span>
+              <span class="text-[11px] font-semibold">Scan</span>
             </button>
-            <button onclick="openAddRowModal()" class="flex flex-col items-center gap-1.5 group">
-              <div class="w-12 h-12 rounded-full bg-[#EEF5FF] text-[#0075EB] flex items-center justify-center group-active:scale-95 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <button onclick="openAddRowModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
               </div>
-              <span class="text-[11px] font-semibold text-[#111827]">Add Row</span>
+              <span class="text-[11px] font-semibold">Add Row</span>
             </button>
-            <button onclick="openLogModal()" class="flex flex-col items-center gap-1.5 group">
-              <div class="w-12 h-12 rounded-full bg-[#E6F7F0] text-[#00A86B] flex items-center justify-center group-active:scale-95 transition">
+            <button onclick="openLogModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:var(--mint-bg);color:var(--mint);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
               </div>
-              <span class="text-[11px] font-semibold text-[#111827]">Log Shop</span>
+              <span class="text-[11px] font-semibold">Log Shop</span>
             </button>
-            <button onclick="setTab('variance')" class="flex flex-col items-center gap-1.5 group">
-              <div class="w-12 h-12 rounded-full bg-[#FFF0F2] text-[#FF4D5E] flex items-center justify-center group-active:scale-95 transition">
+            <button onclick="setTab('variance')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+              <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background:var(--coral-bg);color:var(--coral);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
               </div>
-              <span class="text-[11px] font-semibold text-[#111827]">Changes</span>
+              <span class="text-[11px] font-semibold">Changes</span>
             </button>
           </div>
 
-          <!-- Clean 2x2 Summary Grid -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
-              <span class="text-[11px] font-medium text-[#6B7280]">In Gone</span>
-              <span class="text-xs font-bold text-[#00A86B] tnum">+${gbp(inGone)}</span>
+          <!-- 2x2 Compact Totals -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-2xl px-3 py-2 flex items-center justify-between" style="background:var(--surface-2);">
+              <span class="text-[11px]" style="color:var(--text-2);">In Gone</span>
+              <span class="text-xs font-bold tnum" style="color:var(--mint);">+${gbp(inGone)}</span>
             </div>
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
-              <span class="text-[11px] font-medium text-[#6B7280]">In Left</span>
-              <span class="text-xs font-bold text-[#111827] tnum">+${gbp(inLeft)}</span>
+            <div class="rounded-2xl px-3 py-2 flex items-center justify-between" style="background:var(--surface-2);">
+              <span class="text-[11px]" style="color:var(--text-2);">In Left</span>
+              <span class="text-xs font-bold tnum">+${gbp(inLeft)}</span>
             </div>
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
-              <span class="text-[11px] font-medium text-[#6B7280]">Out Gone</span>
-              <span class="text-xs font-bold text-[#FF4D5E] tnum">-${gbp(outGone + variance.extraTotal)}</span>
+            <div class="rounded-2xl px-3 py-2 flex items-center justify-between" style="background:var(--surface-2);">
+              <span class="text-[11px]" style="color:var(--text-2);">Out Gone</span>
+              <span class="text-xs font-bold tnum" style="color:var(--coral);">-${gbp(outGone + variance.extraTotal)}</span>
             </div>
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
-              <span class="text-[11px] font-medium text-[#6B7280]">Out Left</span>
-              <span class="text-xs font-bold text-[#111827] tnum">-${gbp(outLeft)}</span>
+            <div class="rounded-2xl px-3 py-2 flex items-center justify-between" style="background:var(--surface-2);">
+              <span class="text-[11px]" style="color:var(--text-2);">Out Left</span>
+              <span class="text-xs font-bold tnum">-${gbp(outLeft)}</span>
             </div>
           </div>
 
-          <!-- Subtle Variance Strip -->
-          <button onclick="setTab('variance')" class="w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold transition ${Math.abs(variance.netDiff) < 0.005 ? 'bg-[#F6F7F9] text-[#6B7280]' : variance.netDiff > 0 ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#FFF0F2] text-[#C81E32]'}">
+          <!-- Variance Link Bar -->
+          <button onclick="setTab('variance')" class="w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-bold" style="background:${Math.abs(variance.netDiff) < 0.005 ? 'var(--surface-2)' : variance.netDiff > 0 ? 'var(--mint-bg)' : 'var(--coral-bg)'};color:${Math.abs(variance.netDiff) < 0.005 ? 'var(--text-2)' : variance.netDiff > 0 ? 'var(--mint)' : 'var(--coral)'};">
             <span>${varText}</span>
-            <span>Details ›</span>
+            <span>View ›</span>
           </button>
         </section>
 
         <!-- Search & Filter Pills -->
-        <div class="space-y-2.5">
+        <div class="space-y-2">
           <div class="relative">
-            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-            <input type="search" value="${escapeHtml(state.search || '')}" oninput="setSearch(this.value)" placeholder="Search Emily Fletcher, Andrea Molnar, Mortgage..." class="w-full bg-white border border-[#ECEEF2] rounded-full pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color:var(--text-3);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" value="${escapeHtml(state.search || '')}" oninput="setSearch(this.value)" placeholder="Search Emily Fletcher, Andrea Molnar, Mortgage..." class="input-field w-full !rounded-full pl-9 pr-4 py-2.5 text-xs font-medium" />
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-[#111827] text-white' : 'bg-white text-[#6B7280] border border-[#ECEEF2]'}">${p.label}</button>`).join('')}
+            ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${state.filter === p.key ? 'pill-btn-active' : 'pill-btn'}">${p.label}</button>`).join('')}
           </div>
         </div>
 
-        <!-- Grouped Monzo/Revolut Transaction Feed -->
         <section id="txList" class="space-y-3">
           ${renderGroupedTxFeed(monthTxs)}
         </section>
@@ -2084,161 +2176,192 @@
       const unlisted = pending.filter(q => !q.match);
       const resolved = monthQueue.filter(q => q.status === 'resolved');
       const totalShotsToday = ACCOUNTS.reduce((s, a) => s + (checkIn.accounts[a.id]?.count || 0), 0);
+      const allSessionShots = ACCOUNTS.flatMap(a => (sessionScreenshots[a.id] || []).map(s => ({ ...s, acct: a })));
 
       return `
-        <!-- Daily 9pm Check-In Status Card -->
-        <section class="card p-4 space-y-3.5">
+        <section class="surface-card p-4 space-y-3.5">
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full ${checkIn.done ? 'bg-[#00A86B]' : 'bg-[#FF4D5E]'}"></span>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Daily Check-In • ${formatDayLabel(todayISO())}</p>
+                <span class="w-2 h-2 rounded-full" style="background:${checkIn.done ? 'var(--mint)' : 'var(--coral)'};"></span>
+                <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--text-2);">
+                  ${formatDayLabel(getRealTodayISO())} · Checking ${formatMonthLabel(state.month)}
+                </p>
               </div>
-              <h2 class="text-lg font-bold text-[#111827] mt-0.5">Screenshot Reconciler</h2>
-              <p class="text-xs text-[#6B7280] mt-0.5">Upload 1 or many screenshots for any account. Skip accounts with no activity today.</p>
+              <h2 class="text-lg font-extrabold mt-0.5">Screenshot Reconciler</h2>
+              <p class="text-xs mt-0.5" style="color:var(--text-2);">Pick 1 or multiple screenshots per account. Skip any with £0 activity today.</p>
             </div>
-            <button onclick="openReminderModal()" class="shrink-0 text-[11px] font-bold text-[#0075EB] bg-[#EEF5FF] px-2.5 py-1.5 rounded-full">
+            <button onclick="openReminderModal()" class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-full" style="background:var(--accent-bg);color:var(--accent);">
               ${state.reminder.time || '21:00'} 🔔
             </button>
           </div>
 
-          <!-- 4 Branded Account Upload Cards -->
+          <!-- 4 Account Upload Tiles -->
           <div class="grid grid-cols-2 gap-2.5">
             ${ACCOUNTS.map(acct => {
               const info = checkIn.accounts[acct.id] || { count: 0, skipped: false };
-              const shots = sessionScreenshots[acct.id] || [];
-              const statusText = info.count > 0
-                ? `${info.count} uploaded`
-                : info.skipped ? 'None today ✓' : 'Tap to upload';
+              const statusText = info.count > 0 ? `${info.count} uploaded` : info.skipped ? 'None today ✓' : 'No photos yet';
               return `
-                <div class="rounded-2xl border p-3 transition flex flex-col justify-between gap-2.5" style="background:${info.count > 0 ? acct.bg : '#FFFFFF'};border-color:${info.count > 0 ? acct.color + '40' : '#ECEEF2'}">
-                  <div class="flex items-center justify-between gap-1">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-7 h-7 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center shrink-0" style="background:${acct.color}">${acct.initials}</span>
-                      <span class="text-xs font-bold text-[#111827] truncate">${acct.short}</span>
+                <div class="rounded-2xl p-3 flex flex-col justify-between gap-2.5" style="background:var(--surface-2);border:1px solid ${info.count > 0 ? acct.color : 'var(--border)'};">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center shrink-0" style="background:${acct.color};">${acct.initials}</span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold truncate">${acct.short}</p>
+                      <p class="text-[10px] font-semibold" style="color:${info.count > 0 ? acct.pillText : 'var(--text-3)'};">${statusText}</p>
                     </div>
                   </div>
-                  <p class="text-[11px] font-semibold" style="color:${info.count > 0 ? acct.text : '#6B7280'}">${statusText}</p>
                   <div class="flex gap-1.5">
-                    <label class="flex-1 text-center text-[11px] font-bold py-1.5 rounded-full cursor-pointer text-white active:scale-95 transition" style="background:${acct.color}">
+                    <label class="flex-1 text-center text-[11px] font-bold py-2 rounded-full cursor-pointer text-white active:scale-95 transition" style="background:${acct.color};">
                       + Photos
                       <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotUpload(event, '${acct.id}')" />
                     </label>
-                    ${info.count === 0 ? `<button onclick="toggleSkipAccountToday('${acct.id}')" class="px-2 py-1.5 rounded-full text-[10px] font-bold ${info.skipped ? 'bg-[#111827] text-white' : 'bg-[#F6F7F9] text-[#6B7280]'}">${info.skipped ? 'Undo' : 'None'}</button>` : ''}
+                    ${info.count === 0 ? `<button onclick="toggleSkipAccountToday('${acct.id}')" class="px-2.5 py-2 rounded-full text-[10px] font-bold" style="background:${info.skipped ? 'var(--text)' : 'var(--surface)'};color:${info.skipped ? 'var(--bg)' : 'var(--text-2)'};">${info.skipped ? 'Undo' : 'None'}</button>` : ''}
                   </div>
-                  ${shots.length ? `
-                    <div class="flex gap-1 overflow-x-auto no-scrollbar pt-0.5">
-                      ${shots.map(s => `<img src="${s.url}" alt="" class="w-8 h-10 object-cover rounded-md border border-black/10 shrink-0" />`).join('')}
-                    </div>` : ''}
                 </div>`;
             }).join('')}
           </div>
 
+          <!-- Live OCR Progress / Error Box -->
           ${scanProgress.running ? `
-            <div class="bg-[#EEF5FF] rounded-2xl p-3 space-y-1.5">
-              <div class="flex justify-between text-xs font-bold text-[#0075EB]">
+            <div class="rounded-2xl p-3.5 space-y-2" style="background:var(--accent-bg);border:1px solid rgba(79,140,255,0.3);">
+              <div class="flex justify-between text-xs font-bold" style="color:var(--accent);">
                 <span>${escapeHtml(scanProgress.text)}</span>
-                <span class="tnum">${scanProgress.pct}%</span>
+                <span id="scanProgPct" class="tnum">${scanProgress.pct}%</span>
               </div>
-              <div class="w-full h-1.5 bg-blue-200/70 rounded-full overflow-hidden">
-                <div class="h-full bg-[#0075EB] transition-all duration-300" style="width:${scanProgress.pct}%"></div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--surface-2);">
+                <div id="scanProgBar" class="h-full rounded-full transition-all duration-300" style="width:${scanProgress.pct}%;background:var(--accent);"></div>
               </div>
             </div>
           ` : ''}
 
+          ${scanProgress.error ? `
+            <div class="rounded-2xl p-3 text-xs space-y-1.5" style="background:var(--coral-bg);color:var(--coral);">
+              <p class="font-bold">${escapeHtml(scanProgress.error)}</p>
+              <p class="text-[11px]" style="color:var(--text-2);">Tip: On iPhone, open the screenshot in Photos, select all text (Live Text) → Copy → tap <strong>Paste Text</strong> below for instant 100% accuracy.</p>
+            </div>
+          ` : ''}
+
+          <!-- Instant Paste Text & Finish Controls -->
           <div class="flex gap-2">
-            <button onclick="openManualScanModal()" class="flex-1 bg-[#F6F7F9] hover:bg-gray-200 text-[#111827] text-xs font-bold py-2.5 rounded-full">+ Add Line Manually</button>
-            <button onclick="completeTodayCheckIn()" class="flex-1 ${checkIn.done ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#111827] text-white'} text-xs font-bold py-2.5 rounded-full">
-              ${checkIn.done ? 'Checked In Today ✓' : `Finish Check-In (${totalShotsToday})`}
+            <button onclick="openPasteTextModal()" class="flex-1 text-xs font-bold py-2.5 rounded-full" style="background:var(--surface-2);border:1px solid var(--border);color:var(--text);">📋 Paste Text / Add Line</button>
+            <button onclick="completeTodayCheckIn()" class="flex-1 text-xs font-bold py-2.5 rounded-full" style="background:${checkIn.done ? 'var(--mint-bg)' : 'var(--mint)'};color:${checkIn.done ? 'var(--mint)' : '#05140E'};">
+              ${checkIn.done ? 'Checked In ✓' : `Finish Check-In (${totalShotsToday})`}
             </button>
           </div>
         </section>
 
+        <!-- Uploaded Screenshots Preview & Raw OCR Inspector -->
+        ${allSessionShots.length ? `
+          <section class="surface-card p-3.5 space-y-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--text-2);">Uploaded Screenshots (${allSessionShots.length})</p>
+            <div class="space-y-2">
+              ${allSessionShots.map(s => `
+                <div class="rounded-2xl p-2.5 space-y-2" style="background:var(--surface-2);">
+                  <div class="flex items-center gap-3">
+                    <img src="${s.url}" onclick="openLightbox('${s.url}')" alt="" class="w-11 h-14 object-cover rounded-lg cursor-pointer shrink-0 border border-white/10" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md" style="background:${s.acct.pillBg};color:${s.acct.pillText};">${s.acct.short}</span>
+                        <span class="text-xs font-bold truncate">${escapeHtml(s.status)}</span>
+                      </div>
+                      <p class="text-[11px] truncate mt-0.5" style="color:var(--text-3);">${escapeHtml(s.name)}</p>
+                      <div class="flex gap-2 mt-1.5">
+                        <button onclick="toggleRawInspect('${s.id}')" class="text-[11px] font-bold" style="color:var(--accent);">${expandedRawId === s.id ? 'Hide text' : 'Inspect text read'}</button>
+                        <button onclick="openPasteTextModal('${s.acct.id}')" class="text-[11px] font-bold" style="color:var(--mint);">+ Add missed line</button>
+                      </div>
+                    </div>
+                  </div>
+                  ${expandedRawId === s.id ? `
+                    <div class="rounded-xl p-2.5 text-[11px] font-mono whitespace-pre-wrap max-h-40 overflow-y-auto" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border);">${escapeHtml(s.rawText || '(No text detected by browser OCR — tap "+ Add missed line" or add a free Gemini API key in Settings for AI Vision reading.)')}</div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <div id="scanResultsAnchor"></div>
+
         <!-- 1. MATCHED TO INS & OUTS -->
         <section class="space-y-2">
           <div class="flex items-center justify-between px-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#008A57]">Matched to Ins &amp; Outs (${matched.length})</h3>
-            <span class="text-[11px] text-[#6B7280]">Checking against ${formatMonthLabel(state.month)}</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--mint);">Matched to Ins &amp; Outs (${matched.length})</h3>
+            <span class="text-[11px]" style="color:var(--text-3);">${formatMonthLabel(state.month)}</span>
           </div>
           ${matched.length ? matched.map(item => {
             const acct = getAccount(item.account);
             const diff = item.amount - item.match.plannedAmount;
             const hasDiff = Math.abs(diff) > 0.005 && !item.match.isSupermarket;
             return `
-              <div class="card p-3.5 space-y-2.5 border-l-4" style="border-left-color:#00A86B">
+              <div class="surface-card p-3.5 space-y-2.5" style="border-left:4px solid var(--mint);">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F7F0] text-[#008A57]">${item.match.confidence} Match</span>
+                      ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.pillBg};color:${acct.pillText};">${acct.short}</span>` : ''}
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--mint-bg);color:var(--mint);">${item.match.confidence} Match</span>
                     </div>
-                    <p class="text-sm font-bold text-[#111827] mt-1.5 truncate">${escapeHtml(item.merchant)}</p>
-                    <p class="text-xs text-[#6B7280] mt-0.5">Matches: <strong class="text-[#111827]">${escapeHtml(item.match.matchedTitle)}</strong> (${gbp(item.match.plannedAmount)})</p>
-                    ${hasDiff ? `<p class="text-[11px] font-bold mt-0.5 ${diff > 0 ? 'text-[#FF4D5E]' : 'text-[#00A86B]'}">${diff > 0 ? '+' : ''}${gbp(diff)} vs plan (updates Changes tab)</p>` : ''}
+                    <p class="text-sm font-bold mt-1.5 truncate">${escapeHtml(item.merchant)}</p>
+                    <p class="text-xs mt-0.5" style="color:var(--text-2);">Matches: <strong style="color:var(--text);">${escapeHtml(item.match.matchedTitle)}</strong> (${gbp(item.match.plannedAmount)})</p>
+                    ${hasDiff ? `<p class="text-[11px] font-bold mt-0.5" style="color:${diff > 0 ? 'var(--coral)' : 'var(--mint)'};">${diff > 0 ? '+' : ''}${gbp(diff)} vs plan</p>` : ''}
                   </div>
-                  <div class="text-right shrink-0">
-                    <p class="text-base font-extrabold tnum ${item.type === 'in' ? 'text-[#00A86B]' : 'text-[#111827]'}">${item.type === 'in' ? '+' : '-'}${gbp(item.amount)}</p>
-                  </div>
+                  <p class="text-base font-extrabold tnum shrink-0" style="color:${item.type === 'in' ? 'var(--mint)' : 'var(--text)'};">${item.type === 'in' ? '+' : '-'}${gbp(item.amount)}</p>
                 </div>
                 <div class="flex gap-2">
-                  <button onclick="confirmMatchedScanItem('${item.id}')" class="flex-1 bg-[#00A86B] hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-full">
+                  <button onclick="confirmMatchedScanItem('${item.id}')" class="flex-1 text-xs font-bold py-2.5 rounded-full" style="background:var(--mint);color:#05140E;">
                     ${item.match.isSupermarket ? 'Log to £170 Shop Pot' : hasDiff ? `Update to ${gbp(item.amount)} & Tick Gone` : 'Confirm & Tick Gone'}
                   </button>
-                  <button onclick="ignoreScanItem('${item.id}')" class="px-3.5 bg-[#F6F7F9] text-[#6B7280] text-xs font-bold py-2 rounded-full">Ignore</button>
+                  <button onclick="ignoreScanItem('${item.id}')" class="px-3.5 text-xs font-bold py-2.5 rounded-full" style="background:var(--surface-2);color:var(--text-2);">Ignore</button>
                 </div>
               </div>`;
-          }).join('') : `<div class="card p-4 text-center text-xs text-[#6B7280]">Matched items from your screenshots (including <strong>Andrea Molnar</strong> &amp; <strong>Emily Fletcher / Sunflower</strong>) will appear here for one-tap confirmation.</div>`}
+          }).join('') : `<div class="surface-card p-4 text-center text-xs" style="color:var(--text-2);">Matched bills (including <strong>Andrea Molnar</strong> &amp; <strong>Emily Fletcher / Sunflower</strong>) show here for 1-tap confirmation.</div>`}
         </section>
 
         <!-- 2. UNLISTED (NOT ON INS & OUTS) -->
         <section class="space-y-2">
           <div class="flex items-center justify-between px-1">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#FF4D5E]">Not on Ins &amp; Outs (${unlisted.length})</h3>
-            <span class="text-[11px] text-[#6B7280]">Add manually or ignore</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--coral);">Not on Ins &amp; Outs (${unlisted.length})</h3>
+            <span class="text-[11px]" style="color:var(--text-3);">Add as expense or ignore</span>
           </div>
           ${unlisted.length ? unlisted.map(item => {
             const acct = getAccount(item.account);
             return `
-              <div class="card p-3.5 space-y-2.5 border-l-4" style="border-left-color:${item.isTransfer ? '#9CA3AF' : '#FF4D5E'}">
+              <div class="surface-card p-3.5 space-y-2.5" style="border-left:4px solid ${item.isTransfer ? 'var(--text-3)' : 'var(--coral)'};">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
-                    ${item.isTransfer
-                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Likely Internal Transfer</span>`
-                      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0F2] text-[#C81E32]">Unlisted</span>`}
+                    ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.pillBg};color:${acct.pillText};">${acct.short}</span>` : ''}
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${item.isTransfer ? 'var(--surface-2)' : 'var(--coral-bg)'};color:${item.isTransfer ? 'var(--text-2)' : 'var(--coral)'};">
+                      ${item.isTransfer ? 'Likely Transfer' : 'Unlisted'}
+                    </span>
                   </div>
-                  <button onclick="ignoreScanItem('${item.id}')" class="text-[11px] font-semibold text-[#6B7280] hover:text-[#111827]">Ignore ✕</button>
+                  <button onclick="ignoreScanItem('${item.id}')" class="text-[11px] font-bold" style="color:var(--text-2);">Ignore ✕</button>
                 </div>
-
-                <!-- Inline editable merchant & amount in case OCR had a typo -->
                 <div class="grid grid-cols-3 gap-2">
-                  <input type="text" value="${escapeHtml(item.merchant)}" onchange="updateScanItemField('${item.id}', 'merchant', this.value)" class="col-span-2 bg-[#F6F7F9] border border-[#ECEEF2] rounded-xl px-2.5 py-2 text-xs font-bold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
-                  <input type="number" step="0.01" value="${Number(item.amount).toFixed(2)}" onchange="updateScanItemField('${item.id}', 'amount', this.value)" class="bg-[#F6F7F9] border border-[#ECEEF2] rounded-xl px-2.5 py-2 text-xs font-extrabold text-right tnum text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+                  <input type="text" value="${escapeHtml(item.merchant)}" onchange="updateScanItemField('${item.id}', 'merchant', this.value)" class="col-span-2 input-field px-2.5 py-2 text-xs font-bold" />
+                  <input type="number" step="0.01" value="${Number(item.amount).toFixed(2)}" onchange="updateScanItemField('${item.id}', 'amount', this.value)" class="input-field px-2.5 py-2 text-xs font-extrabold text-right tnum" />
                 </div>
-
                 <div class="grid grid-cols-3 gap-1.5">
-                  <button onclick="addUnlistedScanItem('${item.id}', 'out')" class="bg-[#111827] hover:bg-black text-white text-[11px] font-bold py-2 rounded-full">+ Expense</button>
-                  <button onclick="addUnlistedScanItem('${item.id}', 'pot')" class="bg-[#E6F7F0] text-[#008A57] text-[11px] font-bold py-2 rounded-full">+ Shop Pot</button>
-                  <button onclick="addUnlistedScanItem('${item.id}', 'in')" class="bg-[#EEF5FF] text-[#0075EB] text-[11px] font-bold py-2 rounded-full">+ Income</button>
+                  <button onclick="addUnlistedScanItem('${item.id}', 'out')" class="text-white text-[11px] font-bold py-2 rounded-full" style="background:var(--coral);">+ Expense</button>
+                  <button onclick="addUnlistedScanItem('${item.id}', 'pot')" class="text-[11px] font-bold py-2 rounded-full" style="background:var(--mint-bg);color:var(--mint);">+ Shop Pot</button>
+                  <button onclick="addUnlistedScanItem('${item.id}', 'in')" class="text-[11px] font-bold py-2 rounded-full" style="background:var(--accent-bg);color:var(--accent);">+ Income</button>
                 </div>
               </div>`;
-          }).join('') : `<div class="card p-4 text-center text-xs text-[#6B7280]">Anything on your screenshots that isn't in your planned Ins &amp; Outs will show here so you can add it as an outgoing or log it to your shopping pot.</div>`}
+          }).join('') : `<div class="surface-card p-4 text-center text-xs" style="color:var(--text-2);">Any screenshot transaction not in your Ins &amp; Outs appears here so you can add it with 1 tap.</div>`}
         </section>
 
         ${resolved.length ? `
           <section class="space-y-2">
             <div class="flex items-center justify-between px-1">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Reconciled (${resolved.length})</h3>
-              <button onclick="clearResolvedScans()" class="text-[11px] font-semibold text-[#0075EB]">Clear list</button>
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-2);">Reconciled (${resolved.length})</h3>
+              <button onclick="clearResolvedScans()" class="text-[11px] font-bold" style="color:var(--accent);">Clear</button>
             </div>
-            <div class="card divide-y divide-[#ECEEF2]">
+            <div class="surface-card divider-list">
               ${resolved.map(r => `
                 <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div class="min-w-0">
-                    <p class="font-semibold text-[#111827] truncate">${escapeHtml(r.merchant)}</p>
-                    <p class="text-[11px] text-[#00A86B]">${escapeHtml(r.resolvedNote || 'Done')}</p>
+                    <p class="font-bold truncate">${escapeHtml(r.merchant)}</p>
+                    <p class="text-[11px]" style="color:var(--mint);">${escapeHtml(r.resolvedNote || 'Done')}</p>
                   </div>
-                  <span class="font-bold tnum text-[#6B7280]">${gbp(r.amount)}</span>
+                  <span class="font-bold tnum" style="color:var(--text-2);">${gbp(r.amount)}</span>
                 </div>`).join('')}
             </div>
           </section>
@@ -2255,13 +2378,13 @@
       const costcoOver = costcoSpent > COSTCO_CAP;
 
       return `
-        <section class="card p-4 space-y-3.5">
+        <section class="surface-card p-4 space-y-3.5">
           <div class="flex items-start justify-between">
             <div>
-              <h2 class="text-base font-bold text-[#111827]">Weekly Shopping Pots</h2>
-              <p class="text-xs text-[#6B7280] mt-0.5">£170.00/wk groceries &amp; food (Monzo)</p>
+              <h2 class="text-base font-extrabold">Weekly Shopping Pots</h2>
+              <p class="text-xs mt-0.5" style="color:var(--text-2);">£170.00/wk groceries &amp; food</p>
             </div>
-            <button onclick="openLogModal('Weekly Shopping')" class="bg-[#111827] text-white text-xs font-bold px-3.5 py-2 rounded-full">+ Log</button>
+            <button onclick="openLogModal('Weekly Shopping')" class="text-white text-xs font-bold px-3.5 py-2 rounded-full" style="background:var(--accent);">+ Log</button>
           </div>
           <div class="space-y-2.5">
             ${weeks.map(w => {
@@ -2270,19 +2393,19 @@
               const over = spent > WEEKLY_SHOP_CAP;
               const rowDiff = w.txId && spent > 0 && Math.abs(spent - w.budget) > 0.005;
               return `
-                <div class="p-3.5 rounded-2xl bg-[#F6F7F9] space-y-2">
+                <div class="p-3.5 rounded-2xl space-y-2" style="background:var(--surface-2);">
                   <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-[#111827]">${escapeHtml(w.label)}</span>
-                    <span class="font-bold tnum ${over ? 'text-[#FF4D5E]' : 'text-[#008A57]'}">${gbp(spent)} / £170</span>
+                    <span class="font-bold">${escapeHtml(w.label)}</span>
+                    <span class="font-bold tnum" style="color:${over ? 'var(--coral)' : 'var(--mint)'};">${gbp(spent)} / £170</span>
                   </div>
-                  <div class="w-full h-2 bg-white rounded-full overflow-hidden">
-                    <div class="h-full rounded-full transition-all ${over ? 'bg-[#FF4D5E]' : 'bg-[#00A86B]'}" style="width:${pct}%"></div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--bg);">
+                    <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${over ? 'var(--coral)' : 'var(--mint)'};"></div>
                   </div>
                   <div class="flex items-center justify-between text-[11px]">
-                    <span class="text-[#6B7280]">${over ? 'Over by ' + gbp(spent - WEEKLY_SHOP_CAP) : gbp(WEEKLY_SHOP_CAP - spent) + ' left'}</span>
+                    <span style="color:var(--text-2);">${over ? 'Over by ' + gbp(spent - WEEKLY_SHOP_CAP) : gbp(WEEKLY_SHOP_CAP - spent) + ' left'}</span>
                     <div class="flex gap-1.5">
-                      <button onclick="openLogModal('Weekly Shopping', '${w.key}')" class="px-2.5 py-1 rounded-full bg-white border border-[#ECEEF2] text-[#111827] font-bold">+ Add</button>
-                      ${rowDiff ? `<button onclick="applyLoggedToCashFlow('${w.txId}', ${spent})" class="px-2.5 py-1 rounded-full bg-[#00A86B] text-white font-bold">Sync ${gbp(spent)}</button>` : ''}
+                      <button onclick="openLogModal('Weekly Shopping', '${w.key}')" class="px-2.5 py-1 rounded-full font-bold" style="background:var(--surface);color:var(--text);">+ Add</button>
+                      ${rowDiff ? `<button onclick="applyLoggedToCashFlow('${w.txId}', ${spent})" class="px-2.5 py-1 rounded-full font-bold" style="background:var(--mint);color:#05140E;">Sync ${gbp(spent)}</button>` : ''}
                     </div>
                   </div>
                 </div>`;
@@ -2290,39 +2413,39 @@
           </div>
         </section>
 
-        <section class="card p-4 space-y-2.5">
+        <section class="surface-card p-4 space-y-2.5">
           <div class="flex justify-between items-center">
             <div>
-              <h3 class="text-sm font-bold text-[#111827]">Costco Monthly Pot</h3>
-              <p class="text-[11px] text-[#6B7280]">£150.00 monthly allowance</p>
+              <h3 class="text-sm font-extrabold">Costco Monthly Pot</h3>
+              <p class="text-[11px]" style="color:var(--text-2);">£150.00 monthly allowance</p>
             </div>
-            <span class="text-sm font-extrabold tnum ${costcoOver ? 'text-[#FF4D5E]' : 'text-[#008A57]'}">${gbp(costcoSpent)} / £150</span>
+            <span class="text-sm font-extrabold tnum" style="color:${costcoOver ? 'var(--coral)' : 'var(--mint)'};">${gbp(costcoSpent)} / £150</span>
           </div>
-          <div class="w-full h-2 bg-[#F6F7F9] rounded-full overflow-hidden">
-            <div class="h-full rounded-full ${costcoOver ? 'bg-[#FF4D5E]' : 'bg-[#00A86B]'}" style="width:${costcoPct}%"></div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--surface-2);">
+            <div class="h-full rounded-full" style="width:${costcoPct}%;background:${costcoOver ? 'var(--coral)' : 'var(--mint)'};"></div>
           </div>
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-[#6B7280]">${costcoOver ? 'Over by ' + gbp(costcoSpent - COSTCO_CAP) : gbp(COSTCO_CAP - costcoSpent) + ' remaining'}</span>
+            <span style="color:var(--text-2);">${costcoOver ? 'Over by ' + gbp(costcoSpent - COSTCO_CAP) : gbp(COSTCO_CAP - costcoSpent) + ' remaining'}</span>
             <div class="flex gap-1.5">
-              <button onclick="openLogModal('Costco')" class="px-2.5 py-1 rounded-full bg-[#F6F7F9] text-[#111827] font-bold">+ Add</button>
-              ${costcoTx && costcoSpent > 0 && Math.abs(costcoSpent - costcoCap) > 0.005 ? `<button onclick="applyLoggedToCashFlow('${costcoTx.id}', ${costcoSpent})" class="px-2.5 py-1 rounded-full bg-[#00A86B] text-white font-bold">Sync ${gbp(costcoSpent)}</button>` : ''}
+              <button onclick="openLogModal('Costco')" class="px-2.5 py-1 rounded-full font-bold" style="background:var(--surface-2);color:var(--text);">+ Add</button>
+              ${costcoTx && costcoSpent > 0 && Math.abs(costcoSpent - costcoCap) > 0.005 ? `<button onclick="applyLoggedToCashFlow('${costcoTx.id}', ${costcoSpent})" class="px-2.5 py-1 rounded-full font-bold" style="background:var(--mint);color:#05140E;">Sync ${gbp(costcoSpent)}</button>` : ''}
             </div>
           </div>
         </section>
 
         ${monthLogs.length ? `
           <section class="space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] px-1">Logged Spend (${monthLogs.length})</p>
-            <div class="card divide-y divide-[#ECEEF2]">
+            <p class="text-[11px] font-bold uppercase tracking-wider px-1" style="color:var(--text-2);">Logged Spend (${monthLogs.length})</p>
+            <div class="surface-card divider-list">
               ${monthLogs.map(l => `
                 <div class="px-3.5 py-3 flex items-center justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="text-sm font-semibold text-[#111827] truncate">${escapeHtml(l.desc)}</p>
-                    <p class="text-[11px] text-[#6B7280]">${escapeHtml(l.category)} • ${escapeHtml(l.week)} • ${escapeHtml(l.user)}</p>
+                    <p class="text-sm font-semibold truncate">${escapeHtml(l.desc)}</p>
+                    <p class="text-[11px]" style="color:var(--text-2);">${escapeHtml(l.category)} • ${escapeHtml(l.week)} • ${escapeHtml(l.user)}</p>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-sm font-bold tnum text-[#111827]">-${gbp(l.amount)}</span>
-                    <button onclick="deleteLog('${l.id}')" class="text-xs text-[#FF4D5E] font-bold px-1">✕</button>
+                    <span class="text-sm font-bold tnum">-${gbp(l.amount)}</span>
+                    <button onclick="deleteLog('${l.id}')" class="text-xs font-bold px-1" style="color:var(--coral);">✕</button>
                   </div>
                 </div>`).join('')}
             </div>
@@ -2335,17 +2458,13 @@
       const mk = state.month;
       const customLockedDate = state.baselineMeta[mk];
       const netGood = v.netDiff >= 0;
-      const netTitle = Math.abs(v.netDiff) < 0.005
-        ? 'Right on plan'
-        : netGood ? `${gbp(v.netDiff)} better off` : `${gbp(Math.abs(v.netDiff))} worse off`;
-
+      const netTitle = Math.abs(v.netDiff) < 0.005 ? 'Right on plan' : netGood ? `${gbp(v.netDiff)} better off` : `${gbp(Math.abs(v.netDiff))} worse off`;
       const filters = [
         { key: 'all', label: `All (${v.changes.length})` },
         { key: 'more', label: 'Spent More' },
         { key: 'less', label: 'Spent Less' },
         { key: 'income', label: 'Income' }
       ];
-
       const filteredChanges = v.changes.filter(c => {
         if (state.varFilter === 'more') return c.spendDelta > 0.005;
         if (state.varFilter === 'less') return c.spendDelta < -0.005;
@@ -2355,35 +2474,35 @@
       const maxCatSwing = v.categories.length ? Math.max(...v.categories.map(c => Math.abs(c.netDelta))) : 1;
 
       return `
-        <section class="card p-5 space-y-4">
+        <section class="hero-card p-5 space-y-4">
           <div>
-            <p class="text-xs font-semibold text-[#6B7280]">${formatMonthLabel(mk)} vs Start-of-Month Plan</p>
-            <p class="text-[28px] leading-tight font-extrabold tracking-tight mt-0.5 ${Math.abs(v.netDiff) < 0.005 ? 'text-[#111827]' : netGood ? 'text-[#00A86B]' : 'text-[#FF4D5E]'} tnum">${netTitle}</p>
-            <p class="text-xs text-[#6B7280] mt-1 tnum">Planned Net <strong>${gbp(v.baselineNet)}</strong> → Now <strong>${gbp(v.currentNet)}</strong></p>
+            <p class="text-xs font-semibold" style="color:var(--text-2);">${formatMonthLabel(mk)} vs Start-of-Month Plan</p>
+            <p class="text-[28px] leading-tight font-extrabold tracking-tight mt-0.5 tnum" style="color:${Math.abs(v.netDiff) < 0.005 ? 'var(--text)' : netGood ? 'var(--mint)' : 'var(--coral)'};">${netTitle}</p>
+            <p class="text-xs mt-1 tnum" style="color:var(--text-2);">Planned Net <strong style="color:var(--text);">${gbp(v.baselineNet)}</strong> → Now <strong style="color:var(--text);">${gbp(v.currentNet)}</strong></p>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="bg-[#FFF0F2] rounded-2xl p-3">
-              <p class="text-[10px] font-bold uppercase text-[#C81E32]">Spent More</p>
-              <p class="text-base font-extrabold text-[#C81E32] tnum mt-0.5">+${gbp(v.spentMore)}</p>
+            <div class="rounded-2xl p-3" style="background:var(--coral-bg);">
+              <p class="text-[10px] font-bold uppercase" style="color:var(--coral);">Spent More</p>
+              <p class="text-base font-extrabold tnum mt-0.5" style="color:var(--coral);">+${gbp(v.spentMore)}</p>
             </div>
-            <div class="bg-[#E6F7F0] rounded-2xl p-3">
-              <p class="text-[10px] font-bold uppercase text-[#008A57]">Spent Less</p>
-              <p class="text-base font-extrabold text-[#008A57] tnum mt-0.5">-${gbp(v.spentLess)}</p>
+            <div class="rounded-2xl p-3" style="background:var(--mint-bg);">
+              <p class="text-[10px] font-bold uppercase" style="color:var(--mint);">Spent Less</p>
+              <p class="text-base font-extrabold tnum mt-0.5" style="color:var(--mint);">-${gbp(v.spentLess)}</p>
             </div>
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2 flex justify-between text-xs">
-              <span class="text-[#6B7280]">Extra In</span>
-              <span class="font-bold text-[#00A86B] tnum">+${gbp(v.incomeMore)}</span>
+            <div class="rounded-2xl px-3 py-2 flex justify-between text-xs" style="background:var(--surface-2);">
+              <span style="color:var(--text-2);">Extra In</span>
+              <span class="font-bold tnum" style="color:var(--mint);">+${gbp(v.incomeMore)}</span>
             </div>
-            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2 flex justify-between text-xs">
-              <span class="text-[#6B7280]">Lower In</span>
-              <span class="font-bold text-[#FF4D5E] tnum">-${gbp(v.incomeLess)}</span>
+            <div class="rounded-2xl px-3 py-2 flex justify-between text-xs" style="background:var(--surface-2);">
+              <span style="color:var(--text-2);">Lower In</span>
+              <span class="font-bold tnum" style="color:var(--coral);">-${gbp(v.incomeLess)}</span>
             </div>
           </div>
         </section>
 
         ${v.categories.length ? `
-          <section class="card p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">By Category</h3>
+          <section class="surface-card p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-2);">By Category</h3>
             ${v.categories.map(c => {
               const good = c.netDelta > 0;
               const widthPct = Math.max(8, Math.round((Math.abs(c.netDelta) / maxCatSwing) * 100));
@@ -2393,11 +2512,11 @@
               return `
                 <div class="space-y-1.5">
                   <div class="flex justify-between text-xs">
-                    <span class="font-semibold text-[#111827]">${escapeHtml(c.category)}</span>
-                    <span class="font-bold tnum ${good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${labelText}</span>
+                    <span class="font-semibold">${escapeHtml(c.category)}</span>
+                    <span class="font-bold tnum" style="color:${good ? 'var(--mint)' : 'var(--coral)'};">${labelText}</span>
                   </div>
-                  <div class="w-full h-2 bg-[#F6F7F9] rounded-full overflow-hidden">
-                    <div class="h-full rounded-full ${good ? 'bg-[#00A86B]' : 'bg-[#FF4D5E]'}" style="width:${widthPct}%"></div>
+                  <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--surface-2);">
+                    <div class="h-full rounded-full" style="width:${widthPct}%;background:${good ? 'var(--mint)' : 'var(--coral)'};"></div>
                   </div>
                 </div>`;
             }).join('')}
@@ -2405,40 +2524,36 @@
         ` : ''}
 
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-          ${filters.map(f => `<button onclick="setVarFilter('${f.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.varFilter === f.key ? 'bg-[#111827] text-white' : 'bg-white text-[#6B7280] border border-[#ECEEF2]'}">${f.label}</button>`).join('')}
+          ${filters.map(f => `<button onclick="setVarFilter('${f.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${state.varFilter === f.key ? 'pill-btn-active' : 'pill-btn'}">${f.label}</button>`).join('')}
         </div>
 
         <section class="space-y-2">
           ${filteredChanges.length ? filteredChanges.map(c => {
             const good = c.netDelta >= 0;
-            const impactText = Math.abs(c.netDelta) < 0.005
-              ? '£0.00'
-              : c.type === 'in'
-                ? (c.netDelta > 0 ? `+${gbp(c.netDelta)}` : `${gbp(c.netDelta)}`)
-                : (c.netDelta > 0 ? `-${gbp(c.netDelta)}` : `+${gbp(Math.abs(c.netDelta))}`);
+            const impactText = Math.abs(c.netDelta) < 0.005 ? '£0.00' : c.type === 'in' ? (c.netDelta > 0 ? `+${gbp(c.netDelta)}` : `${gbp(c.netDelta)}`) : (c.netDelta > 0 ? `-${gbp(c.netDelta)}` : `+${gbp(Math.abs(c.netDelta))}`);
             return `
-              <div ${c.txId ? `onclick="openItemModal('${c.txId}')"` : ''} class="card p-3.5 flex items-center justify-between gap-3 ${c.txId ? 'cursor-pointer active:bg-gray-50' : ''}">
+              <div ${c.txId ? `onclick="openItemModal('${c.txId}')"` : ''} class="surface-card p-3.5 flex items-center justify-between gap-3 ${c.txId ? 'cursor-pointer' : ''}">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.status === 'Added' ? 'bg-[#EEF5FF] text-[#0075EB]' : c.status === 'Unbudgeted' || c.status === 'Over Cap' ? 'bg-[#FFF0F2] text-[#C81E32]' : 'bg-[#F6F7F9] text-[#374151]'}">${c.status}</span>
-                    <span class="text-[11px] text-[#6B7280]">${escapeHtml(c.category)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${c.status === 'Added' ? 'var(--accent-bg)' : (c.status === 'Unbudgeted' || c.status === 'Over Cap') ? 'var(--coral-bg)' : 'var(--surface-2)'};color:${c.status === 'Added' ? 'var(--accent)' : (c.status === 'Unbudgeted' || c.status === 'Over Cap') ? 'var(--coral)' : 'var(--text-2)'};">${c.status}</span>
+                    <span class="text-[11px]" style="color:var(--text-3);">${escapeHtml(c.category)}</span>
                   </div>
-                  <p class="text-sm font-bold text-[#111827] mt-1 truncate">${escapeHtml(c.title)}</p>
-                  <p class="text-[11px] text-[#6B7280] tnum">Plan ${gbp(c.baseAmt)} → Now ${gbp(c.currAmt)}</p>
+                  <p class="text-sm font-bold mt-1 truncate">${escapeHtml(c.title)}</p>
+                  <p class="text-[11px] tnum" style="color:var(--text-2);">Plan ${gbp(c.baseAmt)} → Now ${gbp(c.currAmt)}</p>
                 </div>
-                <p class="text-sm font-extrabold tnum shrink-0 ${Math.abs(c.netDelta) < 0.005 ? 'text-[#6B7280]' : good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${impactText}</p>
+                <p class="text-sm font-extrabold tnum shrink-0" style="color:${Math.abs(c.netDelta) < 0.005 ? 'var(--text-2)' : good ? 'var(--mint)' : 'var(--coral)'};">${impactText}</p>
               </div>`;
-          }).join('') : `<div class="card p-6 text-center text-xs text-[#6B7280]">Everything matches your start-of-month assumptions so far.</div>`}
+          }).join('') : `<div class="surface-card p-6 text-center text-xs" style="color:var(--text-2);">Everything matches your start-of-month assumptions so far.</div>`}
         </section>
 
-        <section class="card p-4 space-y-2.5">
+        <section class="surface-card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Start-of-Month Baseline</h3>
-            <span class="text-[11px] text-[#6B7280]">${customLockedDate ? 'Locked ' + customLockedDate : 'Default plan'}</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-2);">Start-of-Month Baseline</h3>
+            <span class="text-[11px]" style="color:var(--text-3);">${customLockedDate ? 'Locked ' + customLockedDate : 'Default plan'}</span>
           </div>
           <div class="flex gap-2">
-            <button onclick="lockCurrentAsBaseline()" class="flex-1 bg-[#111827] text-white font-semibold py-2.5 rounded-full text-xs">Lock Current as Baseline</button>
-            ${customLockedDate ? `<button onclick="resetMonthBaselineToDefault()" class="px-4 bg-[#F6F7F9] text-[#111827] font-semibold py-2.5 rounded-full text-xs">Reset</button>` : ''}
+            <button onclick="lockCurrentAsBaseline()" class="flex-1 text-white font-bold py-2.5 rounded-full text-xs" style="background:var(--accent);">Lock Current as Baseline</button>
+            ${customLockedDate ? `<button onclick="resetMonthBaselineToDefault()" class="px-4 font-bold py-2.5 rounded-full text-xs" style="background:var(--surface-2);color:var(--text);">Reset</button>` : ''}
           </div>
         </section>
       `;
@@ -2461,66 +2576,93 @@
         const mIn = inWindow.filter(t => t.month === mk && t.type === 'in').reduce((s, t) => s + Number(t.amount), 0);
         const mOut = inWindow.filter(t => t.month === mk && t.type === 'out').reduce((s, t) => s + Number(t.amount), 0);
         const mNet = mIn - mOut - getExtraLogImpact(mk).extraTotal;
-        return `<div class="flex justify-between text-xs py-2">
-          <span class="font-semibold text-[#111827]">${formatMonthLabel(mk)}</span>
-          <span class="font-bold tnum ${mNet >= 0 ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${mNet >= 0 ? '+' : ''}${gbp(mNet)}</span>
+        return `<div class="flex justify-between text-xs py-2.5">
+          <span class="font-semibold">${formatMonthLabel(mk)}</span>
+          <span class="font-bold tnum" style="color:${mNet >= 0 ? 'var(--mint)' : 'var(--coral)'};">${mNet >= 0 ? '+' : ''}${gbp(mNet)}</span>
         </div>`;
       }).join('');
 
       return `
-        <section class="card p-5 space-y-4">
+        <section class="hero-card p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-xs font-bold text-[#0075EB]">${escapeHtml(g.name)}</p>
-              <p class="text-[11px] text-[#6B7280] mt-0.5">${g.startDate} → ${g.endDate}</p>
+              <p class="text-xs font-bold" style="color:var(--accent);">${escapeHtml(g.name)}</p>
+              <p class="text-[11px] mt-0.5" style="color:var(--text-2);">${g.startDate} → ${g.endDate}</p>
             </div>
-            <button onclick="openGoalModal()" class="text-xs font-bold text-[#111827] bg-[#F6F7F9] px-3 py-1.5 rounded-full">Edit Goal</button>
+            <button onclick="openGoalModal()" class="text-xs font-bold px-3 py-1.5 rounded-full" style="background:var(--surface-2);color:var(--text);">Edit Goal</button>
           </div>
           <div class="flex items-center gap-5">
             <div class="relative w-24 h-24 shrink-0">
               <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="35" fill="none" stroke="#ECEEF2" stroke-width="8"/>
-                <circle cx="40" cy="40" r="35" fill="none" stroke="#00A86B" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
+                <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+                <circle cx="40" cy="40" r="35" fill="none" stroke="var(--mint)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-lg font-extrabold text-[#111827] tnum">${pct}%</span>
+                <span class="text-lg font-extrabold tnum">${pct}%</span>
               </div>
             </div>
             <div>
-              <p class="text-xs text-[#6B7280] font-medium">Projected Surplus</p>
-              <p class="text-2xl font-extrabold text-[#111827] tnum mt-0.5">${gbp(surplus)}</p>
-              <p class="text-xs text-[#6B7280] mt-1">Target <strong class="text-[#111827]">${gbp(g.amount)}</strong></p>
+              <p class="text-xs font-medium" style="color:var(--text-2);">Projected Surplus</p>
+              <p class="text-2xl font-extrabold tnum mt-0.5">${gbp(surplus)}</p>
+              <p class="text-xs mt-1" style="color:var(--text-2);">Target <strong style="color:var(--text);">${gbp(g.amount)}</strong></p>
             </div>
           </div>
         </section>
 
-        <section class="card p-4 space-y-2 text-xs">
-          <div class="flex justify-between"><span class="text-[#6B7280]">Incomings in Window</span><span class="font-bold text-[#00A86B] tnum">+${gbp(totalIn)}</span></div>
-          <div class="flex justify-between"><span class="text-[#6B7280]">Scheduled Outgoings</span><span class="font-bold text-[#111827] tnum">-${gbp(totalOut)}</span></div>
-          <div class="flex justify-between"><span class="text-[#6B7280]">Unbudgeted / Overspend</span><span class="font-bold text-[#FF4D5E] tnum">-${gbp(extraLogs)}</span></div>
-          <div class="border-t border-[#ECEEF2] pt-2 flex justify-between text-sm">
-            <span class="font-bold text-[#111827]">Status</span>
-            <span class="font-extrabold tnum ${surplus >= g.amount ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span>
+        <section class="surface-card p-4 space-y-2 text-xs">
+          <div class="flex justify-between"><span style="color:var(--text-2);">Incomings in Window</span><span class="font-bold tnum" style="color:var(--mint);">+${gbp(totalIn)}</span></div>
+          <div class="flex justify-between"><span style="color:var(--text-2);">Scheduled Outgoings</span><span class="font-bold tnum">-${gbp(totalOut)}</span></div>
+          <div class="flex justify-between"><span style="color:var(--text-2);">Unbudgeted / Overspend</span><span class="font-bold tnum" style="color:var(--coral);">-${gbp(extraLogs)}</span></div>
+          <div class="pt-2 flex justify-between text-sm" style="border-top:1px solid var(--border);">
+            <span class="font-bold">Status</span>
+            <span class="font-extrabold tnum" style="color:${surplus >= g.amount ? 'var(--mint)' : 'var(--coral)'};">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span>
           </div>
         </section>
 
-        <section class="card p-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-1">Months in Target Window</h3>
-          <div class="divide-y divide-[#ECEEF2]">${monthRows || '<p class="text-xs text-[#6B7280] py-2">No months in selected window.</p>'}</div>
+        <section class="surface-card p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider mb-1" style="color:var(--text-2);">Months in Target Window</h3>
+          <div class="divider-list">${monthRows || '<p class="text-xs py-2" style="color:var(--text-3);">No months in selected window.</p>'}</div>
         </section>
       `;
     }
 
     function render() {
+      // Top-left: Show explicit "← Home" button on any sub-tab, or user switcher on Home
+      const headerLeft = document.getElementById('headerLeft');
+      if (state.tab !== 'cashflow') {
+        headerLeft.innerHTML = `<button onclick="setTab('cashflow')" class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold active:scale-95 transition" style="background:var(--accent-bg);color:var(--accent);">‹ Home</button>`;
+      } else {
+        headerLeft.innerHTML = `
+          <button onclick="toggleUser()" class="flex items-center gap-2 active:scale-95 transition">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-extrabold text-white" style="background:linear-gradient(135deg,#4F8CFF,#12D890);">${state.user === 'Anthony' ? 'AS' : 'LS'}</span>
+            <span class="text-sm font-extrabold tracking-tight">Stephens</span>
+          </button>`;
+      }
+
+      // Month selector (Dec 2026 - Apr 2028)
       const sel = document.getElementById('monthSelect');
-      sel.innerHTML = MONTH_KEYS.map(mk => `<option value="${mk}" ${mk === state.month ? 'selected' : ''}>${formatMonthLabel(mk)}</option>`).join('');
+      const realMk = getRealMonthKey();
+      sel.innerHTML = MONTH_KEYS.map(mk => `<option value="${mk}" ${mk === state.month ? 'selected' : ''}>${formatMonthLabel(mk)}${mk === realMk ? ' •' : ''}</option>`).join('');
 
-      document.getElementById('userAvatar').textContent = state.user === 'Anthony' ? 'AS' : 'LS';
-      document.getElementById('headerSubtitle').textContent = `${state.user} • Team Stephens`;
+      // Live Today Strip
+      const todayStr = formatDayLabel(getRealTodayISO());
+      const strip = document.getElementById('todayStrip');
+      if (state.month !== realMk) {
+        strip.innerHTML = `
+          <span style="color:var(--text-3);">Today is ${todayStr}</span>
+          <button onclick="jumpToToday()" class="font-bold" style="color:var(--mint);">Jump to ${formatMonthLabel(realMk)} ›</button>`;
+      } else {
+        strip.innerHTML = `
+          <span style="color:var(--mint);font-weight:700;">● Today · ${todayStr}</span>
+          <span style="color:var(--text-3);">${state.user}</span>`;
+      }
 
+      // Active Top Tab Styling
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === state.tab;
-        btn.className = 'tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition ' + (active ? 'text-[#111827]' : 'text-[#9CA3AF]');
+        btn.style.background = active ? 'var(--surface)' : 'transparent';
+        btn.style.color = active ? 'var(--text)' : 'var(--text-2)';
+        btn.style.boxShadow = active ? '0 1px 4px rgba(0,0,0,0.2)' : 'none';
       });
 
       const monthTxs = state.transactions.filter(tx => tx.month === state.month);
@@ -2541,7 +2683,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Deep link support for 9:00 PM Calendar / Shortcut alert (?checkin=1)
+      syncRealDateRollover(false);
+      applyTheme();
       const params = new URLSearchParams(window.location.search);
       if (params.get('checkin') === '1') {
         state.tab = 'scan';
@@ -2549,7 +2692,18 @@
       }
       render();
       updateEveningBanner();
-      setInterval(updateEveningBanner, 60000);
+
+      // Auto-check real clock & date rollover every 60s and whenever app wakes up on iPhone
+      setInterval(() => {
+        if (syncRealDateRollover(false)) render();
+        updateEveningBanner();
+      }, 60000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (syncRealDateRollover(false)) render();
+          updateEveningBanner();
+        }
+      });
     });
   </script>
 </body>
