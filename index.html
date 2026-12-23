@@ -542,12 +542,12 @@
 
     const SERIES_ALIASES = {
       cleaner:   ['andrea molnar', 'molnar', 'andrea', 'cleaner'],
-      tutor:     ['emily fletcher', 'fletcher', 'sunflower', 'sunflower maths', 'tutor'],
+      tutor:     ['emily fletcher', 'fletcher', 'sunflower', 'sunfl', 'sumfl', 'sunflower maths', 'tutor'],
       wages:     ['bt ', 'bt plc', 'bt group', 'british telecom', 'salary', 'wages'],
       pen:       ['cheshire', 'pension', 'cheshire west', 'cwac'],
-      pip:       ['dwp pip', 'pip', 'personal independence'],
-      dla:       ['dwp dla', 'dla', 'disability living'],
-      esa:       ['dwp esa', 'esa', 'employment support'],
+      pip:       ['dwp pip', 'pip', 'personal independence', 'department for work'],
+      dla:       ['dwp dla', 'dla', 'disability living', 'department for work'],
+      esa:       ['dwp esa', 'esa', 'employment support', 'department for work'],
       cb:        ['hmrc', 'child benefit', 'chb'],
       mort1:     ['mortgage', 'nationwide mortgage', 'mort 1'],
       mort2:     ['mortgage', 'nationwide mortgage', 'mort 2'],
@@ -588,7 +588,7 @@
       shoppot:   ['tesco', 'sainsbury', 'asda', 'aldi', 'lidl', 'morrisons', 'waitrose', 'ocado', 'co-op', 'coop', 'm&s', 'marks & spencer', 'iceland', 'farmfoods', 'heron']
     };
 
-    const TRANSFER_KEYWORDS = ['transfer to', 'transfer from', 'from nationwide', 'to monzo', 'from monzo', 'to revolut', 'from revolut', 'internal transfer', 'pot transfer', 'flex transfer', 'top up', 'apple pay top-up', 'payment received - thank you'];
+    const TRANSFER_KEYWORDS = ['transfer to', 'transfer from', 'from nationwide', 'to monzo', 'from monzo', 'to revolut', 'from revolut', 'internal transfer', 'pot transfer', 'flex transfer', 'top up', 'apple pay top-up', 'payment received - thank you', 'anthony stephens', 'a stephens', 'laura stephens', 'stephens & laura', 'stephens and laura', 'saving challenge', 'savings pot', 'roundup', 'round up'];
 
     const CAT_STYLES = {
       Income:        { bg: 'rgba(18,216,144,0.16)',  fg: '#12D890', icon: '↓' },
@@ -1122,6 +1122,7 @@
 
         if (!state.checked[tx.id]) score += 8;
         if ((tx.series === 'mort1' || tx.series === 'mort2') && diff > 50) score -= 40;
+        if ((tx.series === 'pip' || tx.series === 'dla' || tx.series === 'esa') && diff > 15) score -= 55;
 
         if (score > bestScore) { bestScore = score; best = tx; }
       });
@@ -1139,27 +1140,37 @@
       return null;
     }
 
-    // Much smarter UK bank OCR parser: handles £/E/L/f OCR noise, trailing icons, separate lines, & balances
+    // UK bank OCR parser tuned for Monzo ("All activity"), Nationwide, Revolut & Virgin CC
     function parseBankOCRText(rawText, accountId) {
       const rawLines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const ignoreExact = /^(today|yesterday|pending|completed|upcoming|scheduled|balance|available|current balance|credit limit|total|activity|transactions|home|payments|savings|cards|hub|search|filter|statement|monzo|nationwide|revolut|virgin money|feed|more|all|pots|trends|flex|manage|pay|add money|transfer|details|statement|direct debits|standing orders|5g|4g|lte|wi-fi|\d{1,2}:\d{2}|\d{1,3}%)$/i;
-      const skipMerchant = /(available balance|current balance|total balance|credit limit|remaining credit|spent today|left to spend|minimum payment|statement balance|balance after|arranged overdraft|account number|sort code)/i;
+      const ignoreExact = /^(all activity|today|yesterday|pending|completed|upcoming|scheduled|balance|available|current balance|credit limit|total|activity|transactions|home|payments|savings|cards|hub|search|filter|statement|monzo|nationwide|revolut|virgin money|feed|more|all|pots|trends|flex|manage|pay|add money|transfer|details|direct debits|standing orders|roundup|round up|payment|5g|4g|lte|wi-fi|\d{1,2}:\d{2}|\d{1,3}%)$/i;
+      const skipMerchant = /(available balance|current balance|total balance|credit limit|remaining credit|spent today|left to spend|minimum payment|statement balance|balance after|arranged overdraft|account number|sort code|all activity)/i;
       const dateOnlyRe = /^(mon|tue|wed|thu|fri|sat|sun)?\s*\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(\s+\d{4})?$/i;
+      const dayHeaderRe = /^(today|yesterday)(?:\s+[£$€]?\s*\d{1,3}(?:,\d{3})*\.\d{2})?$/i;
 
-      // Matches amounts like: -£14.50, +£2,800.00, £51.00 >, E35.00, 14.50 DR, 51.00
+      // Matches amounts with or without £ (Monzo omits £ on rows, e.g. "15.00", "+253.54", "51.00")
       const amtRe = /([+\-−–])?\s*(?:[£$€]|(?<![A-Za-z])[ELf](?=\d))?\s*(\d{1,3}(?:,\d{3})*\.\d{2})\s*(CR|DR)?\b/g;
 
       const items = [];
       let prevCandidates = [];
+      let dayOffset = 0; // 0 = today, -1 = yesterday
 
       for (let i = 0; i < rawLines.length; i++) {
         let line = rawLines[i].replace(/[\t|¦•·›»>]+/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!line || ignoreExact.test(line) || dateOnlyRe.test(line)) continue;
+        if (!line) continue;
+
+        // Track TODAY / YESTERDAY headers (including "TODAY £31.89" Monzo daily total!) and never parse as a transaction
+        const dh = line.match(dayHeaderRe);
+        if (dh) {
+          dayOffset = dh[1].toLowerCase() === 'yesterday' ? -1 : 0;
+          prevCandidates = [];
+          continue;
+        }
+        if (ignoreExact.test(line) || dateOnlyRe.test(line)) continue;
         if (skipMerchant.test(line)) { prevCandidates = []; continue; }
 
         const matches = [...line.matchAll(amtRe)];
         if (matches.length > 0) {
-          // Take the last money-like number on the line (in UK bank rows, amount sits on the right; if 2 numbers, e.g. Nationwide "Amount | Balance", take the FIRST if line has 2 amounts!)
           const chosen = (matches.length >= 2 && accountId === 'nationwide') ? matches[0] : matches[matches.length - 1];
           const signStr = (chosen[1] || '').trim();
           const num = parseFloat(chosen[2].replace(/,/g, ''));
@@ -1167,31 +1178,33 @@
 
           if (isNaN(num) || num <= 0 || num > 25000) continue;
 
-          // Pull merchant from before the chosen amount on the same line
           let merchant = line.slice(0, chosen.index).replace(/[£$€+\-−–]+$/, '').trim();
           merchant = merchant.replace(/^\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+/i, '').trim();
           merchant = merchant.replace(/\b\d{1,2}:\d{2}\b/g, '').trim();
+          // Strip Monzo left-hand avatar icon badges like "LS ", "IC ", "EF ", "AS " only when followed by a full name
+          merchant = merchant.replace(/^(?:LS|IC|EF|AS|NW)\s+(?=[A-Za-z]{2,})/, '').trim();
           merchant = merchant.replace(/^[^A-Za-z0-9]+/, '').trim();
 
-          // If amount was on its own line, look back up to 2 recent text lines for the merchant name
           if (merchant.length < 2 && prevCandidates.length > 0) {
             merchant = prevCandidates[prevCandidates.length - 1];
           }
-          if (skipMerchant.test(merchant)) { prevCandidates = []; continue; }
-          if (!merchant || merchant.length < 2) {
+          if (!merchant || /^(today|yesterday)$/i.test(merchant) || skipMerchant.test(merchant)) {
+            prevCandidates = [];
+            continue;
+          }
+          if (merchant.length < 2) {
             merchant = `${getAccount(accountId)?.short || 'Bank'} Payment`;
           }
 
           let type = 'out';
           if (signStr === '+' || crdr === 'CR') type = 'in';
-          else if (/^(bt |dwp |hmrc|child benefit|cheshire|salary|wages|pension|refund)/i.test(merchant) && !signStr) type = 'in';
+          else if (/^(bt |dwp |hmrc|child benefit|cheshire|department for work|salary|wages|pension|refund)/i.test(merchant) && signStr !== '-') type = 'in';
 
-          items.push({ merchant, amount: Number(num.toFixed(2)), type });
+          items.push({ merchant, amount: Number(num.toFixed(2)), type, dayOffset });
           prevCandidates = [];
         } else {
-          // Non-amount line: remember if it looks like a merchant name (not a tiny noise string or subtitle)
           const clean = line.replace(/^[^A-Za-z0-9]+/, '').trim();
-          const isSubtitle = /^(direct debit|faster payment|card payment|debit card|contactless|apple pay|standing order|groceries|eating out|bills|general|transport|shopping|entertainment|pending|\d{1,2}:\d{2})$/i.test(clean);
+          const isSubtitle = /^(direct debit|faster payment|card payment|debit card|contactless|apple pay|standing order|groceries|eating out|bills|general|transport|shopping|entertainment|pending|roundup|round up|payment|day \d+ of \d+|\d{1,2}:\d{2}|\d{6,}|[A-Z]{1,2})$/i.test(clean);
           if (clean.length >= 3 && !isSubtitle && !/^\d+$/.test(clean)) {
             prevCandidates.push(clean);
             if (prevCandidates.length > 2) prevCandidates.shift();
@@ -1201,67 +1214,80 @@
       return items;
     }
 
-    function compressScreenshotForCloudOCR(file, invertDark) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          const maxDim = 1350;
-          const scale = Math.min(1.0, maxDim / Math.max(img.width, img.height, 1));
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-
-          if (invertDark) {
-            const imgData = ctx.getImageData(0, 0, w, h);
-            const d = imgData.data;
-            let lumSum = 0, cnt = 0;
-            for (let i = 0; i < d.length; i += 64) {
-              lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              cnt++;
-            }
-            const isDark = (lumSum / Math.max(cnt, 1)) < 128;
-            for (let i = 0; i < d.length; i += 4) {
-              let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              if (isDark) g = 255 - g;
-              g = Math.max(0, Math.min(255, (g - 128) * 1.4 + 128));
-              d[i] = d[i + 1] = d[i + 2] = g;
-            }
-            ctx.putImageData(imgData, 0, 0);
-          }
-
-          // Guarantee output stays comfortably below OCR.space 1MB limit
-          let quality = 0.80;
-          let dataUrl = canvas.toDataURL('image/jpeg', quality);
-          while (dataUrl.length > 1100000 && quality > 0.45) {
-            quality -= 0.12;
-            dataUrl = canvas.toDataURL('image/jpeg', quality);
-          }
-          resolve(dataUrl);
-        };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not decode image')); };
-        img.src = url;
-      });
-    }
-
-    function fileToBase64(file) {
+    // Safely read File into JS memory immediately (prevents iOS Safari revoking blob/FileList handles!)
+    function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read file bytes'));
         reader.readAsDataURL(file);
       });
     }
 
-    async function extractWithGeminiVision(file, accountId) {
-      const b64 = await fileToBase64(file);
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(parts[1] || '');
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    // Resize/compress a safe in-memory DataURL; falls back gracefully to original DataURL if canvas decode fails
+    function compressDataUrl(rawDataUrl, invertDark) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1350;
+            const scale = Math.min(1.0, maxDim / Math.max(img.naturalWidth || img.width || 1, img.naturalHeight || img.height || 1));
+            const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+            const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            if (invertDark) {
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const d = imgData.data;
+              let lumSum = 0, cnt = 0;
+              for (let i = 0; i < d.length; i += 64) {
+                lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                cnt++;
+              }
+              if ((lumSum / Math.max(cnt, 1)) < 128) {
+                for (let i = 0; i < d.length; i += 4) {
+                  let g = 255 - (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+                  g = Math.max(0, Math.min(255, (g - 128) * 1.4 + 128));
+                  d[i] = d[i + 1] = d[i + 2] = g;
+                }
+                ctx.putImageData(imgData, 0, 0);
+              }
+            }
+
+            let quality = 0.82;
+            let out = canvas.toDataURL('image/jpeg', quality);
+            while (out.length > 1050000 && quality > 0.45) {
+              quality -= 0.12;
+              out = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve({ dataUrl: out, decoded: true });
+          } catch (e) {
+            resolve({ dataUrl: rawDataUrl, decoded: false });
+          }
+        };
+        img.onerror = () => resolve({ dataUrl: rawDataUrl, decoded: false });
+        img.src = rawDataUrl;
+      });
+    }
+
+    async function extractWithGeminiVision(dataUrl, accountId) {
+      const mime = (dataUrl.match(/^data:(.*?);/) || [])[1] || 'image/jpeg';
+      const b64 = dataUrl.split(',')[1] || '';
       const acctName = getAccount(accountId)?.name || accountId;
-      const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, available balance, credit limits, headers, and standalone dates). Return ONLY a valid JSON array of objects: [{"merchant":"string","amount":12.34,"type":"out"|"in"}].`;
+      const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, daily total headers like TODAY £31.89, available balance, credit limits, and standalone dates). Return ONLY a valid JSON array of objects: [{"merchant":"string","amount":12.34,"type":"out"|"in"}].`;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 20000);
       try {
@@ -1270,7 +1296,7 @@
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }] }],
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
@@ -1287,17 +1313,21 @@
       }
     }
 
-    async function extractWithCloudOCR(file) {
-      const dataUrl = await compressScreenshotForCloudOCR(file, false);
+    async function extractWithCloudOCR(rawDataUrl, fileName) {
+      const { dataUrl } = await compressDataUrl(rawDataUrl, false);
+      const blob = dataUrlToBlob(dataUrl);
+      const ext = blob.type.includes('png') ? 'png' : 'jpg';
+      const safeName = (fileName || 'screenshot').replace(/\.[^.]+$/, '') + '.' + ext;
+
       const fd = new FormData();
-      fd.append('base64Image', dataUrl);
+      fd.append('file', blob, safeName);
       fd.append('apikey', 'helloworld');
       fd.append('OCREngine', '2');
       fd.append('isTable', 'true');
       fd.append('scale', 'true');
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = setTimeout(() => controller.abort(), 18000);
       try {
         const resp = await fetch('https://api.ocr.space/parse/image', {
           method: 'POST',
@@ -1310,18 +1340,15 @@
           const msg = Array.isArray(json.ErrorMessage) ? json.ErrorMessage.join(' ') : (json.ErrorMessage || 'Cloud OCR error');
           throw new Error(msg);
         }
-        const text = (json.ParsedResults || []).map(r => r.ParsedText || '').join('\n').trim();
-        return text;
+        return (json.ParsedResults || []).map(r => r.ParsedText || '').join('\n').trim();
       } finally {
         clearTimeout(timer);
       }
     }
 
-    async function extractWithLocalTesseract(file, onStatus) {
-      if (typeof Tesseract === 'undefined') {
-        throw new Error('Local OCR script unavailable.');
-      }
-      const processed = await compressScreenshotForCloudOCR(file, true);
+    async function extractWithLocalTesseract(rawDataUrl, onStatus) {
+      if (typeof Tesseract === 'undefined') throw new Error('Local OCR script unavailable.');
+      const { dataUrl } = await compressDataUrl(rawDataUrl, true);
       let worker = null;
       try {
         worker = await Promise.race([
@@ -1330,17 +1357,13 @@
             workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
             corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
             langPath: 'https://tessdata.projectnaptha.com/4.0.0_fast',
-            logger: m => {
-              if (onStatus && m && m.status) {
-                onStatus(m.status, typeof m.progress === 'number' ? m.progress : 0);
-              }
-            }
+            logger: m => { if (onStatus && m && m.status) onStatus(m.status, typeof m.progress === 'number' ? m.progress : 0); }
           }),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Local OCR timed out on Safari')), 20000))
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Local OCR timed out')), 20000))
         ]);
         const res = await Promise.race([
-          worker.recognize(processed),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('Image recognition timed out')), 20000))
+          worker.recognize(dataUrl),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Recognition timed out')), 20000))
         ]);
         return (res?.data?.text || '').trim();
       } finally {
@@ -1350,8 +1373,15 @@
 
     function enqueueExtractedItems(extracted, accountId) {
       let added = 0, dupes = 0;
-      const targetDate = getSmartDateForMonth(state.month);
+      const baseDateStr = getSmartDateForMonth(state.month);
       extracted.forEach((rawItem, j) => {
+        let itemDate = baseDateStr;
+        if (rawItem.dayOffset && baseDateStr === getRealTodayISO()) {
+          const d = new Date();
+          d.setDate(d.getDate() + rawItem.dayOffset);
+          const shifted = toISO(d);
+          if (shifted.slice(0, 7) === state.month) itemDate = shifted;
+        }
         const normKey = `${accountId}|${normaliseText(rawItem.merchant).slice(0, 18)}|${Number(rawItem.amount).toFixed(2)}|${rawItem.type}`;
         if (state.scanQueue.some(q => q.dedupeKey === normKey && q.month === state.month)) {
           dupes++;
@@ -1362,7 +1392,7 @@
           id: `scan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${j}`,
           dedupeKey: normKey,
           month: state.month,
-          date: targetDate,
+          date: itemDate,
           account: accountId,
           merchant: rawItem.merchant,
           amount: Number(rawItem.amount),
@@ -1376,30 +1406,60 @@
       return { added, dupes };
     }
 
+    function triggerPhotoPicker(accountId) {
+      selectedScanAccount = accountId;
+      const inp = document.getElementById('globalPhotoInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function handleGlobalPhotoChange(event) {
+      handleScreenshotUpload(event, selectedScanAccount || 'monzo');
+    }
+
     async function handleScreenshotUpload(event, accountId) {
       const files = Array.from(event.target.files || []);
-      event.target.value = '';
       if (!files.length) return;
 
       selectedScanAccount = accountId;
       const checkIn = getTodayCheckIn();
       checkIn.accounts[accountId].skipped = false;
 
-      const uploadedEntries = files.map((file, idx) => {
-        const entry = {
-          id: `ss-${Date.now()}-${idx}`,
-          name: file.name,
-          url: URL.createObjectURL(file),
-          status: 'Queued...',
-          foundCount: 0,
-          rawText: ''
-        };
-        sessionScreenshots[accountId].unshift(entry);
-        checkIn.accounts[accountId].count = (checkIn.accounts[accountId].count || 0) + 1;
-        return { file, entry };
-      });
+      scanProgress = { running: true, text: `Loading ${files.length} ${getAccount(accountId)?.short} photo${files.length > 1 ? 's' : ''} into memory...`, pct: 10, error: '' };
+      render();
 
-      scanProgress = { running: true, text: `Compressing ${files.length} ${getAccount(accountId)?.short} photo${files.length > 1 ? 's' : ''}...`, pct: 12, error: '' };
+      // Step 1: Read EVERY file safely into memory BEFORE clearing the input or touching DOM!
+      const loadedItems = [];
+      for (let idx = 0; idx < files.length; idx++) {
+        const file = files[idx];
+        try {
+          const dataUrl = await readFileAsDataURL(file);
+          const entry = {
+            id: `ss-${Date.now()}-${idx}`,
+            name: file.name || `photo-${idx + 1}.jpg`,
+            url: dataUrl,
+            status: 'Queued...',
+            foundCount: 0,
+            rawText: ''
+          };
+          sessionScreenshots[accountId].unshift(entry);
+          checkIn.accounts[accountId].count = (checkIn.accounts[accountId].count || 0) + 1;
+          loadedItems.push({ dataUrl, fileName: entry.name, entry });
+        } catch (readErr) {
+          scanProgress.error = 'Could not read photo from iPhone storage — try selecting 1 photo at a time.';
+        }
+      }
+      // Safe to clear input now that bytes are copied into JS strings
+      try { event.target.value = ''; } catch (e) {}
+
+      if (!loadedItems.length) {
+        scanProgress.running = false;
+        render();
+        return;
+      }
+
       saveState();
       render();
 
@@ -1407,13 +1467,13 @@
       const errors = [];
       const useGemini = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
 
-      for (let i = 0; i < uploadedEntries.length; i++) {
-        const { file, entry } = uploadedEntries[i];
-        const basePct = Math.round(15 + (i / uploadedEntries.length) * 75);
+      for (let i = 0; i < loadedItems.length; i++) {
+        const { dataUrl, fileName, entry } = loadedItems[i];
+        const basePct = Math.round(18 + (i / loadedItems.length) * 72);
         entry.status = 'Reading...';
         scanProgress = {
           running: true,
-          text: `Reading ${getAccount(accountId)?.short} (${i + 1} of ${uploadedEntries.length})...`,
+          text: `Reading ${getAccount(accountId)?.short} (${i + 1} of ${loadedItems.length})...`,
           pct: basePct,
           error: ''
         };
@@ -1422,17 +1482,17 @@
         let extracted = [];
         try {
           if (useGemini) {
-            extracted = await extractWithGeminiVision(file, accountId);
+            const { dataUrl: compressed } = await compressDataUrl(dataUrl, false);
+            extracted = await extractWithGeminiVision(compressed, accountId);
             entry.rawText = extracted.map(x => `${x.merchant}  ${x.type === 'in' ? '+' : '-'}${gbp(x.amount)}`).join('\n');
           } else {
-            // Fast Cloud Table OCR first (takes ~2s on iPhone Safari), with fixed local Tesseract fallback
             try {
-              entry.rawText = await extractWithCloudOCR(file);
+              entry.rawText = await extractWithCloudOCR(dataUrl, fileName);
               extracted = parseBankOCRText(entry.rawText, accountId);
             } catch (cloudErr) {
-              scanProgress.text = `Switching to local OCR (${i + 1} of ${uploadedEntries.length})...`;
+              scanProgress.text = `Switching to local OCR (${i + 1} of ${loadedItems.length})...`;
               render();
-              entry.rawText = await extractWithLocalTesseract(file, (st, prog) => {
+              entry.rawText = await extractWithLocalTesseract(dataUrl, (st, prog) => {
                 const bar = document.getElementById('scanProgBar');
                 const pctEl = document.getElementById('scanProgPct');
                 const p = Math.min(95, Math.round(basePct + prog * 25));
@@ -1474,8 +1534,21 @@
       } else if (totalDupes > 0) {
         showToast(`${totalDupes} overlapping item${totalDupes > 1 ? 's' : ''} already in your list`);
       } else if (!errors.length) {
-        showToast('Read complete — tap "Inspect text" on the photo or use Paste Text');
+        showToast('Read complete — tap "Inspect text" on the photo');
       }
+    }
+
+    function ignoreAllTransfers() {
+      let count = 0;
+      state.scanQueue.forEach(item => {
+        if (item.month === state.month && item.status === 'pending' && !item.match && item.isTransfer) {
+          item.status = 'ignored';
+          count++;
+        }
+      });
+      saveState();
+      render();
+      if (count) showToast(`Ignored ${count} internal transfer${count > 1 ? 's' : ''} ✓`);
     }
 
     function toggleRawInspect(ssId) {
@@ -2277,10 +2350,9 @@
                     </div>
                   </div>
                   <div class="flex gap-1.5">
-                    <label class="flex-1 text-center text-[11px] font-bold py-2 rounded-full cursor-pointer text-white active:scale-95 transition" style="background:${acct.color};">
+                    <button type="button" onclick="triggerPhotoPicker('${acct.id}')" class="flex-1 text-center text-[11px] font-bold py-2 rounded-full cursor-pointer text-white active:scale-95 transition" style="background:${acct.color};">
                       + Photos
-                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotUpload(event, '${acct.id}')" />
-                    </label>
+                    </button>
                     ${info.count === 0 ? `<button onclick="toggleSkipAccountToday('${acct.id}')" class="px-2.5 py-2 rounded-full text-[10px] font-bold" style="background:${info.skipped ? 'var(--text)' : 'var(--surface)'};color:${info.skipped ? 'var(--bg)' : 'var(--text-2)'};">${info.skipped ? 'Undo' : 'None'}</button>` : ''}
                   </div>
                 </div>`;
@@ -2386,7 +2458,9 @@
         <section class="space-y-2">
           <div class="flex items-center justify-between px-1">
             <h3 class="text-xs font-bold uppercase tracking-wider" style="color:var(--coral);">Not on Ins &amp; Outs (${unlisted.length})</h3>
-            <span class="text-[11px]" style="color:var(--text-3);">Add as expense or ignore</span>
+            ${unlisted.some(u => u.isTransfer)
+              ? `<button onclick="ignoreAllTransfers()" class="text-[11px] font-bold" style="color:var(--accent);">Ignore Transfers</button>`
+              : `<span class="text-[11px]" style="color:var(--text-3);">Add as expense or ignore</span>`}
           </div>
           ${unlisted.length ? unlisted.map(item => {
             const acct = getAccount(item.account);
@@ -2772,5 +2846,6 @@
       });
     });
   </script>
+  <input id="globalPhotoInput" type="file" accept="image/*" multiple class="hidden" onchange="handleGlobalPhotoChange(event)" />
 </body>
 </html>
