@@ -2,289 +2,488 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Team Stephens" />
-  <title>Team Stephens Budget</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stephens" />
+  <meta name="theme-color" content="#F6F7F9" />
+  <title>Team Stephens • Money</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f1f5f9; }
+    :root {
+      --canvas: #F6F7F9;
+      --surface: #FFFFFF;
+      --ink: #111827;
+      --muted: #6B7280;
+      --line: #ECEEF2;
+      --coral: #FF4D5E;
+      --blue: #0075EB;
+      --emerald: #00A86B;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+    }
+    .frosted {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .sheet-anim {
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .bottom-nav-pad {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+    .nav-bar-safe {
+      padding-bottom: calc(8px + var(--safe-bottom));
+    }
   </style>
 </head>
-<body class="text-slate-900">
-  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative pb-36">
-    <!-- Top Sticky Header -->
-    <header class="sticky top-0 z-30 bg-[#0b172a] text-white px-4 pt-4 pb-3 rounded-b-2xl shadow-lg">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-            </svg>
-          </div>
+<body>
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-[#F6F7F9] relative bottom-nav-pad">
+
+    <!-- Clean Neobank Top Bar (Revolut / Monzo Light Minimalist Style) -->
+    <header class="sticky top-0 z-30 frosted border-b border-[#ECEEF2]/80 px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Profile Switcher Pill -->
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="toggleUser()" class="w-9 h-9 rounded-full bg-[#111827] text-white font-bold text-xs flex items-center justify-center shadow-sm active:scale-95 transition shrink-0" title="Switch person">
+            <span id="userAvatar">AS</span>
+          </button>
           <div class="min-w-0">
-            <h1 class="text-sm font-bold leading-tight truncate">Team Stephens Budget</h1>
-            <button id="syncBtn" onclick="openSyncModal()" class="flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-white mt-0.5">
-              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="syncLabel">Backup / Sync</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="stepMonth(-1)" class="w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-500 font-semibold text-sm">‹</button>
+              <select id="monthSelect" onchange="setMonth(this.value)" class="bg-transparent text-[15px] font-bold text-[#111827] focus:outline-none cursor-pointer pr-1"></select>
+              <button onclick="stepMonth(1)" class="w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center text-gray-500 font-semibold text-sm">›</button>
+            </div>
+            <p id="headerSubtitle" class="text-[11px] text-[#6B7280] leading-none mt-0.5 pl-1.5 truncate"></p>
           </div>
         </div>
+
+        <!-- Top Right Controls: 9pm Bell & Backup -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openAddRowModal()" class="bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full shadow">
-            + Row
+          <button onclick="openReminderModal()" class="relative w-9 h-9 rounded-full bg-white border border-[#ECEEF2] flex items-center justify-center text-[#111827] hover:bg-gray-50 active:scale-95 transition" title="9pm Check-In Settings">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span id="bellDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF4D5E] ring-2 ring-white"></span>
           </button>
-          <button onclick="openLogModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full shadow">
-            + Log
+          <button onclick="openSyncModal()" class="w-9 h-9 rounded-full bg-white border border-[#ECEEF2] flex items-center justify-center text-[#111827] hover:bg-gray-50 active:scale-95 transition" title="Backup & Settings">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
           </button>
-          <div class="bg-slate-800 rounded-full p-0.5 flex text-[10px] font-medium">
-            <button id="userAnthony" onclick="setUser('Anthony')" class="px-2 py-1 rounded-full transition">A</button>
-            <button id="userLaura" onclick="setUser('Laura')" class="px-2 py-1 rounded-full transition">L</button>
-          </div>
         </div>
       </div>
-
-      <!-- Month Switcher (Jan 2027 - Apr 2028) -->
-      <div class="flex items-center gap-1.5 mb-3">
-        <button onclick="stepMonth(-1)" class="w-8 h-9 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center text-slate-200 font-bold shrink-0">‹</button>
-        <select id="monthSelect" onchange="setMonth(this.value)" class="flex-1 h-9 bg-slate-800 text-white text-xs font-semibold rounded-xl px-3 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-        <button onclick="stepMonth(1)" class="w-8 h-9 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center text-slate-200 font-bold shrink-0">›</button>
-      </div>
-
-      <!-- Top Navigation Tabs (5 Tabs) -->
-      <nav class="grid grid-cols-5 gap-1 text-[10px] font-medium">
-        <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-          <span>Cash Flow</span>
-        </button>
-        <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span>Shop Pot</span>
-        </button>
-        <button onclick="setTab('variance')" data-tab="variance" class="tab-btn relative flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          <span>Changes</span>
-          <span id="changesBadge" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-amber-400"></span>
-        </button>
-        <button onclick="setTab('goal')" data-tab="goal" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-          <span>Savings</span>
-        </button>
-        <button onclick="setTab('log')" data-tab="log" class="tab-btn flex flex-col items-center gap-1 py-1.5 rounded-lg transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span>Log</span>
-        </button>
-      </nav>
     </header>
 
-    <!-- Main View Container -->
+    <!-- 9:00 PM Auto Prompt Banner (appears at/after 21:00 if today not done) -->
+    <div id="eveningBanner" class="hidden px-4 pt-3">
+      <div class="bg-[#111827] text-white rounded-[20px] p-4 shadow-lg flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#FF4D5E] animate-pulse"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-300">9:00 PM Daily Check-In</span>
+          </div>
+          <p class="text-[14px] font-bold mt-1">Upload today's bank screenshots</p>
+          <p class="text-[12px] text-gray-400 mt-0.5">Monzo, Nationwide, Revolut &amp; Virgin CC — skip any with £0 spend.</p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="startEveningCheckIn()" class="bg-[#FF4D5E] hover:bg-[#e63e4f] text-white text-xs font-semibold px-3.5 py-2 rounded-full">Upload Now</button>
+            <button onclick="markTodayNoSpend()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-2 rounded-full">Nothing Today</button>
+            <button onclick="snoozeEveningPrompt()" class="text-gray-400 hover:text-white text-xs font-medium px-2 py-2">Later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main View -->
     <main id="mainContent" class="px-4 pt-4 space-y-4"></main>
+
+    <!-- Native-Feel Floating Frosted Bottom Tab Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-md frosted border-t border-[#ECEEF2] px-2 pt-2 nav-bar-safe pointer-events-auto">
+        <div class="grid grid-cols-5 gap-1">
+          <button onclick="setTab('cashflow')" data-tab="cashflow" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="text-[10px] font-semibold">Home</span>
+          </button>
+          <button onclick="setTab('scan')" data-tab="scan" class="tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-[10px] font-semibold">Scan</span>
+            <span id="scanBadge" class="hidden absolute top-0.5 right-3.5 w-2 h-2 rounded-full bg-[#FF4D5E]"></span>
+          </button>
+          <button onclick="setTab('weekly')" data-tab="weekly" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="text-[10px] font-semibold">Pots</span>
+          </button>
+          <button onclick="setTab('variance')" data-tab="variance" class="tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span class="text-[10px] font-semibold">Changes</span>
+            <span id="changesBadge" class="hidden absolute top-0.5 right-3.5 w-2 h-2 rounded-full bg-[#0075EB]"></span>
+          </button>
+          <button onclick="setTab('goal')" data-tab="goal" class="tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+            <span class="text-[10px] font-semibold">Goal</span>
+          </button>
+        </div>
+      </div>
+    </nav>
   </div>
 
-  <!-- Edit / Confirm Transaction Modal -->
-  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
-      <div class="flex items-start justify-between gap-2">
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-[#111827] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+  <!-- ================= BOTTOM SHEET MODALS ================= -->
+
+  <!-- 1. Edit / Confirm Row Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+      <div class="flex items-start justify-between">
         <div>
-          <p id="itemModalHeader" class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wide"></p>
-          <h3 class="text-base font-bold text-slate-900">Edit &amp; Confirm Row</h3>
+          <p id="itemModalHeader" class="text-[11px] font-bold uppercase tracking-wider text-[#0075EB]"></p>
+          <h3 class="text-lg font-bold text-[#111827]">Edit Transaction</h3>
         </div>
-        <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="itemModalTitle" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Description</label>
+        <input id="itemModalTitle" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-          <input id="itemModalDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Date</label>
+          <input id="itemModalDate" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
-          <select id="itemModalType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Type</label>
+          <select id="itemModalType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
             <option value="in">Incoming (+)</option>
             <option value="out">Outgoing (-)</option>
           </select>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
-          <input id="itemModalAmount" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
+          <input id="itemModalAmount" type="number" step="0.01" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-          <input id="itemModalCategory" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Category</label>
+          <input id="itemModalCategory" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
       </div>
-      <label id="itemModalApplyFutureWrap" class="flex items-center gap-2 text-xs text-slate-600 pt-0.5">
-        <input id="itemModalApplyFuture" type="checkbox" class="rounded text-emerald-600" />
-        <span>Also update matching future months (description, amount &amp; category)</span>
+      <div>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
+        <select id="itemModalAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+          <option value="">Unassigned</option>
+          <option value="nationwide">Nationwide</option>
+          <option value="monzo">Monzo</option>
+          <option value="revolut">Revolut</option>
+          <option value="virgin">Virgin Credit Card</option>
+        </select>
+      </div>
+      <label id="itemModalApplyFutureWrap" class="flex items-center gap-2 text-xs text-[#6B7280]">
+        <input id="itemModalApplyFuture" type="checkbox" class="rounded accent-[#0075EB]" />
+        <span>Also update matching future months</span>
       </label>
-      <p id="itemModalOriginal" class="text-[11px] text-slate-400"></p>
+      <p id="itemModalOriginal" class="text-[11px] text-[#6B7280]"></p>
       <div class="flex gap-2 pt-1">
-        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs">Save &amp; Mark Gone</button>
-        <button onclick="saveItemModal(false)" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-xs">Save Only</button>
+        <button id="itemModalPrimaryBtn" onclick="saveItemModal(true)" class="flex-1 bg-[#111827] hover:bg-black text-white font-semibold py-3 rounded-full text-xs">Save &amp; Mark Gone</button>
+        <button onclick="saveItemModal(false)" class="flex-1 bg-[#F6F7F9] hover:bg-gray-200 text-[#111827] font-semibold py-3 rounded-full text-xs">Save Only</button>
       </div>
       <div class="flex gap-2">
-        <button id="itemModalUntickBtn" onclick="untickItemModal()" class="hidden flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs">Mark Left to Go</button>
-        <button onclick="deleteItemModal()" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold py-2 rounded-xl text-xs">Delete Row</button>
+        <button id="itemModalUntickBtn" onclick="untickItemModal()" class="hidden flex-1 bg-[#F6F7F9] text-[#6B7280] font-semibold py-2.5 rounded-full text-xs">Mark Left to Go</button>
+        <button onclick="deleteItemModal()" class="flex-1 bg-red-50 text-[#FF4D5E] font-semibold py-2.5 rounded-full text-xs">Delete Row</button>
       </div>
     </div>
   </div>
 
-  <!-- Add New Row Modal -->
-  <div id="addRowModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+  <!-- 2. Add New Row Modal -->
+  <div id="addRowModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Add New Incoming / Outgoing Row</h3>
-        <button onclick="closeAddRowModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <h3 class="text-lg font-bold text-[#111827]">Add In / Out Row</h3>
+        <button onclick="closeAddRowModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="newRowTitle" type="text" placeholder="e.g. Car Insurance, Overtime, Birthday" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Description</label>
+        <input id="newRowTitle" type="text" placeholder="e.g. Car Service, Overtime, Refund" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-          <input id="newRowDate" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Date</label>
+          <input id="newRowDate" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
-          <select id="newRowType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Type</label>
+          <select id="newRowType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
             <option value="out">Outgoing (-)</option>
             <option value="in">Incoming (+)</option>
           </select>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
-          <input id="newRowAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
+          <input id="newRowAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-          <input id="newRowCategory" type="text" value="Custom" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Category</label>
+          <input id="newRowCategory" type="text" value="Custom" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
       </div>
-      <div class="space-y-1.5 pt-1">
-        <label class="flex items-center gap-2 text-xs text-slate-600">
-          <input id="newRowRepeat" type="checkbox" class="rounded text-emerald-600" />
+      <div>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
+        <select id="newRowAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+          <option value="nationwide">Nationwide</option>
+          <option value="monzo">Monzo</option>
+          <option value="revolut">Revolut</option>
+          <option value="virgin">Virgin Credit Card</option>
+          <option value="">Unassigned</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label class="flex items-center gap-2 text-xs text-[#6B7280]">
+          <input id="newRowRepeat" type="checkbox" class="rounded accent-[#0075EB]" />
           <span>Repeat monthly on this day through Apr 2028</span>
         </label>
-        <label class="flex items-center gap-2 text-xs text-slate-600">
-          <input id="newRowGone" type="checkbox" class="rounded text-emerald-600" />
+        <label class="flex items-center gap-2 text-xs text-[#6B7280]">
+          <input id="newRowGone" type="checkbox" class="rounded accent-[#0075EB]" />
           <span>Mark this month's row as already Gone</span>
         </label>
       </div>
-      <button onclick="saveNewRow()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Add Row to Cash Flow</button>
+      <button onclick="saveNewRow()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Add to Cash Flow</button>
     </div>
   </div>
 
-  <!-- Start Balance Modal -->
-  <div id="balanceModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4">
+  <!-- 3. Start Balance Modal -->
+  <div id="balanceModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Set Starting Bank Balance</h3>
-        <button onclick="closeBalanceModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <h3 class="text-lg font-bold">Starting Balance</h3>
+        <button onclick="closeBalanceModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Enter the cash in your account at the start of <span id="balanceModalMonth" class="font-semibold"></span> (e.g. £778.40 if carrying over 31 Dec PIP into Jan 2027).</p>
-      <input id="startBalanceInput" type="number" step="0.01" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-      <button onclick="saveStartBalance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Save Starting Balance</button>
+      <p class="text-xs text-[#6B7280]">Cash in bank at the start of <span id="balanceModalMonth" class="font-semibold text-[#111827]"></span> (e.g. £778.40 if carrying over 31 Dec PIP).</p>
+      <input id="startBalanceInput" type="number" step="0.01" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-4 py-3 text-xl font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+      <button onclick="saveStartBalance()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Balance</button>
     </div>
   </div>
 
-  <!-- Log Spend Modal -->
-  <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+  <!-- 4. Log Spend Modal -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Log Spend</h3>
-        <button onclick="closeLogModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <h3 class="text-lg font-bold">Log Spend</h3>
+        <button onclick="closeLogModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
-        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's, Morrisons, Lidl, Costco" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Merchant / Note</label>
+        <input id="logDesc" type="text" placeholder="e.g. Sainsbury's, Aldi, Costco, Coffee" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (£)</label>
-          <input id="logAmount" type="number" step="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
+          <input id="logAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-          <select id="logCategory" onchange="toggleLogWeekVisibility()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-            <option value="Weekly Shopping">Weekly Shopping (£170/wk)</option>
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Pot / Category</label>
+          <select id="logCategory" onchange="toggleLogWeekVisibility()" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]">
+            <option value="Weekly Shopping">Weekly Shopping (£170)</option>
             <option value="Costco">Costco (£150/mo)</option>
-            <option value="Unbudgeted">Unbudgeted (extra spend)</option>
+            <option value="Unbudgeted">Unbudgeted</option>
           </select>
         </div>
       </div>
       <div id="logWeekWrap">
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Week (for Weekly Shopping)</label>
-        <select id="logWeek" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Shopping Week</label>
+        <select id="logWeek" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium"></select>
       </div>
-      <p class="text-[11px] text-slate-500">Weekly Shopping (£170/wk) &amp; Costco (£150/mo) are budgeted in Cash Flow. Overspend above cap or Unbudgeted items immediately show in the <strong>Changes</strong> tracker.</p>
-      <button onclick="saveLogEntry()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm mt-1">Add to Log</button>
+      <button onclick="saveLogEntry()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Spend</button>
     </div>
   </div>
 
-  <!-- Savings Target Modal -->
-  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+  <!-- 5. Manual Screenshot Line Modal (Quick-Add to Scan Review Queue) -->
+  <div id="manualScanModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Edit Savings Target</h3>
-        <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <h3 class="text-lg font-bold">Add Line From Screenshot</h3>
+        <button onclick="closeManualScanModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <p class="text-xs text-[#6B7280]">Missed a faint line on a screenshot? Add it here and it will immediately match against your Ins &amp; Outs.</p>
+      <div>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Account</label>
+        <select id="msAccount" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium">
+          <option value="monzo">Monzo</option>
+          <option value="nationwide">Nationwide</option>
+          <option value="revolut">Revolut</option>
+          <option value="virgin">Virgin Credit Card</option>
+        </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Name</label>
-        <input id="goalNameInput" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Merchant / Payee on Screenshot</label>
+        <input id="msMerchant" type="text" placeholder="e.g. Emily Fletcher, Andrea Molnar, Tesco" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Amount (£)</label>
-        <input id="goalAmountInput" type="number" step="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">From Date</label>
-          <input id="goalStartInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Amount (£)</label>
+          <input id="msAmount" type="number" step="0.01" placeholder="0.00" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Deadline Date</label>
-          <input id="goalEndInput" type="date" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Direction</label>
+          <select id="msType" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium">
+            <option value="out">Money Out (-)</option>
+            <option value="in">Money In (+)</option>
+          </select>
         </div>
       </div>
-      <button onclick="saveGoalSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">Save Target Settings</button>
+      <button onclick="saveManualScanLine()" class="w-full bg-[#0075EB] hover:bg-blue-700 text-white font-semibold py-3.5 rounded-full text-sm">Check Against Ins &amp; Outs</button>
     </div>
   </div>
 
-  <!-- Sync & Backup Modal -->
-  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+  <!-- 6. Edit Savings Target Modal -->
+  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-3.5 sheet-anim">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Household Backup &amp; Reset</h3>
-        <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+        <h3 class="text-lg font-bold">Edit Savings Goal</h3>
+        <button onclick="closeGoalModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-600">All 16 months, start-of-month baselines, edits, custom rows, and targets save automatically in this browser. Use <strong>Export Backup</strong> to share a snapshot with Laura's phone.</p>
-      <div class="flex gap-2">
-        <button onclick="exportData()" class="flex-1 bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-xs">Export Backup (.json)</button>
-        <label class="flex-1 bg-slate-100 text-slate-800 font-semibold py-2.5 rounded-xl text-xs text-center cursor-pointer border border-slate-200">
-          Import Backup
-          <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
-        </label>
+      <div>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Goal Name</label>
+        <input id="goalNameInput" type="text" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
       </div>
-      <button onclick="resetToDefaults()" class="w-full bg-rose-50 text-rose-600 font-semibold py-2 rounded-xl text-xs">Reset All Data to Default Schedule</button>
+      <div>
+        <label class="block text-xs font-semibold text-[#6B7280] mb-1">Target Amount (£)</label>
+        <input id="goalAmountInput" type="number" step="1" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3.5 py-2.5 text-base font-bold tnum focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">From Date</label>
+          <input id="goalStartInput" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#6B7280] mb-1">Deadline Date</label>
+          <input id="goalEndInput" type="date" class="w-full bg-[#F6F7F9] border border-[#ECEEF2] rounded-2xl px-3 py-2.5 text-sm font-medium" />
+        </div>
+      </div>
+      <button onclick="saveGoalSettings()" class="w-full bg-[#111827] hover:bg-black text-white font-semibold py-3.5 rounded-full text-sm">Save Goal</button>
+    </div>
+  </div>
+
+  <!-- 7. 9:00 PM Daily Reminder & iPhone Alert Modal -->
+  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#FF4D5E]">Daily Routine</p>
+          <h3 class="text-lg font-bold">9:00 PM Screenshot Prompt</h3>
+        </div>
+        <button onclick="closeReminderModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-[#111827]">In-App Daily Prompt</p>
+          <p class="text-xs text-[#6B7280]">Shows automatically at/after this time</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="reminderTimeInput" type="time" value="21:00" onchange="saveReminderSettings()" class="bg-white border border-[#ECEEF2] rounded-xl px-2.5 py-1.5 text-sm font-bold tnum" />
+          <input id="reminderEnabledInput" type="checkbox" onchange="saveReminderSettings()" class="w-5 h-5 accent-[#FF4D5E] rounded" />
+        </div>
+      </div>
+
+      <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 space-y-2.5">
+        <p class="text-xs font-bold text-[#0075EB]">Guaranteed iPhone 9:00 PM Lock-Screen Alert</p>
+        <p class="text-[11px] text-[#374151] leading-relaxed">iPhone Safari won't wake a closed web page on its own. Tap below to add a recurring <strong>9:00 PM daily alert</strong> straight to Apple Calendar with a direct link to open the Scan screen:</p>
+        <button onclick="download9pmCalendarAlert()" class="w-full bg-[#0075EB] hover:bg-blue-700 text-white font-semibold py-2.5 rounded-full text-xs">
+          Add Daily 9:00 PM iPhone Alert (.ics)
+        </button>
+        <button onclick="requestBrowserNotification()" class="w-full bg-white border border-blue-200 text-[#0075EB] font-semibold py-2 rounded-full text-xs">
+          Enable Browser Notification (While Open)
+        </button>
+      </div>
+
+      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 space-y-1.5">
+        <p class="text-xs font-bold text-[#111827]">Optional: Apple Shortcuts Auto-Open (30 sec)</p>
+        <ol class="text-[11px] text-[#6B7280] space-y-1 list-decimal pl-4">
+          <li>Open <strong>Shortcuts</strong> on iPhone → <strong>Automation</strong> → <strong>+</strong>.</li>
+          <li>Pick <strong>Time of Day</strong> → <strong>21:00 Daily</strong> → <strong>Run After Confirmation</strong>.</li>
+          <li>Add action <strong>Open URLs</strong> and paste your link below:</li>
+        </ol>
+        <button onclick="copyCheckInUrl()" class="mt-1.5 w-full bg-white border border-[#ECEEF2] text-[#111827] font-semibold py-2 rounded-xl text-[11px]">Copy Direct Check-In Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Settings / AI Vision / Backup Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 pb-8 shadow-2xl space-y-4 sheet-anim max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto -mt-1 mb-1"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Settings &amp; Backup</h3>
+        <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-[#F6F7F9] text-gray-500 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- Optional Gemini AI Key for Ultra-Accurate Screenshot OCR -->
+      <div class="bg-[#F6F7F9] rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-[#111827]">Screenshot Reader Mode</p>
+          <span id="ocrModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Built-In OCR</span>
+        </div>
+        <p class="text-[11px] text-[#6B7280]">Built-in browser OCR works free out of the box. For even sharper AI reading of complex bank screenshots, optionally paste a Gemini API key (stored only on this phone):</p>
+        <div class="flex gap-1.5">
+          <input id="geminiKeyInput" type="password" placeholder="Optional Gemini API Key (AIza...)" class="flex-1 bg-white border border-[#ECEEF2] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          <button onclick="saveGeminiKey()" class="bg-[#111827] text-white text-xs font-semibold px-3.5 rounded-xl">Save</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-[#111827]">Household Snapshot (Anthony &amp; Laura)</p>
+        <div class="flex gap-2">
+          <button onclick="exportData()" class="flex-1 bg-[#111827] text-white font-semibold py-2.5 rounded-full text-xs">Export Backup</button>
+          <label class="flex-1 bg-[#F6F7F9] border border-[#ECEEF2] text-[#111827] font-semibold py-2.5 rounded-full text-xs text-center cursor-pointer">
+            Import Backup
+            <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
+          </label>
+        </div>
+      </div>
+
+      <button onclick="resetToDefaults()" class="w-full bg-red-50 text-[#FF4D5E] font-semibold py-2.5 rounded-full text-xs">Reset All Data to Default Schedule</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'team_stephens_budget_2027_2028_v4_variance';
+    const STORAGE_KEY = 'team_stephens_fintech_v5';
     const WEEKLY_SHOP_CAP = 170.00;
     const COSTCO_CAP = 150.00;
+
+    const ACCOUNTS = [
+      { id: 'monzo',      name: 'Monzo',              short: 'Monzo',     color: '#FF4D5E', bg: '#FFF0F2', text: '#C81E32', initials: 'M' },
+      { id: 'nationwide', name: 'Nationwide',         short: 'Nationwide',color: '#002D72', bg: '#EEF3FA', text: '#002D72', initials: 'NW' },
+      { id: 'revolut',    name: 'Revolut',            short: 'Revolut',   color: '#111827', bg: '#F3F4F6', text: '#111827', initials: 'R' },
+      { id: 'virgin',     name: 'Virgin Credit Card', short: 'Virgin CC', color: '#E10A0A', bg: '#FEF2F2', text: '#B91C1C', initials: 'V' }
+    ];
 
     const MONTH_KEYS = [
       '2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
@@ -294,21 +493,97 @@
     const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
+    // Smart Alias & Keyword Matching Map for Bank Screenshot Reconciliation
+    const SERIES_ALIASES = {
+      cleaner:   ['andrea molnar', 'molnar', 'andrea', 'cleaner'],
+      tutor:     ['emily fletcher', 'fletcher', 'sunflower', 'sunflower maths', 'tutor'],
+      wages:     ['bt ', 'bt plc', 'bt group', 'british telecom', 'salary', 'wages'],
+      pen:       ['cheshire', 'pension', 'cheshire west', 'cwac'],
+      pip:       ['dwp pip', 'pip', 'personal independence'],
+      dla:       ['dwp dla', 'dla', 'disability living'],
+      esa:       ['dwp esa', 'esa', 'employment support'],
+      cb:        ['hmrc', 'child benefit', 'chb'],
+      mort1:     ['mortgage', 'nationwide mortgage', 'mort 1'],
+      mort2:     ['mortgage', 'nationwide mortgage', 'mort 2'],
+      zopa:      ['zopa'],
+      vm:        ['virgin money', 'virgin credit', 'virgin card', 'vm credit'],
+      dvc:       ['disney', 'dvc', 'vacation club'],
+      ct:        ['warrington', 'council tax', 'wbc'],
+      octopus:   ['octopus'],
+      water:     ['united utilities', 'water'],
+      bg:        ['british gas'],
+      zurich:    ['zurich'],
+      homeins:   ['home insurance', 'nationwide ins', 'nw home'],
+      flexplus:  ['flexplus', 'flex plus'],
+      jisa:      ['junior isa', 'jisa'],
+      santander: ['santander'],
+      netball:   ['netball'],
+      tv:        ['tv lic', 'tv licensing'],
+      animal:    ['animal health', 'vet', 'pet plan'],
+      ee1:       ['ee ', 'ee limited', 'ee mobile'],
+      ee2:       ['ee limited', 'ee ', 'ee broadband'],
+      three:     ['three', 'hutchison', '3uk'],
+      postcode:  ['postcode lottery', 'ppl'],
+      nhsbsa1:   ['nhsbsa', 'nhs ppc', 'prescription'],
+      nhsbsa2:   ['nhsbsa', 'nhs ppc', 'prescription'],
+      cancer:    ['cancer research', 'cruk'],
+      paypal:    ['paypal'],
+      prospect:  ['prospect'],
+      allwyn:    ['allwyn', 'national lottery', 'camelot'],
+      jasper:    ['jasper'],
+      manypets:  ['manypets', 'many pets', 'bought by many'],
+      costco:    ['costco'],
+      ring:      ['ring', 'amzn ring'],
+      netflix:   ['netflix'],
+      apple:     ['apple.com', 'apple bill', 'itunes', 'icloud'],
+      zoo:       ['chester zoo', 'zoo'],
+      atd:       ['attraction tickets', 'atd'],
+      matilda:   ['matilda', 'pocket money'],
+      shoppot:   ['tesco', 'sainsbury', 'asda', 'aldi', 'lidl', 'morrisons', 'waitrose', 'ocado', 'co-op', 'coop', 'm&s', 'marks & spencer', 'iceland', 'farmfoods', 'heron']
+    };
+
+    const TRANSFER_KEYWORDS = ['transfer to', 'transfer from', 'from nationwide', 'to monzo', 'from monzo', 'to revolut', 'from revolut', 'internal transfer', 'pot transfer', 'flex transfer', 'top up', 'apple pay top-up', 'payment received - thank you'];
+
+    const CAT_COLORS = {
+      Income:        { bg: '#E6F7F0', fg: '#008A57', icon: '↓' },
+      Housing:       { bg: '#EEF3FA', fg: '#002D72', icon: '⌂' },
+      Loans:         { bg: '#FEF2F2', fg: '#DC2626', icon: '£' },
+      'Credit Card': { bg: '#FFF0F2', fg: '#E10A0A', icon: '▭' },
+      Utilities:     { bg: '#FFF7ED', fg: '#EA580C', icon: '⚡' },
+      Food:          { bg: '#ECFDF5', fg: '#059669', icon: '🛒' },
+      Education:     { bg: '#F5F3FF', fg: '#7C3AED', icon: '✎' },
+      Home:          { bg: '#F0F9FF', fg: '#0284C7', icon: '✦' },
+      Insurance:     { bg: '#EFF6FF', fg: '#2563EB', icon: '🛡' },
+      Bills:         { bg: '#F3F4F6', fg: '#374151', icon: '☰' },
+      Subscriptions: { bg: '#FDF2F8', fg: '#DB2777', icon: '▶' },
+      Savings:       { bg: '#ECFDF5', fg: '#047857', icon: '★' },
+      Family:        { bg: '#FFFBEB', fg: '#D97706', icon: '♥' },
+      Pets:          { bg: '#FEFCE8', fg: '#CA8A04', icon: '🐾' },
+      Health:        { bg: '#F0FDFA', fg: '#0D9488', icon: '+' },
+      Banking:       { bg: '#F3F4F6', fg: '#4B5563', icon: '◈' },
+      Memberships:   { bg: '#EEF2FF', fg: '#4F46E5', icon: '◎' },
+      Charity:       { bg: '#FFF1F2', fg: '#E11D48', icon: '♡' },
+      'One-off':     { bg: '#FFF7ED', fg: '#C2410C', icon: '◆' },
+      Custom:        { bg: '#F3F4F6', fg: '#374151', icon: '•' }
+    };
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function toISO(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function clampDate(mk, day) {
       const [y, m] = mk.split('-').map(Number);
       const last = new Date(y, m, 0).getDate();
-      const d = Math.min(day, last);
-      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      return `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`;
     }
 
     function formatDayLabel(iso) {
+      if (!iso || iso.length < 10) return '';
       const [y, m, d] = iso.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       return `${DAY_NAMES[dt.getDay()]} ${String(d).padStart(2, '0')} ${MONTH_NAMES[m - 1]}`;
@@ -323,7 +598,25 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function generateRecurring(series, startISO, stepDays, endISO, title, category, type, amount) {
+    function gbp(n) {
+      const sign = n < 0 ? '-' : '';
+      return sign + '£' + Math.abs(Number(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function getAccount(id) {
+      return ACCOUNTS.find(a => a.id === id) || null;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function generateRecurring(series, startISO, stepDays, endISO, title, category, type, amount, account) {
       const items = [];
       const [sy, sm, sd] = startISO.split('-').map(Number);
       const [ey, em, ed] = endISO.split('-').map(Number);
@@ -343,6 +636,7 @@
             type,
             amount,
             origAmount: amount,
+            account: account || '',
             isCustom: false
           });
         }
@@ -352,42 +646,38 @@
     }
 
     const MONTHLY_FIXED = [
-      // 1st of month
-      { series: 'flexplus',  day: 1,  title: 'FlexPlus Account Fee',       category: 'Banking',       amount: 18.00 },
-      { series: 'jisa',      day: 1,  title: 'Junior ISA',                 category: 'Savings',       amount: 50.00 },
-      { series: 'santander', day: 1,  title: 'Santander',                  category: 'Savings',       amount: 100.00 },
-      { series: 'dvc',       day: 1,  title: 'DVC Dues',                   category: 'Bills',         amount: 100.00 },
-      { series: 'mort1',     day: 1,  title: 'Mortgage 1',                 category: 'Housing',       amount: 473.38 },
-      { series: 'mort2',     day: 1,  title: 'Mortgage 2',                 category: 'Housing',       amount: 815.47 },
-      { series: 'netball',   day: 1,  title: 'Netball',                    category: 'Family',        amount: 35.00 },
-      { series: 'tv',        day: 1,  title: 'TV Licence',                 category: 'Bills',         amount: 15.45 },
-      { series: 'animal',    day: 1,  title: 'Animal Health',              category: 'Pets',          amount: 19.99 },
-      { series: 'water',     day: 1,  title: 'United Utilities (Water)',   category: 'Utilities',     amount: 53.77 },
-      { series: 'bg',        day: 1,  title: 'British Gas',                category: 'Utilities',     amount: 56.54 },
-      { series: 'zurich',    day: 1,  title: 'Zurich Insurance',           category: 'Insurance',     amount: 75.44 },
-      { series: 'homeins',   day: 1,  title: 'Nationwide Home Insurance',  category: 'Insurance',     amount: 102.21 },
-      { series: 'octopus',   day: 1,  title: 'Octopus Energy',             category: 'Utilities',     amount: 218.41 },
-      // 5th of month (Council Tax handled separately: £0 in Feb & Mar, £214 Apr onwards)
-      { series: 'ee1',       day: 5,  title: 'EE',                         category: 'Bills',         amount: 31.50 },
-      { series: 'postcode',  day: 5,  title: 'Postcode Lottery',           category: 'Subscriptions', amount: 12.50 },
-      { series: 'nhsbsa1',   day: 5,  title: 'NHSBSA (1st)',               category: 'Health',        amount: 11.45 },
-      { series: 'cancer',    day: 5,  title: 'Cancer Research',            category: 'Charity',       amount: 10.00 },
-      { series: 'paypal',    day: 5,  title: 'PayPal',                     category: 'Subscriptions', amount: 4.79 },
-      // 8th–16th of month
-      { series: 'prospect',  day: 8,  title: 'Prospect',                   category: 'Memberships',   amount: 17.96 },
-      { series: 'allwyn',    day: 12, title: 'Allwyn',                     category: 'Subscriptions', amount: 40.50 },
-      { series: 'ee2',       day: 13, title: 'EE Limited',                 category: 'Bills',         amount: 139.60 },
-      { series: 'three',     day: 14, title: 'Three',                      category: 'Bills',         amount: 13.50 },
-      { series: 'jasper',    day: 15, title: 'Jasper',                     category: 'Bills',         amount: 48.00 },
-      { series: 'manypets',  day: 16, title: 'ManyPets',                   category: 'Pets',          amount: 66.59 },
-      { series: 'nhsbsa2',   day: 16, title: 'NHSBSA (2nd)',               category: 'Health',        amount: 11.45 },
-      // 19th–30th of month
-      { series: 'costco',    day: 19, title: 'Costco (Monthly Cap)',       category: 'Food',          amount: COSTCO_CAP },
-      { series: 'ring',      day: 24, title: 'Ring',                       category: 'Subscriptions', amount: 4.99 },
-      { series: 'zopa',      day: 28, title: 'Zopa Loan',                  category: 'Loans',         amount: 719.19 },
-      { series: 'netflix',   day: 28, title: 'Netflix',                    category: 'Subscriptions', amount: 20.99 },
-      { series: 'apple',     day: 29, title: 'Apple',                      category: 'Subscriptions', amount: 26.99 },
-      { series: 'zoo',       day: 30, title: 'Zoo',                        category: 'Memberships',   amount: 13.35 }
+      { series: 'flexplus',  day: 1,  title: 'FlexPlus Account Fee',       category: 'Banking',       amount: 18.00,  account: 'nationwide' },
+      { series: 'jisa',      day: 1,  title: 'Junior ISA',                 category: 'Savings',       amount: 50.00,  account: 'nationwide' },
+      { series: 'santander', day: 1,  title: 'Santander',                  category: 'Savings',       amount: 100.00, account: 'nationwide' },
+      { series: 'dvc',       day: 1,  title: 'DVC Dues',                   category: 'Bills',         amount: 100.00, account: 'nationwide' },
+      { series: 'mort1',     day: 1,  title: 'Mortgage 1',                 category: 'Housing',       amount: 473.38, account: 'nationwide' },
+      { series: 'mort2',     day: 1,  title: 'Mortgage 2',                 category: 'Housing',       amount: 815.47, account: 'nationwide' },
+      { series: 'netball',   day: 1,  title: 'Netball',                    category: 'Family',        amount: 35.00,  account: 'nationwide' },
+      { series: 'tv',        day: 1,  title: 'TV Licence',                 category: 'Bills',         amount: 15.45,  account: 'nationwide' },
+      { series: 'animal',    day: 1,  title: 'Animal Health',              category: 'Pets',          amount: 19.99,  account: 'nationwide' },
+      { series: 'water',     day: 1,  title: 'United Utilities (Water)',   category: 'Utilities',     amount: 53.77,  account: 'nationwide' },
+      { series: 'bg',        day: 1,  title: 'British Gas',                category: 'Utilities',     amount: 56.54,  account: 'nationwide' },
+      { series: 'zurich',    day: 1,  title: 'Zurich Insurance',           category: 'Insurance',     amount: 75.44,  account: 'nationwide' },
+      { series: 'homeins',   day: 1,  title: 'Nationwide Home Insurance',  category: 'Insurance',     amount: 102.21, account: 'nationwide' },
+      { series: 'octopus',   day: 1,  title: 'Octopus Energy',             category: 'Utilities',     amount: 218.41, account: 'nationwide' },
+      { series: 'ee1',       day: 5,  title: 'EE',                         category: 'Bills',         amount: 31.50,  account: 'nationwide' },
+      { series: 'postcode',  day: 5,  title: 'Postcode Lottery',           category: 'Subscriptions', amount: 12.50,  account: 'nationwide' },
+      { series: 'nhsbsa1',   day: 5,  title: 'NHSBSA (1st)',               category: 'Health',        amount: 11.45,  account: 'nationwide' },
+      { series: 'cancer',    day: 5,  title: 'Cancer Research',            category: 'Charity',       amount: 10.00,  account: 'nationwide' },
+      { series: 'paypal',    day: 5,  title: 'PayPal',                     category: 'Subscriptions', amount: 4.79,   account: 'nationwide' },
+      { series: 'prospect',  day: 8,  title: 'Prospect',                   category: 'Memberships',   amount: 17.96,  account: 'nationwide' },
+      { series: 'allwyn',    day: 12, title: 'Allwyn',                     category: 'Subscriptions', amount: 40.50,  account: 'nationwide' },
+      { series: 'ee2',       day: 13, title: 'EE Limited',                 category: 'Bills',         amount: 139.60, account: 'nationwide' },
+      { series: 'three',     day: 14, title: 'Three',                      category: 'Bills',         amount: 13.50,  account: 'nationwide' },
+      { series: 'jasper',    day: 15, title: 'Jasper',                     category: 'Bills',         amount: 48.00,  account: 'nationwide' },
+      { series: 'manypets',  day: 16, title: 'ManyPets',                   category: 'Pets',          amount: 66.59,  account: 'nationwide' },
+      { series: 'nhsbsa2',   day: 16, title: 'NHSBSA (2nd)',               category: 'Health',        amount: 11.45,  account: 'nationwide' },
+      { series: 'costco',    day: 19, title: 'Costco (Monthly Cap)',       category: 'Food',          amount: COSTCO_CAP, account: 'monzo' },
+      { series: 'ring',      day: 24, title: 'Ring',                       category: 'Subscriptions', amount: 4.99,   account: 'nationwide' },
+      { series: 'zopa',      day: 28, title: 'Zopa Loan',                  category: 'Loans',         amount: 719.19, account: 'nationwide' },
+      { series: 'netflix',   day: 28, title: 'Netflix',                    category: 'Subscriptions', amount: 20.99,  account: 'nationwide' },
+      { series: 'apple',     day: 29, title: 'Apple',                      category: 'Subscriptions', amount: 26.99,  account: 'nationwide' },
+      { series: 'zoo',       day: 30, title: 'Zoo',                        category: 'Memberships',   amount: 13.35,  account: 'nationwide' }
     ];
 
     function buildDefaultTransactions() {
@@ -397,11 +687,9 @@
       MONTH_KEYS.forEach(mk => {
         const [y, m] = mk.split('-').map(Number);
 
-        // Monthly Incomings
-        txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1), title: 'BT Wages', category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, isCustom: false });
-        txs.push({ id: `pen-${mk}`, series: 'pen', month: mk, date: clampDate(mk, 18), title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17, origAmount: 534.17, isCustom: false });
+        txs.push({ id: `wages-${mk}`, series: 'wages', month: mk, date: clampDate(mk, 1),  title: 'BT Wages',                   category: 'Income', type: 'in', amount: 2800.00, origAmount: 2800.00, account: 'nationwide', isCustom: false });
+        txs.push({ id: `pen-${mk}`,   series: 'pen',   month: mk, date: clampDate(mk, 18), title: 'Laura Pension (Cheshire CC)', category: 'Income', type: 'in', amount: 534.17,  origAmount: 534.17,  account: 'nationwide', isCustom: false });
 
-        // Fixed Monthly Direct Debits & Bills
         MONTHLY_FIXED.forEach(item => {
           txs.push({
             id: `${item.series}-${mk}`,
@@ -413,34 +701,31 @@
             type: 'out',
             amount: item.amount,
             origAmount: item.amount,
+            account: item.account || '',
             isCustom: false
           });
         });
 
-        // Virgin Money DD: £185 Jan 2027, £100/mo from Feb 2027 onwards
         const vmAmt = (mk === '2027-01') ? 185.00 : 100.00;
-        txs.push({ id: `vm-${mk}`, series: 'vm', month: mk, date: clampDate(mk, 4), title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, isCustom: false });
+        txs.push({ id: `vm-${mk}`, series: 'vm', month: mk, date: clampDate(mk, 4), title: 'Virgin Money Credit Card DD', category: 'Credit Card', type: 'out', amount: vmAmt, origAmount: vmAmt, account: 'virgin', isCustom: false });
 
-        // Council Tax: £214 on 5th (£0 in Feb & Mar, back ON from Apr onwards)
         if (m !== 2 && m !== 3) {
-          txs.push({ id: `ct-${mk}`, series: 'ct', month: mk, date: clampDate(mk, 5), title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, isCustom: false });
+          txs.push({ id: `ct-${mk}`, series: 'ct', month: mk, date: clampDate(mk, 5), title: 'Council Tax', category: 'Bills', type: 'out', amount: 214.00, origAmount: 214.00, account: 'nationwide', isCustom: false });
         }
       });
 
-      // One-off Jan 2027
-      txs.push({ id: 'atd-2027-01', series: 'atd', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, isCustom: false });
+      txs.push({ id: 'atd-2027-01', series: 'atd', month: '2027-01', date: '2027-01-02', title: 'Attraction Tickets Direct', category: 'One-off', type: 'out', amount: 350.00, origAmount: 350.00, account: 'nationwide', isCustom: false });
 
-      // Recurring Benefits (exact 14/28-day schedules)
-      txs.push(...generateRecurring('pip', '2026-11-05', 28, END, 'DWP PIP', 'Income', 'in', 778.40));
-      txs.push(...generateRecurring('dla', '2026-11-23', 28, END, 'DWP DLA', 'Income', 'in', 589.60));
-      txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA', 'Income', 'in', 253.54));
-      txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20));
+      txs.push(...generateRecurring('pip', '2026-11-05', 28, END, 'DWP PIP',            'Income', 'in', 778.40, 'nationwide'));
+      txs.push(...generateRecurring('dla', '2026-11-23', 28, END, 'DWP DLA',            'Income', 'in', 589.60, 'nationwide'));
+      txs.push(...generateRecurring('esa', '2026-11-25', 14, END, 'DWP ESA',            'Income', 'in', 253.54, 'nationwide'));
+      txs.push(...generateRecurring('cb',  '2026-11-09', 28, END, 'HMRC Child Benefit', 'Income', 'in', 108.20, 'nationwide'));
 
-      // Recurring Weekly / Biweekly Outgoings (Weekly Shopping £170/wk; Costco £150/mo)
-      txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Sunflower Maths)', 'Education', 'out', 35.00));
-      txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)', 'Home', 'out', 51.00));
-      txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money', 'Family', 'out', 10.00));
-      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping', 'Food', 'out', WEEKLY_SHOP_CAP));
+      // Tutor: Emily Fletcher trading as Sunflower (£35/wk Wed) | Cleaner: Andrea Molnar (£51/2wk Wed)
+      txs.push(...generateRecurring('tutor',   '2026-12-23', 7,  END, 'Tutor (Emily Fletcher / Sunflower)', 'Education', 'out', 35.00, 'nationwide'));
+      txs.push(...generateRecurring('cleaner', '2026-12-23', 14, END, 'Cleaner (Andrea Molnar)',            'Home',      'out', 51.00, 'nationwide'));
+      txs.push(...generateRecurring('matilda', '2026-12-14', 7,  END, 'Matilda Pocket Money',               'Family',    'out', 10.00, 'monzo'));
+      txs.push(...generateRecurring('shoppot', '2026-12-14', 7,  END, 'Weekly Shopping',                    'Food',      'out', WEEKLY_SHOP_CAP, 'monzo'));
 
       return txs.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
     }
@@ -451,38 +736,10 @@
         baselines[mk] = txs
           .filter(t => t.month === mk)
           .map(t => ({
-            id: t.id,
-            series: t.series || null,
-            date: t.date,
-            title: t.title,
-            category: t.category,
-            type: t.type,
-            amount: Number(t.amount)
+            id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount)
           }));
       });
       return baselines;
-    }
-
-    function getShoppingWeeksForMonth(mk) {
-      const shopTxs = state.transactions
-        .filter(t => t.month === mk && t.series === 'shoppot')
-        .sort((a, b) => a.date.localeCompare(b.date));
-      if (shopTxs.length) {
-        return shopTxs.map((t, i) => ({
-          key: t.id,
-          txId: t.id,
-          label: `Wk ${i + 1} (${formatDayLabel(t.date)})`,
-          budget: Number(t.amount)
-        }));
-      }
-      const [y, m] = mk.split('-').map(Number);
-      const mon = MONTH_NAMES[m - 1];
-      return [1, 2, 3, 4].map(i => ({
-        key: `${mk}-wk${i}`,
-        txId: null,
-        label: `Wk ${i} (${mon})`,
-        budget: WEEKLY_SHOP_CAP
-      }));
     }
 
     function getDefaultState() {
@@ -503,11 +760,19 @@
         checked: {},
         logs: [],
         goal: {
-          name: 'Jan–Mar 2027 Savings Target',
+          name: 'Jan–Mar 2027 Savings Goal',
           amount: 2000,
           startDate: '2027-01-01',
           endDate: '2027-03-31'
-        }
+        },
+        reminder: {
+          enabled: true,
+          time: '21:00',
+          snoozedUntil: 0
+        },
+        geminiApiKey: '',
+        checkIns: {}, // { 'YYYY-MM-DD': { done: bool, accounts: { monzo: { count, skipped }, ... } } }
+        scanQueue: [] // Extracted items waiting to be reconciled
       };
     }
 
@@ -521,12 +786,15 @@
           ...def,
           ...parsed,
           goal: { ...def.goal, ...(parsed.goal || {}) },
+          reminder: { ...def.reminder, ...(parsed.reminder || {}) },
           startBalances: { ...def.startBalances, ...(parsed.startBalances || {}) },
           transactions: Array.isArray(parsed.transactions) && parsed.transactions.length ? parsed.transactions : def.transactions,
           baselines: { ...def.baselines, ...(parsed.baselines || {}) },
           baselineMeta: parsed.baselineMeta || {},
           checked: parsed.checked || {},
-          logs: Array.isArray(parsed.logs) ? parsed.logs : []
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          checkIns: parsed.checkIns || {},
+          scanQueue: Array.isArray(parsed.scanQueue) ? parsed.scanQueue : []
         };
       } catch (e) {
         return getDefaultState();
@@ -535,14 +803,41 @@
 
     let state = loadState();
     let activeModalTxId = null;
+    let selectedScanAccount = 'monzo';
+    let sessionScreenshots = { monzo: [], nationwide: [], revolut: [], virgin: [] }; // In-memory previews for current session
+    let scanProgress = { running: false, text: '', pct: 0 };
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function gbp(n) {
-      const sign = n < 0 ? '-' : '';
-      return sign + '£' + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    function getTodayCheckIn() {
+      const key = todayISO();
+      if (!state.checkIns[key]) {
+        state.checkIns[key] = {
+          done: false,
+          accounts: {
+            monzo:      { count: 0, skipped: false },
+            nationwide: { count: 0, skipped: false },
+            revolut:    { count: 0, skipped: false },
+            virgin:     { count: 0, skipped: false }
+          }
+        };
+      }
+      return state.checkIns[key];
+    }
+
+    function getShoppingWeeksForMonth(mk) {
+      const shopTxs = state.transactions
+        .filter(t => t.month === mk && t.series === 'shoppot')
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (shopTxs.length) {
+        return shopTxs.map((t, i) => ({
+          key: t.id, txId: t.id, label: `Wk ${i + 1} (${formatDayLabel(t.date)})`, budget: Number(t.amount)
+        }));
+      }
+      const [y, m] = mk.split('-').map(Number);
+      return [1, 2, 3, 4].map(i => ({ key: `${mk}-wk${i}`, txId: null, label: `Wk ${i} (${MONTH_NAMES[m - 1]})`, budget: WEEKLY_SHOP_CAP }));
     }
 
     function getExtraLogImpact(mk) {
@@ -576,10 +871,8 @@
       const baseMap = new Map(baseRows.map(r => [r.id, r]));
       const currMap = new Map(currRows.map(r => [r.id, r]));
 
-      let baselineIn = 0, baselineOut = 0;
+      let baselineIn = 0, baselineOut = 0, currentIn = 0, currentOut = 0;
       baseRows.forEach(r => { if (r.type === 'in') baselineIn += Number(r.amount); else baselineOut += Number(r.amount); });
-
-      let currentIn = 0, currentOut = 0;
       currRows.forEach(r => { if (r.type === 'in') currentIn += Number(r.amount); else currentOut += Number(r.amount); });
 
       const extra = getExtraLogImpact(mk);
@@ -591,42 +884,25 @@
         if (!base) {
           const netDelta = curr.type === 'in' ? currAmt : -currAmt;
           changes.push({
-            id: curr.id,
-            txId: curr.id,
-            status: 'Added',
-            title: curr.title,
-            category: curr.category || 'Custom',
-            type: curr.type,
-            date: curr.date,
-            baseAmt: 0,
-            currAmt,
-            netDelta,
+            id: curr.id, txId: curr.id, status: 'Added', title: curr.title,
+            category: curr.category || 'Custom', type: curr.type, date: curr.date,
+            baseAmt: 0, currAmt, netDelta,
             spendDelta: curr.type === 'out' ? currAmt : 0,
             incomeDelta: curr.type === 'in' ? currAmt : 0,
-            note: 'Added since start of month'
+            note: curr.account ? `Added from ${getAccount(curr.account)?.short || curr.account}` : 'Added since start of month'
           });
         } else {
           const baseAmt = Number(base.amount);
-          const baseSigned = base.type === 'in' ? baseAmt : -baseAmt;
-          const currSigned = curr.type === 'in' ? currAmt : -currAmt;
-          const netDelta = currSigned - baseSigned;
+          const netDelta = (curr.type === 'in' ? currAmt : -currAmt) - (base.type === 'in' ? baseAmt : -baseAmt);
           const metaChanged = (curr.date !== base.date) || (curr.title !== base.title) || (curr.type !== base.type);
           if (Math.abs(netDelta) > 0.005 || metaChanged) {
             const notes = [];
             if (curr.date !== base.date) notes.push(`Date: ${formatDayLabel(base.date)} → ${formatDayLabel(curr.date)}`);
-            if (curr.title !== base.title) notes.push(`Renamed from "${base.title}"`);
-            if (curr.type !== base.type) notes.push(`Type changed to ${curr.type === 'in' ? 'Incoming' : 'Outgoing'}`);
+            if (curr.title !== base.title) notes.push(`Renamed`);
             changes.push({
-              id: curr.id,
-              txId: curr.id,
-              status: Math.abs(netDelta) > 0.005 ? 'Edited' : 'Date/Name',
-              title: curr.title,
-              category: curr.category || base.category || 'General',
-              type: curr.type,
-              date: curr.date,
-              baseAmt,
-              currAmt,
-              netDelta,
+              id: curr.id, txId: curr.id, status: Math.abs(netDelta) > 0.005 ? 'Edited' : 'Date/Name',
+              title: curr.title, category: curr.category || base.category || 'General', type: curr.type, date: curr.date,
+              baseAmt, currAmt, netDelta,
               spendDelta: (curr.type === 'out' && base.type === 'out') ? (currAmt - baseAmt) : (curr.type === 'out' ? currAmt : (base.type === 'out' ? -baseAmt : 0)),
               incomeDelta: (curr.type === 'in' && base.type === 'in') ? (currAmt - baseAmt) : (curr.type === 'in' ? currAmt : (base.type === 'in' ? -baseAmt : 0)),
               note: notes.join(' • ')
@@ -638,21 +914,13 @@
       baseRows.forEach(base => {
         if (!currMap.has(base.id)) {
           const baseAmt = Number(base.amount);
-          const netDelta = base.type === 'out' ? baseAmt : -baseAmt;
           changes.push({
-            id: base.id,
-            txId: null,
-            status: 'Removed',
-            title: base.title,
-            category: base.category || 'General',
-            type: base.type,
-            date: base.date,
-            baseAmt,
-            currAmt: 0,
-            netDelta,
+            id: base.id, txId: null, status: 'Removed', title: base.title,
+            category: base.category || 'General', type: base.type, date: base.date,
+            baseAmt, currAmt: 0, netDelta: base.type === 'out' ? baseAmt : -baseAmt,
             spendDelta: base.type === 'out' ? -baseAmt : 0,
             incomeDelta: base.type === 'in' ? -baseAmt : 0,
-            note: 'Deleted or moved to another month'
+            note: 'Deleted or moved out'
           });
         }
       });
@@ -660,56 +928,27 @@
       extra.unbudgetedItems.forEach(l => {
         const amt = Number(l.amount);
         changes.push({
-          id: l.id,
-          txId: null,
-          logId: l.id,
-          status: 'Unbudgeted',
-          title: l.desc,
-          category: 'Unbudgeted',
-          type: 'out',
-          date: l.date || '',
-          baseAmt: 0,
-          currAmt: amt,
-          netDelta: -amt,
-          spendDelta: amt,
-          incomeDelta: 0,
+          id: l.id, txId: null, status: 'Unbudgeted', title: l.desc, category: 'Unbudgeted',
+          type: 'out', date: l.date || '', baseAmt: 0, currAmt: amt, netDelta: -amt, spendDelta: amt, incomeDelta: 0,
           note: `Logged by ${l.user}`
         });
       });
 
       if (extra.costcoOver > 0.005) {
         changes.push({
-          id: `over-costco-${mk}`,
-          txId: null,
-          status: 'Over Cap',
-          title: 'Costco Logged Overspend',
-          category: 'Food',
-          type: 'out',
-          date: '',
-          baseAmt: extra.costcoBudget,
-          currAmt: extra.costcoSpent,
-          netDelta: -extra.costcoOver,
-          spendDelta: extra.costcoOver,
-          incomeDelta: 0,
-          note: `Logged ${gbp(extra.costcoSpent)} vs ${gbp(extra.costcoBudget)} cap`
+          id: `over-costco-${mk}`, txId: null, status: 'Over Cap', title: 'Costco Over Cap', category: 'Food',
+          type: 'out', date: '', baseAmt: extra.costcoBudget, currAmt: extra.costcoSpent,
+          netDelta: -extra.costcoOver, spendDelta: extra.costcoOver, incomeDelta: 0,
+          note: `${gbp(extra.costcoSpent)} logged vs ${gbp(extra.costcoBudget)} cap`
         });
       }
 
       extra.potOvers.forEach((po, idx) => {
         changes.push({
-          id: `over-pot-${mk}-${idx}`,
-          txId: null,
-          status: 'Over Cap',
-          title: `Weekly Shopping Over Cap — ${po.label}`,
-          category: 'Food',
-          type: 'out',
-          date: '',
-          baseAmt: po.budget,
-          currAmt: po.spent,
-          netDelta: -po.over,
-          spendDelta: po.over,
-          incomeDelta: 0,
-          note: `Logged ${gbp(po.spent)} vs ${gbp(po.budget)} cap`
+          id: `over-pot-${mk}-${idx}`, txId: null, status: 'Over Cap', title: `Weekly Shopping Over Cap — ${po.label}`,
+          category: 'Food', type: 'out', date: '', baseAmt: po.budget, currAmt: po.spent,
+          netDelta: -po.over, spendDelta: po.over, incomeDelta: 0,
+          note: `${gbp(po.spent)} logged vs ${gbp(po.budget)} cap`
         });
       });
 
@@ -729,61 +968,596 @@
 
       const categories = Object.values(catMap).sort((a, b) => Math.abs(b.netDelta) - Math.abs(a.netDelta));
       changes.sort((a, b) => Math.abs(b.netDelta) - Math.abs(a.netDelta));
-
       const baselineNet = baselineIn - baselineOut;
       const currentNet = currentIn - currentOut - extra.extraTotal;
-      const netDiff = currentNet - baselineNet;
 
       return {
         baselineIn, baselineOut, baselineNet,
         currentIn, currentOut, extraTotal: extra.extraTotal, currentNet,
-        netDiff, spentMore, spentLess, incomeMore, incomeLess,
-        categories, changes
+        netDiff: currentNet - baselineNet,
+        spentMore, spentLess, incomeMore, incomeLess, categories, changes
       };
     }
 
-    function lockCurrentAsBaseline() {
-      const mk = state.month;
-      if (!confirm(`Lock ${formatMonthLabel(mk)}'s current rows as the new Start-of-Month Assumptions? Current variances for this month will reset to £0.00.`)) return;
-      state.baselines[mk] = state.transactions
-        .filter(t => t.month === mk)
-        .map(t => ({
-          id: t.id,
-          series: t.series || null,
-          date: t.date,
-          title: t.title,
-          category: t.category,
-          type: t.type,
-          amount: Number(t.amount)
+    // ==================== SCREENSHOT OCR + SMART MATCHING ENGINE ====================
+
+    function normaliseText(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function isLikelyTransfer(merchant) {
+      const m = normaliseText(merchant);
+      return TRANSFER_KEYWORDS.some(k => m.includes(k));
+    }
+
+    function matchExtractedToPlan(item, mk) {
+      const monthTxs = state.transactions.filter(t => t.month === mk);
+      const norm = normaliseText(item.merchant);
+      const amt = Number(item.amount) || 0;
+      let best = null;
+      let bestScore = 0;
+
+      monthTxs.forEach(tx => {
+        if (tx.type !== item.type) return;
+        let score = 0;
+        const txNorm = normaliseText(tx.title);
+
+        // 1. Direct alias match (includes Andrea Molnar & Emily Fletcher / Sunflower)
+        const aliases = SERIES_ALIASES[tx.series] || [];
+        let aliasHit = false;
+        for (const a of aliases) {
+          if (norm.includes(a.trim())) { aliasHit = true; break; }
+        }
+        if (aliasHit) score += 65;
+
+        // 2. Word overlap with transaction title
+        const words = txNorm.split(' ').filter(w => w.length >= 3 && !['the','and','ltd','limited','monthly','cap','weekly'].includes(w));
+        let wordHits = 0;
+        words.forEach(w => { if (norm.includes(w)) wordHits++; });
+        if (wordHits > 0) score += Math.min(50, wordHits * 25);
+
+        // 3. Amount closeness
+        const diff = Math.abs(Number(tx.amount) - amt);
+        if (diff < 0.02) score += 40;
+        else if (diff <= 2.00) score += 25;
+        else if (diff <= 10.00 && score > 0) score += 12;
+        else if (tx.series === 'shoppot' && aliasHit) score += 15; // Supermarket spend maps to Weekly Shopping
+
+        // 4. Prefer unchecked (Left to Go) rows when multiple recurring rows exist (e.g. 4x Tutor or 2x Cleaner)
+        if (!state.checked[tx.id]) score += 8;
+
+        // 5. Disambiguate Mortgage 1 (£473.38) vs Mortgage 2 (£815.47) by amount
+        if ((tx.series === 'mort1' || tx.series === 'mort2') && diff > 50) score -= 40;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = tx;
+        }
+      });
+
+      // Only accept confident match (>= 55) or exact-amount + partial name (>= 48)
+      if (best && bestScore >= 52) {
+        return {
+          matchedTxId: best.id,
+          matchedTitle: best.title,
+          matchedSeries: best.series || '',
+          plannedAmount: Number(best.amount),
+          confidence: bestScore >= 85 ? 'High' : 'Likely',
+          isSupermarket: best.series === 'shoppot'
+        };
+      }
+      return null;
+    }
+
+    function preprocessImageForOCR(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(2.2, Math.max(1.2, 1400 / Math.max(img.width, 1)));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // Detect dark mode screenshot (e.g. Revolut / Monzo dark mode) & invert + boost contrast for Tesseract
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          let lumSum = 0;
+          const step = 16;
+          let count = 0;
+          for (let i = 0; i < d.length; i += 4 * step) {
+            lumSum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            count++;
+          }
+          const avgLum = lumSum / Math.max(count, 1);
+          const isDark = avgLum < 125;
+
+          for (let i = 0; i < d.length; i += 4) {
+            let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (isDark) g = 255 - g;
+            // Mild contrast stretch
+            g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+            d[i] = d[i + 1] = d[i + 2] = g;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+        img.src = url;
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function parseBankOCRText(rawText, accountId) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const ignoreRe = /^(today|yesterday|pending|completed|balance|available|current balance|credit limit|total|activity|transactions|home|payments|savings|cards|hub|search|filter|statement|monzo|nationwide|revolut|virgin money|feed|upcoming|\d{1,2}:\d{2}|5g|4g|lte|\d{1,3}%)$/i;
+      const amtRe = /([+-]?)\s*[£$€]?\s*(\d{1,3}(?:,\d{3})*\.\d{2})\s*(CR|DR)?$/i;
+      const items = [];
+      let prevTextLine = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].replace(/[|¦]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!line || ignoreRe.test(line)) { prevTextLine = ''; continue; }
+
+        const m = line.match(amtRe);
+        if (m) {
+          const signStr = (m[1] || '').trim();
+          const num = parseFloat(m[2].replace(/,/g, ''));
+          const crdr = (m[3] || '').toUpperCase();
+          if (isNaN(num) || num <= 0 || num > 25000) continue;
+
+          // Extract merchant from same line before the amount, or fallback to previous line
+          let merchant = line.slice(0, m.index).replace(/[£$€]+$/, '').trim();
+          merchant = merchant.replace(/^[•·\-–—\*\s]+/, '').trim();
+          if (merchant.length < 2 && prevTextLine && !ignoreRe.test(prevTextLine)) {
+            merchant = prevTextLine;
+          }
+          // Skip balance headers like "Available balance £1,234.56"
+          if (/balance|available|limit|credit remaining|minimum payment|statement/i.test(merchant)) {
+            prevTextLine = '';
+            continue;
+          }
+          if (!merchant || merchant.length < 2) merchant = `${getAccount(accountId)?.short || 'Bank'} Transaction`;
+
+          // Clean common OCR artifacts
+          merchant = merchant.replace(/\s+\d{1,2}:\d{2}$/, '').trim();
+
+          let type = 'out';
+          if (signStr === '+' || crdr === 'CR') type = 'in';
+          else if (/salary|wages|dwp|hmrc|child benefit|pension|refund/i.test(merchant) && signStr !== '-') type = 'in';
+
+          items.push({ merchant, amount: Number(num.toFixed(2)), type });
+          prevTextLine = '';
+        } else {
+          // Keep as potential merchant line if next line only has the £ amount
+          if (line.length >= 2 && !/^\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(line)) {
+            prevTextLine = line;
+          }
+        }
+      }
+      return items;
+    }
+
+    async function extractWithGeminiVision(file, accountId) {
+      const b64 = await fileToBase64(file);
+      const acctName = getAccount(accountId)?.name || accountId;
+      const prompt = `You are reading a UK mobile banking screenshot from ${acctName}. Extract EVERY visible transaction row (ignore running balances, available balance, credit limits, headers, and dates alone). Return ONLY a valid JSON array of objects with keys: "merchant" (string), "amount" (positive number in GBP), "type" ("out" for money spent/paid out, "in" for money received/refunded).`;
+
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!resp.ok) throw new Error('Gemini API error ' + resp.status);
+      const data = await resp.json();
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const parsed = JSON.parse(txt);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(x => x && x.merchant && Number(x.amount) > 0)
+        .map(x => ({
+          merchant: String(x.merchant).trim(),
+          amount: Number(parseFloat(x.amount).toFixed(2)),
+          type: x.type === 'in' ? 'in' : 'out'
         }));
-      state.baselineMeta[mk] = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      saveState();
-      render();
     }
 
-    function resetMonthBaselineToDefault() {
-      const mk = state.month;
-      if (!confirm(`Restore ${formatMonthLabel(mk)}'s baseline back to the original default start-of-month assumptions?`)) return;
-      const defTxs = buildDefaultTransactions().filter(t => t.month === mk);
-      state.baselines[mk] = defTxs.map(t => ({
-        id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount)
-      }));
-      delete state.baselineMeta[mk];
-      saveState();
+    async function handleScreenshotUpload(event, accountId) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+
+      selectedScanAccount = accountId;
+      const checkIn = getTodayCheckIn();
+      checkIn.accounts[accountId].skipped = false;
+
+      scanProgress = { running: true, text: `Preparing ${files.length} screenshot${files.length > 1 ? 's' : ''}...`, pct: 8 };
       render();
+
+      let totalExtracted = 0;
+      let duplicatesSkipped = 0;
+      let worker = null;
+
+      try {
+        const useGemini = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
+        if (!useGemini) {
+          if (typeof Tesseract === 'undefined') {
+            throw new Error('OCR library still loading — please wait 3 seconds and try again.');
+          }
+          scanProgress = { running: true, text: 'Starting built-in OCR reader...', pct: 15 };
+          render();
+          worker = await Tesseract.createWorker('eng');
+        }
+
+        for (let idx = 0; idx < files.length; idx++) {
+          const file = files[idx];
+          const previewUrl = URL.createObjectURL(file);
+          sessionScreenshots[accountId].push({ id: 'ss-' + Date.now() + '-' + idx, name: file.name, url: previewUrl });
+          checkIn.accounts[accountId].count = (checkIn.accounts[accountId].count || 0) + 1;
+
+          scanProgress = {
+            running: true,
+            text: `Reading ${getAccount(accountId)?.short} (${idx + 1} of ${files.length})...`,
+            pct: Math.round(20 + ((idx) / files.length) * 70)
+          };
+          render();
+
+          let extracted = [];
+          if (useGemini) {
+            extracted = await extractWithGeminiVision(file, accountId);
+          } else {
+            const processed = await preprocessImageForOCR(file);
+            const res = await worker.recognize(processed);
+            extracted = parseBankOCRText(res.data.text || '', accountId);
+          }
+
+          // Deduplicate overlapping scrolling screenshots & enqueue
+          extracted.forEach((rawItem, j) => {
+            const normKey = `${accountId}|${normaliseText(rawItem.merchant).slice(0, 18)}|${rawItem.amount.toFixed(2)}|${rawItem.type}`;
+            const exists = state.scanQueue.some(q => q.dedupeKey === normKey && q.month === state.month);
+            if (exists) {
+              duplicatesSkipped++;
+              return;
+            }
+            const match = matchExtractedToPlan(rawItem, state.month);
+            state.scanQueue.unshift({
+              id: `scan-${Date.now()}-${idx}-${j}`,
+              dedupeKey: normKey,
+              month: state.month,
+              date: clampDate(state.month, new Date().getDate()),
+              account: accountId,
+              merchant: rawItem.merchant,
+              amount: rawItem.amount,
+              type: rawItem.type,
+              isTransfer: isLikelyTransfer(rawItem.merchant),
+              match,
+              status: 'pending' // pending | resolved | ignored
+            });
+            totalExtracted++;
+          });
+        }
+
+        if (worker) await worker.terminate();
+        saveState();
+        scanProgress = { running: false, text: '', pct: 100 };
+        render();
+
+        if (totalExtracted > 0) {
+          showToast(`Found ${totalExtracted} item${totalExtracted > 1 ? 's' : ''}${duplicatesSkipped ? ` (${duplicatesSkipped} overlap skipped)` : ''}`);
+        } else {
+          showToast('Screenshot saved — tap "+ Add Line" if text was unclear');
+        }
+      } catch (err) {
+        if (worker) { try { await worker.terminate(); } catch (e) {} }
+        scanProgress = { running: false, text: '', pct: 0 };
+        saveState();
+        render();
+        showToast(err.message || 'Could not read screenshot — add lines manually');
+      }
     }
 
-    function applyLoggedToCashFlow(txId, spentAmount) {
-      const tx = state.transactions.find(t => t.id === txId);
+    function rematchScanQueue() {
+      state.scanQueue.forEach(item => {
+        if (item.status === 'pending' && item.month === state.month) {
+          item.match = matchExtractedToPlan(item, state.month);
+        }
+      });
+    }
+
+    function confirmMatchedScanItem(scanId) {
+      const item = state.scanQueue.find(x => x.id === scanId);
+      if (!item || !item.match) return;
+      const tx = state.transactions.find(t => t.id === item.match.matchedTxId);
       if (!tx) return;
-      if (!confirm(`Update "${tx.title}" (${formatDayLabel(tx.date)}) in Cash Flow from ${gbp(tx.amount)} to your logged spend of ${gbp(spentAmount)} and mark it Gone?`)) return;
-      tx.amount = Number(spentAmount.toFixed(2));
-      state.checked[txId] = true;
+
+      // If it's a supermarket spend matched to Weekly Shopping, log into that week's Shopping Pot!
+      if (item.match.isSupermarket) {
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          month: state.month,
+          weekKey: tx.id,
+          week: formatDayLabel(tx.date),
+          category: 'Weekly Shopping',
+          desc: `${item.merchant} (${getAccount(item.account)?.short || item.account})`,
+          amount: Number(item.amount),
+          user: state.user,
+          date: new Date().toLocaleDateString('en-GB')
+        });
+        item.status = 'resolved';
+        item.resolvedNote = `Logged to Weekly Shopping pot`;
+      } else {
+        tx.amount = Number(item.amount);
+        tx.account = item.account;
+        state.checked[tx.id] = true;
+        item.status = 'resolved';
+        item.resolvedNote = `Matched & ticked Gone (${tx.title})`;
+      }
+      rematchScanQueue();
+      saveState();
+      render();
+      showToast(item.resolvedNote);
+    }
+
+    function addUnlistedScanItem(scanId, mode) {
+      const item = state.scanQueue.find(x => x.id === scanId);
+      if (!item) return;
+
+      if (mode === 'pot') {
+        const weeks = getShoppingWeeksForMonth(state.month);
+        const targetWk = weeks[0];
+        state.logs.unshift({
+          id: 'log-' + Date.now(),
+          month: state.month,
+          weekKey: targetWk ? targetWk.key : '',
+          week: targetWk ? targetWk.label : formatMonthLabel(state.month),
+          category: 'Weekly Shopping',
+          desc: `${item.merchant} (${getAccount(item.account)?.short || item.account})`,
+          amount: Number(item.amount),
+          user: state.user,
+          date: new Date().toLocaleDateString('en-GB')
+        });
+        item.status = 'resolved';
+        item.resolvedNote = 'Added to Weekly Shopping Pot';
+      } else {
+        const txType = mode === 'in' ? 'in' : 'out';
+        const id = 'scan-tx-' + Date.now();
+        const cat = txType === 'in' ? 'Income' : 'Custom';
+        state.transactions.push({
+          id,
+          series: null,
+          month: state.month,
+          date: item.date || clampDate(state.month, new Date().getDate()),
+          title: item.merchant,
+          category: cat,
+          type: txType,
+          amount: Number(item.amount),
+          origAmount: Number(item.amount),
+          account: item.account,
+          isCustom: true
+        });
+        state.checked[id] = true;
+        state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
+        item.status = 'resolved';
+        item.resolvedNote = txType === 'in' ? 'Added as Incoming' : 'Added as Expense & ticked Gone';
+      }
+      saveState();
+      render();
+      showToast(item.resolvedNote);
+    }
+
+    function updateScanItemField(scanId, field, value) {
+      const item = state.scanQueue.find(x => x.id === scanId);
+      if (!item) return;
+      if (field === 'merchant') item.merchant = value;
+      if (field === 'amount') {
+        const n = parseFloat(value);
+        if (!isNaN(n) && n >= 0) item.amount = n;
+      }
+      item.match = matchExtractedToPlan(item, state.month);
+      saveState();
+    }
+
+    function ignoreScanItem(scanId) {
+      const item = state.scanQueue.find(x => x.id === scanId);
+      if (!item) return;
+      item.status = 'ignored';
       saveState();
       render();
     }
 
-    function setUser(u) { state.user = u; saveState(); render(); }
+    function clearResolvedScans() {
+      state.scanQueue = state.scanQueue.filter(q => q.status === 'pending' || q.month !== state.month);
+      saveState();
+      render();
+    }
+
+    function toggleSkipAccountToday(accountId) {
+      const checkIn = getTodayCheckIn();
+      checkIn.accounts[accountId].skipped = !checkIn.accounts[accountId].skipped;
+      saveState();
+      render();
+    }
+
+    function completeTodayCheckIn() {
+      const checkIn = getTodayCheckIn();
+      checkIn.done = true;
+      saveState();
+      updateEveningBanner();
+      render();
+      showToast('Today’s check-in complete ✓');
+    }
+
+    // ==================== 9:00 PM DAILY PROMPT & IPHONE ALERT ====================
+
+    function checkShouldShowEveningPrompt() {
+      if (!state.reminder || !state.reminder.enabled) return false;
+      const checkIn = getTodayCheckIn();
+      if (checkIn.done) return false;
+      if (state.reminder.snoozedUntil && Date.now() < state.reminder.snoozedUntil) return false;
+
+      const now = new Date();
+      const [h, m] = (state.reminder.time || '21:00').split(':').map(Number);
+      const minsNow = now.getHours() * 60 + now.getMinutes();
+      const minsTarget = h * 60 + m;
+      return minsNow >= minsTarget;
+    }
+
+    function updateEveningBanner() {
+      const show = checkShouldShowEveningPrompt();
+      const banner = document.getElementById('eveningBanner');
+      const bellDot = document.getElementById('bellDot');
+      if (banner) banner.classList.toggle('hidden', !show || state.tab === 'scan');
+      if (bellDot) bellDot.classList.toggle('hidden', !show);
+
+      // Fire browser notification once per day if permitted and app is active at/after 9pm
+      if (show && 'Notification' in window && Notification.permission === 'granted') {
+        const key = 'notified_' + todayISO();
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1');
+          try {
+            new Notification('9:00 PM Money Check-In', {
+              body: 'Upload today’s screenshots for Monzo, Nationwide, Revolut & Virgin CC.'
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    function startEveningCheckIn() {
+      state.tab = 'scan';
+      saveState();
+      render();
+      updateEveningBanner();
+    }
+
+    function markTodayNoSpend() {
+      const checkIn = getTodayCheckIn();
+      ACCOUNTS.forEach(a => {
+        if ((checkIn.accounts[a.id].count || 0) === 0) checkIn.accounts[a.id].skipped = true;
+      });
+      checkIn.done = true;
+      saveState();
+      updateEveningBanner();
+      render();
+      showToast('Marked nothing to upload today ✓');
+    }
+
+    function snoozeEveningPrompt() {
+      state.reminder.snoozedUntil = Date.now() + 60 * 60 * 1000;
+      saveState();
+      updateEveningBanner();
+    }
+
+    function openReminderModal() {
+      document.getElementById('reminderTimeInput').value = state.reminder.time || '21:00';
+      document.getElementById('reminderEnabledInput').checked = state.reminder.enabled !== false;
+      document.getElementById('reminderModal').classList.remove('hidden');
+    }
+    function closeReminderModal() { document.getElementById('reminderModal').classList.add('hidden'); }
+    function saveReminderSettings() {
+      state.reminder.time = document.getElementById('reminderTimeInput').value || '21:00';
+      state.reminder.enabled = document.getElementById('reminderEnabledInput').checked;
+      state.reminder.snoozedUntil = 0;
+      saveState();
+      updateEveningBanner();
+      showToast(`Daily prompt set for ${state.reminder.time}`);
+    }
+
+    function getCheckInUrl() {
+      const base = window.location.href.split('?')[0];
+      return `${base}?checkin=1`;
+    }
+
+    function copyCheckInUrl() {
+      const url = getCheckInUrl();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => showToast('Direct Check-In link copied'));
+      } else {
+        prompt('Copy this link:', url);
+      }
+    }
+
+    function download9pmCalendarAlert() {
+      const [hh, mm] = (state.reminder.time || '21:00').split(':');
+      const now = new Date();
+      const y = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const da = String(now.getDate()).padStart(2, '0');
+      const dtStart = `${y}${mo}${da}T${hh}${mm}00`;
+      const endMin = (parseInt(mm, 10) + 10) % 60;
+      const endHr = (parseInt(hh, 10) + (parseInt(mm, 10) + 10 >= 60 ? 1 : 0)) % 24;
+      const dtEnd = `${y}${mo}${da}T${String(endHr).padStart(2, '0')}${String(endMin).padStart(2, '0')}00`;
+      const url = getCheckInUrl();
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Team Stephens Budget//9pm Check-In//EN',
+        'BEGIN:VEVENT',
+        `UID:team-stephens-9pm-checkin-${Date.now()}@stephens.app`,
+        `DTSTAMP:${dtStart}Z`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        'RRULE:FREQ=DAILY',
+        'SUMMARY:Upload Bank Screenshots (Monzo / Nationwide / Revolut / Virgin)',
+        `DESCRIPTION:9pm daily check-in — tap to open Team Stephens Budget and upload today's screenshots:\\n${url}`,
+        `URL:${url}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Time to upload today\'s bank screenshots!',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'team-stephens-9pm-checkin.ics';
+      a.click();
+      showToast('Calendar alert downloaded — open to add to iPhone');
+    }
+
+    function requestBrowserNotification() {
+      if (!('Notification' in window)) {
+        showToast('Use the Calendar alert (.ics) on iPhone Safari');
+        return;
+      }
+      Notification.requestPermission().then(res => {
+        showToast(res === 'granted' ? 'Notifications enabled ✓' : 'Notification permission not granted');
+      });
+    }
+
+    // ==================== STANDARD APP ACTIONS ====================
+
+    function toggleUser() {
+      state.user = state.user === 'Anthony' ? 'Laura' : 'Anthony';
+      saveState();
+      render();
+      showToast(`Switched to ${state.user}`);
+    }
     function setMonth(m) { state.month = m; saveState(); render(); }
     function stepMonth(delta) {
       const idx = MONTH_KEYS.indexOf(state.month);
@@ -794,7 +1568,7 @@
         render();
       }
     }
-    function setTab(t) { state.tab = t; saveState(); render(); }
+    function setTab(t) { state.tab = t; saveState(); render(); updateEveningBanner(); }
     function setFilter(f) { state.filter = f; saveState(); render(); }
     function setVarFilter(f) { state.varFilter = f; saveState(); render(); }
     function setSearch(q) {
@@ -802,7 +1576,7 @@
       const listEl = document.getElementById('txList');
       if (listEl) {
         const monthTxs = state.transactions.filter(tx => tx.month === state.month);
-        listEl.innerHTML = renderTxItems(monthTxs);
+        listEl.innerHTML = renderGroupedTxFeed(monthTxs);
       }
     }
 
@@ -814,34 +1588,30 @@
       render();
     }
 
-    // Edit / Confirm Modal
+    // Edit Item Modal
     function openItemModal(id) {
       const tx = state.transactions.find(x => x.id === id);
       if (!tx) return;
       activeModalTxId = id;
       const isGone = !!state.checked[id];
       const baseRow = (state.baselines[tx.month] || []).find(b => b.id === tx.id);
-      document.getElementById('itemModalHeader').textContent = isGone ? 'Currently Marked Gone' : 'Left to Go';
+      document.getElementById('itemModalHeader').textContent = isGone ? 'Cleared / Gone' : 'Scheduled / Left to Go';
       document.getElementById('itemModalTitle').value = tx.title;
       document.getElementById('itemModalDate').value = tx.date;
       document.getElementById('itemModalType').value = tx.type;
       document.getElementById('itemModalAmount').value = Number(tx.amount).toFixed(2);
       document.getElementById('itemModalCategory').value = tx.category || 'General';
+      document.getElementById('itemModalAccount').value = tx.account || '';
       document.getElementById('itemModalApplyFuture').checked = false;
       document.getElementById('itemModalApplyFutureWrap').classList.toggle('hidden', !tx.series);
       document.getElementById('itemModalOriginal').textContent = baseRow
-        ? `Start-of-month assumption: ${gbp(baseRow.amount)} (${formatDayLabel(baseRow.date)})`
+        ? `Start-of-month plan: ${gbp(baseRow.amount)} (${formatDayLabel(baseRow.date)})`
         : 'Added after start-of-month baseline';
       document.getElementById('itemModalPrimaryBtn').textContent = isGone ? 'Save & Keep Gone' : 'Save & Mark Gone';
       document.getElementById('itemModalUntickBtn').classList.toggle('hidden', !isGone);
       document.getElementById('itemModal').classList.remove('hidden');
     }
-
-    function closeItemModal() {
-      activeModalTxId = null;
-      document.getElementById('itemModal').classList.add('hidden');
-    }
-
+    function closeItemModal() { activeModalTxId = null; document.getElementById('itemModal').classList.add('hidden'); }
     function saveItemModal(markGone) {
       if (!activeModalTxId) return;
       const tx = state.transactions.find(x => x.id === activeModalTxId);
@@ -851,6 +1621,7 @@
       const type = document.getElementById('itemModalType').value;
       const amount = parseFloat(document.getElementById('itemModalAmount').value);
       const category = document.getElementById('itemModalCategory').value.trim() || 'General';
+      const account = document.getElementById('itemModalAccount').value;
       const applyFuture = document.getElementById('itemModalApplyFuture').checked;
       const origDate = tx.date;
 
@@ -859,6 +1630,7 @@
       tx.type = type === 'in' ? 'in' : 'out';
       if (!isNaN(amount) && amount >= 0) tx.amount = amount;
       tx.category = category;
+      tx.account = account;
 
       if (applyFuture && tx.series) {
         state.transactions.forEach(other => {
@@ -867,42 +1639,35 @@
             other.type = tx.type;
             if (!isNaN(amount) && amount >= 0) other.amount = amount;
             other.category = category;
+            other.account = account;
           }
         });
       }
-
       if (markGone) state.checked[activeModalTxId] = true;
       state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
-      saveState();
-      closeItemModal();
-      render();
+      saveState(); closeItemModal(); render();
     }
-
     function untickItemModal() {
       if (!activeModalTxId) return;
       delete state.checked[activeModalTxId];
-      saveState();
-      closeItemModal();
-      render();
+      saveState(); closeItemModal(); render();
     }
-
     function deleteItemModal() {
       if (!activeModalTxId) return;
       if (!confirm('Delete this row permanently?')) return;
       state.transactions = state.transactions.filter(x => x.id !== activeModalTxId);
       delete state.checked[activeModalTxId];
-      saveState();
-      closeItemModal();
-      render();
+      saveState(); closeItemModal(); render();
     }
 
-    // Add New Row Modal
+    // Add Row Modal
     function openAddRowModal() {
       document.getElementById('newRowTitle').value = '';
       document.getElementById('newRowDate').value = `${state.month}-01`;
       document.getElementById('newRowType').value = 'out';
       document.getElementById('newRowAmount').value = '';
       document.getElementById('newRowCategory').value = 'Custom';
+      document.getElementById('newRowAccount').value = 'nationwide';
       document.getElementById('newRowRepeat').checked = false;
       document.getElementById('newRowGone').checked = false;
       document.getElementById('addRowModal').classList.remove('hidden');
@@ -914,6 +1679,7 @@
       const type = document.getElementById('newRowType').value;
       const amount = parseFloat(document.getElementById('newRowAmount').value);
       const category = document.getElementById('newRowCategory').value.trim() || 'Custom';
+      const account = document.getElementById('newRowAccount').value;
       const repeat = document.getElementById('newRowRepeat').checked;
       const gone = document.getElementById('newRowGone').checked;
       if (!title || isNaN(amount) || amount < 0) return;
@@ -928,22 +1694,20 @@
           const mk = MONTH_KEYS[i];
           const dIso = (i === startIdx) ? date : clampDate(mk, dayNum);
           const id = `${baseSeries}-${mk}`;
-          state.transactions.push({ id, series: baseSeries, month: mk, date: dIso, title, category, type, amount, origAmount: amount, isCustom: true });
+          state.transactions.push({ id, series: baseSeries, month: mk, date: dIso, title, category, type, amount, origAmount: amount, account, isCustom: true });
           if (i === startIdx && gone) state.checked[id] = true;
         }
       } else {
-        const id = baseSeries;
-        state.transactions.push({ id, series: baseSeries, month: startMk, date, title, category, type, amount, origAmount: amount, isCustom: true });
-        if (gone) state.checked[id] = true;
+        state.transactions.push({ id: baseSeries, series: baseSeries, month: startMk, date, title, category, type, amount, origAmount: amount, account, isCustom: true });
+        if (gone) state.checked[baseSeries] = true;
       }
 
       state.transactions.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'in' ? -1 : 1) || a.title.localeCompare(b.title));
-      saveState();
-      closeAddRowModal();
-      render();
+      saveState(); closeAddRowModal(); render();
+      showToast('Row added ✓');
     }
 
-    // Start Balance Modal
+    // Balance Modal
     function openBalanceModal() {
       document.getElementById('balanceModalMonth').textContent = formatMonthLabel(state.month);
       document.getElementById('startBalanceInput').value = (state.startBalances[state.month] || 0).toFixed(2);
@@ -982,26 +1746,54 @@
       const weekKey = cat === 'Weekly Shopping' ? sel.value : '';
       const weekLabel = cat === 'Weekly Shopping' && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : formatMonthLabel(state.month);
       state.logs.unshift({
-        id: 'log-' + Date.now(),
-        month: state.month,
-        weekKey,
-        week: weekLabel,
-        category: cat,
-        desc,
-        amount: amt,
-        user: state.user,
-        date: new Date().toLocaleDateString('en-GB')
+        id: 'log-' + Date.now(), month: state.month, weekKey, week: weekLabel, category: cat, desc, amount: amt, user: state.user, date: new Date().toLocaleDateString('en-GB')
       });
       saveState(); closeLogModal(); render();
+      showToast('Spend logged ✓');
     }
     function deleteLog(id) {
       state.logs = state.logs.filter(l => l.id !== id);
       saveState(); render();
     }
 
+    // Manual Scan Line Modal
+    function openManualScanModal(acctId) {
+      document.getElementById('msAccount').value = acctId || selectedScanAccount || 'monzo';
+      document.getElementById('msMerchant').value = '';
+      document.getElementById('msAmount').value = '';
+      document.getElementById('msType').value = 'out';
+      document.getElementById('manualScanModal').classList.remove('hidden');
+    }
+    function closeManualScanModal() { document.getElementById('manualScanModal').classList.add('hidden'); }
+    function saveManualScanLine() {
+      const account = document.getElementById('msAccount').value;
+      const merchant = document.getElementById('msMerchant').value.trim();
+      const amount = parseFloat(document.getElementById('msAmount').value);
+      const type = document.getElementById('msType').value;
+      if (!merchant || isNaN(amount) || amount <= 0) return;
+
+      const rawItem = { merchant, amount: Number(amount.toFixed(2)), type };
+      const match = matchExtractedToPlan(rawItem, state.month);
+      state.scanQueue.unshift({
+        id: 'scan-man-' + Date.now(),
+        dedupeKey: `man-${Date.now()}`,
+        month: state.month,
+        date: clampDate(state.month, new Date().getDate()),
+        account,
+        merchant,
+        amount: rawItem.amount,
+        type,
+        isTransfer: isLikelyTransfer(merchant),
+        match,
+        status: 'pending'
+      });
+      saveState(); closeManualScanModal(); render();
+      showToast(match ? `Matched to ${match.matchedTitle}` : 'Added as unlisted item');
+    }
+
     // Goal Modal
     function openGoalModal() {
-      document.getElementById('goalNameInput').value = state.goal.name || 'Savings Target';
+      document.getElementById('goalNameInput').value = state.goal.name || 'Savings Goal';
       document.getElementById('goalAmountInput').value = state.goal.amount || 2000;
       document.getElementById('goalStartInput').value = state.goal.startDate || '2027-01-01';
       document.getElementById('goalEndInput').value = state.goal.endDate || '2027-03-31';
@@ -1009,7 +1801,7 @@
     }
     function closeGoalModal() { document.getElementById('goalModal').classList.add('hidden'); }
     function saveGoalSettings() {
-      const name = document.getElementById('goalNameInput').value.trim() || 'Savings Target';
+      const name = document.getElementById('goalNameInput').value.trim() || 'Savings Goal';
       const amount = parseFloat(document.getElementById('goalAmountInput').value);
       const startDate = document.getElementById('goalStartInput').value || '2027-01-01';
       const endDate = document.getElementById('goalEndInput').value || '2027-03-31';
@@ -1017,14 +1809,30 @@
       saveState(); closeGoalModal(); render();
     }
 
-    // Sync / Backup Modal
-    function openSyncModal() { document.getElementById('syncModal').classList.remove('hidden'); }
+    // Settings / Sync Modal
+    function openSyncModal() {
+      document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
+      const badge = document.getElementById('ocrModeBadge');
+      if (state.geminiApiKey) {
+        badge.textContent = 'Gemini AI Vision';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#0075EB]';
+      } else {
+        badge.textContent = 'Built-In OCR';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+      }
+      document.getElementById('syncModal').classList.remove('hidden');
+    }
     function closeSyncModal() { document.getElementById('syncModal').classList.add('hidden'); }
+    function saveGeminiKey() {
+      state.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+      saveState(); openSyncModal();
+      showToast(state.geminiApiKey ? 'Gemini AI Vision enabled ✓' : 'Switched to Built-In OCR');
+    }
     function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'team-stephens-budget-backup.json';
+      a.download = 'team-stephens-money-backup.json';
       a.click();
     }
     function importData(e) {
@@ -1035,24 +1843,51 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           const def = getDefaultState();
-          state = {
-            ...def,
-            ...parsed,
-            goal: { ...def.goal, ...(parsed.goal || {}) },
-            baselines: { ...def.baselines, ...(parsed.baselines || {}) }
-          };
+          state = { ...def, ...parsed, goal: { ...def.goal, ...(parsed.goal || {}) }, baselines: { ...def.baselines, ...(parsed.baselines || {}) } };
           saveState(); closeSyncModal(); render();
+          showToast('Backup restored ✓');
         } catch (err) { alert('Invalid backup file.'); }
       };
       reader.readAsText(file);
     }
     function resetToDefaults() {
-      if (!confirm('Reset all 16 months, baselines, custom rows, and targets back to the default schedule?')) return;
+      if (!confirm('Reset all 16 months, baselines, scans, and targets to defaults?')) return;
       state = getDefaultState();
+      sessionScreenshots = { monzo: [], nationwide: [], revolut: [], virgin: [] };
       saveState(); closeSyncModal(); render();
     }
 
-    function renderTxItems(monthTxs) {
+    function lockCurrentAsBaseline() {
+      const mk = state.month;
+      if (!confirm(`Lock ${formatMonthLabel(mk)}'s current rows as the new Start-of-Month Assumptions?`)) return;
+      state.baselines[mk] = state.transactions
+        .filter(t => t.month === mk)
+        .map(t => ({ id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount) }));
+      state.baselineMeta[mk] = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      saveState(); render();
+      showToast('Baseline locked ✓');
+    }
+    function resetMonthBaselineToDefault() {
+      const mk = state.month;
+      if (!confirm(`Restore ${formatMonthLabel(mk)}'s baseline back to defaults?`)) return;
+      const defTxs = buildDefaultTransactions().filter(t => t.month === mk);
+      state.baselines[mk] = defTxs.map(t => ({ id: t.id, series: t.series || null, date: t.date, title: t.title, category: t.category, type: t.type, amount: Number(t.amount) }));
+      delete state.baselineMeta[mk];
+      saveState(); render();
+    }
+    function applyLoggedToCashFlow(txId, spentAmount) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      if (!confirm(`Update "${tx.title}" (${formatDayLabel(tx.date)}) from ${gbp(tx.amount)} to ${gbp(spentAmount)} and mark Gone?`)) return;
+      tx.amount = Number(spentAmount.toFixed(2));
+      state.checked[txId] = true;
+      saveState(); render();
+      showToast('Synced to Cash Flow ✓');
+    }
+
+    // ==================== VIEWS (MONZO / REVOLUT INSPIRED) ====================
+
+    function renderGroupedTxFeed(monthTxs) {
       const q = (state.search || '').trim().toLowerCase();
       const baseMap = new Map((state.baselines[state.month] || []).map(b => [b.id, b]));
       const filtered = monthTxs.filter(tx => {
@@ -1065,37 +1900,61 @@
         return true;
       });
       if (!filtered.length) {
-        return '<div class="bg-white rounded-xl p-5 border border-slate-200 text-center text-xs text-slate-400">No matching rows found.</div>';
+        return `<div class="card p-6 text-center text-xs text-[#6B7280]">No transactions match this filter.</div>`;
       }
-      return filtered.map(tx => {
-        const gone = !!state.checked[tx.id];
-        const base = baseMap.get(tx.id);
-        const diff = base ? (Number(tx.amount) - Number(base.amount)) : null;
-        const amtChanged = base && Math.abs(diff) > 0.005;
-        let diffBadge = '';
-        if (!base) {
-          diffBadge = `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">Added</span>`;
-        } else if (amtChanged) {
-          const good = (tx.type === 'out' && diff < 0) || (tx.type === 'in' && diff > 0);
-          diffBadge = `<span class="text-[10px] font-semibold ${good ? 'text-emerald-600' : 'text-rose-600'}">${diff > 0 ? '+' : ''}${gbp(diff)} vs plan</span>`;
+
+      // Group by date like Monzo & Revolut
+      const groups = [];
+      const groupMap = new Map();
+      filtered.forEach(tx => {
+        if (!groupMap.has(tx.date)) {
+          const g = { date: tx.date, items: [] };
+          groupMap.set(tx.date, g);
+          groups.push(g);
         }
-        return `
-          <div onclick="openItemModal('${tx.id}')" class="cursor-pointer w-full text-left bg-white rounded-xl p-3 border ${gone ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <button type="button" onclick="quickToggle(event, '${tx.id}')" class="w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 text-xs font-bold ${gone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'}">
-                ${gone ? '✓' : ''}
-              </button>
-              <div class="min-w-0">
-                <p class="text-sm font-semibold truncate ${gone ? 'text-slate-500 line-through' : 'text-slate-900'}">${escapeHtml(tx.title)}</p>
-                <p class="text-[11px] text-slate-500">${formatDayLabel(tx.date)} • ${escapeHtml(tx.category)}</p>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-bold ${tx.type === 'in' ? 'text-emerald-600' : 'text-slate-900'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
-              ${diffBadge || `<p class="text-[10px] ${gone ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${gone ? 'Gone' : 'Left'}</p>`}
-            </div>
-          </div>`;
-      }).join('');
+        groupMap.get(tx.date).items.push(tx);
+      });
+
+      return groups.map(g => `
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] px-1 pt-1">${formatDayLabel(g.date)}</p>
+          <div class="card overflow-hidden divide-y divide-[#ECEEF2]">
+            ${g.items.map(tx => {
+              const gone = !!state.checked[tx.id];
+              const catStyle = CAT_COLORS[tx.category] || CAT_COLORS.Custom;
+              const acct = getAccount(tx.account);
+              const base = baseMap.get(tx.id);
+              const diff = base ? (Number(tx.amount) - Number(base.amount)) : null;
+              const amtChanged = base && Math.abs(diff) > 0.005;
+              let subTag = '';
+              if (!base) subTag = `<span class="text-[10px] font-bold text-[#0075EB]">Added</span>`;
+              else if (amtChanged) {
+                const good = (tx.type === 'out' && diff < 0) || (tx.type === 'in' && diff > 0);
+                subTag = `<span class="text-[10px] font-bold ${good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${diff > 0 ? '+' : ''}${gbp(diff)}</span>`;
+              }
+              return `
+                <div onclick="openItemModal('${tx.id}')" class="cursor-pointer px-3.5 py-3 flex items-center justify-between gap-3 active:bg-gray-50 transition ${gone ? 'opacity-65' : ''}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="quickToggle(event, '${tx.id}')" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-sm font-bold transition relative" style="background:${gone ? '#E6F7F0' : catStyle.bg};color:${gone ? '#00A86B' : catStyle.fg}">
+                      ${gone ? '✓' : catStyle.icon}
+                    </button>
+                    <div class="min-w-0">
+                      <p class="text-[14px] font-semibold text-[#111827] truncate ${gone ? 'line-through text-gray-500' : ''}">${escapeHtml(tx.title)}</p>
+                      <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span class="text-[11px] text-[#6B7280]">${escapeHtml(tx.category)}</span>
+                        ${acct ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-[14px] font-bold tnum ${tx.type === 'in' ? 'text-[#00A86B]' : 'text-[#111827]'}">${tx.type === 'in' ? '+' : '-'}${gbp(tx.amount)}</p>
+                    <div class="mt-0.5">${subTag || `<span class="text-[10px] font-medium ${gone ? 'text-[#00A86B]' : 'text-[#9CA3AF]'}">${gone ? 'Gone' : 'Left'}</span>`}</div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderCashFlow(monthTxs, startBal, variance) {
@@ -1109,59 +1968,281 @@
 
       const liveBal = startBal + inGone - outGone - variance.extraTotal;
       const projectedEnd = startBal + inGone + inLeft - outGone - outLeft - variance.extraTotal;
+      const pendingScans = state.scanQueue.filter(q => q.status === 'pending' && q.month === state.month).length;
 
       const pills = [
         { key: 'all', label: `All (${monthTxs.length})` },
-        { key: 'left', label: 'Left to Go' },
+        { key: 'left', label: 'Left' },
         { key: 'gone', label: 'Gone' },
-        { key: 'in', label: 'Incomings' },
-        { key: 'out', label: 'Outgoings' }
+        { key: 'in', label: 'In' },
+        { key: 'out', label: 'Out' }
       ];
 
       const varText = Math.abs(variance.netDiff) < 0.005
-        ? 'On plan (£0.00 variance)'
+        ? 'On start-of-month plan'
         : variance.netDiff > 0
-          ? `${gbp(variance.netDiff)} better off vs start of month`
-          : `${gbp(Math.abs(variance.netDiff))} worse off vs start of month`;
-      const varColor = Math.abs(variance.netDiff) < 0.005
-        ? 'bg-slate-800/80 border-slate-700 text-slate-300'
-        : variance.netDiff > 0
-          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-          : 'bg-rose-500/15 border-rose-500/30 text-rose-300';
+          ? `${gbp(variance.netDiff)} better off vs plan`
+          : `${gbp(Math.abs(variance.netDiff))} worse off vs plan`;
 
       return `
-        <section class="bg-[#0b172a] text-white rounded-2xl p-4 shadow-md space-y-3">
-          <div class="flex items-start justify-between">
+        <!-- Hero Balance Card (Clean White Revolut/Monzo Surface) -->
+        <section class="card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Live Bank Balance</p>
-              <p class="text-3xl font-bold mt-0.5">${gbp(liveBal)}</p>
-              <p class="text-xs ${projectedEnd >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">Projected End: <span class="font-bold">${gbp(projectedEnd)}</span></p>
+              <p class="text-xs font-semibold text-[#6B7280]">Live Balance</p>
+              <p class="text-[36px] leading-tight font-extrabold tracking-tight text-[#111827] tnum mt-0.5">${gbp(liveBal)}</p>
+              <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${projectedEnd >= 0 ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#FFF0F2] text-[#E11D48]'} tnum">
+                  End of Month: ${gbp(projectedEnd)}
+                </span>
+              </div>
             </div>
-            <button onclick="openBalanceModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Start: ${gbp(startBal)}</button>
+            <button onclick="openBalanceModal()" class="text-xs font-semibold text-[#111827] bg-[#F6F7F9] hover:bg-gray-200 px-3 py-1.5 rounded-full tnum">
+              Start ${gbp(startBal)}
+            </button>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-emerald-200">In Gone</span><span class="font-bold text-emerald-300">+${gbp(inGone)}</span></div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">In Left</span><span class="font-bold">+${gbp(inLeft)}</span></div>
-            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 flex justify-between"><span class="text-rose-200">Out Gone</span><span class="font-bold text-rose-300">-${gbp(outGone + variance.extraTotal)}</span></div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between"><span class="text-slate-300">Out Left</span><span class="font-bold">-${gbp(outLeft)}</span></div>
+
+          <!-- Revolut-style Circular Quick Actions -->
+          <div class="grid grid-cols-4 gap-2 pt-1">
+            <button onclick="setTab('scan')" class="flex flex-col items-center gap-1.5 group">
+              <div class="relative w-12 h-12 rounded-full bg-[#111827] text-white flex items-center justify-center shadow-sm group-active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3"/></svg>
+                ${pendingScans ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4D5E] text-white text-[10px] font-bold flex items-center justify-center">${pendingScans}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-semibold text-[#111827]">Scan</span>
+            </button>
+            <button onclick="openAddRowModal()" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-12 h-12 rounded-full bg-[#EEF5FF] text-[#0075EB] flex items-center justify-center group-active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              </div>
+              <span class="text-[11px] font-semibold text-[#111827]">Add Row</span>
+            </button>
+            <button onclick="openLogModal()" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-12 h-12 rounded-full bg-[#E6F7F0] text-[#00A86B] flex items-center justify-center group-active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+              <span class="text-[11px] font-semibold text-[#111827]">Log Shop</span>
+            </button>
+            <button onclick="setTab('variance')" class="flex flex-col items-center gap-1.5 group">
+              <div class="w-12 h-12 rounded-full bg-[#FFF0F2] text-[#FF4D5E] flex items-center justify-center group-active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              </div>
+              <span class="text-[11px] font-semibold text-[#111827]">Changes</span>
+            </button>
           </div>
-          <button onclick="setTab('variance')" class="w-full ${varColor} border rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between">
+
+          <!-- Clean 2x2 Summary Grid -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-[#6B7280]">In Gone</span>
+              <span class="text-xs font-bold text-[#00A86B] tnum">+${gbp(inGone)}</span>
+            </div>
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-[#6B7280]">In Left</span>
+              <span class="text-xs font-bold text-[#111827] tnum">+${gbp(inLeft)}</span>
+            </div>
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-[#6B7280]">Out Gone</span>
+              <span class="text-xs font-bold text-[#FF4D5E] tnum">-${gbp(outGone + variance.extraTotal)}</span>
+            </div>
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2.5 flex items-center justify-between">
+              <span class="text-[11px] font-medium text-[#6B7280]">Out Left</span>
+              <span class="text-xs font-bold text-[#111827] tnum">-${gbp(outLeft)}</span>
+            </div>
+          </div>
+
+          <!-- Subtle Variance Strip -->
+          <button onclick="setTab('variance')" class="w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold transition ${Math.abs(variance.netDiff) < 0.005 ? 'bg-[#F6F7F9] text-[#6B7280]' : variance.netDiff > 0 ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#FFF0F2] text-[#C81E32]'}">
             <span>${varText}</span>
-            <span>View Changes ›</span>
+            <span>Details ›</span>
           </button>
         </section>
 
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${p.label}</button>`).join('')}
+        <!-- Search & Filter Pills -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" value="${escapeHtml(state.search || '')}" oninput="setSearch(this.value)" placeholder="Search Emily Fletcher, Andrea Molnar, Mortgage..." class="w-full bg-white border border-[#ECEEF2] rounded-full pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${pills.map(p => `<button onclick="setFilter('${p.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.filter === p.key ? 'bg-[#111827] text-white' : 'bg-white text-[#6B7280] border border-[#ECEEF2]'}">${p.label}</button>`).join('')}
+          </div>
         </div>
 
-        <input type="search" value="${escapeHtml(state.search || '')}" oninput="setSearch(this.value)" placeholder="Filter bills (e.g. Weekly Shopping, Costco, Mortgage, Zopa)..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-
-        <p class="text-[11px] text-slate-500 px-1">Tap the checkbox to quick-tick Gone, or tap any row to edit date, description, amount, or delete.</p>
-
-        <section id="txList" class="space-y-2">
-          ${renderTxItems(monthTxs)}
+        <!-- Grouped Monzo/Revolut Transaction Feed -->
+        <section id="txList" class="space-y-3">
+          ${renderGroupedTxFeed(monthTxs)}
         </section>
+      `;
+    }
+
+    function renderScanView() {
+      const checkIn = getTodayCheckIn();
+      const monthQueue = state.scanQueue.filter(q => q.month === state.month);
+      const pending = monthQueue.filter(q => q.status === 'pending');
+      const matched = pending.filter(q => q.match);
+      const unlisted = pending.filter(q => !q.match);
+      const resolved = monthQueue.filter(q => q.status === 'resolved');
+      const totalShotsToday = ACCOUNTS.reduce((s, a) => s + (checkIn.accounts[a.id]?.count || 0), 0);
+
+      return `
+        <!-- Daily 9pm Check-In Status Card -->
+        <section class="card p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${checkIn.done ? 'bg-[#00A86B]' : 'bg-[#FF4D5E]'}"></span>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Daily Check-In • ${formatDayLabel(todayISO())}</p>
+              </div>
+              <h2 class="text-lg font-bold text-[#111827] mt-0.5">Screenshot Reconciler</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Upload 1 or many screenshots for any account. Skip accounts with no activity today.</p>
+            </div>
+            <button onclick="openReminderModal()" class="shrink-0 text-[11px] font-bold text-[#0075EB] bg-[#EEF5FF] px-2.5 py-1.5 rounded-full">
+              ${state.reminder.time || '21:00'} 🔔
+            </button>
+          </div>
+
+          <!-- 4 Branded Account Upload Cards -->
+          <div class="grid grid-cols-2 gap-2.5">
+            ${ACCOUNTS.map(acct => {
+              const info = checkIn.accounts[acct.id] || { count: 0, skipped: false };
+              const shots = sessionScreenshots[acct.id] || [];
+              const statusText = info.count > 0
+                ? `${info.count} uploaded`
+                : info.skipped ? 'None today ✓' : 'Tap to upload';
+              return `
+                <div class="rounded-2xl border p-3 transition flex flex-col justify-between gap-2.5" style="background:${info.count > 0 ? acct.bg : '#FFFFFF'};border-color:${info.count > 0 ? acct.color + '40' : '#ECEEF2'}">
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-7 h-7 rounded-full text-white text-[10px] font-extrabold flex items-center justify-center shrink-0" style="background:${acct.color}">${acct.initials}</span>
+                      <span class="text-xs font-bold text-[#111827] truncate">${acct.short}</span>
+                    </div>
+                  </div>
+                  <p class="text-[11px] font-semibold" style="color:${info.count > 0 ? acct.text : '#6B7280'}">${statusText}</p>
+                  <div class="flex gap-1.5">
+                    <label class="flex-1 text-center text-[11px] font-bold py-1.5 rounded-full cursor-pointer text-white active:scale-95 transition" style="background:${acct.color}">
+                      + Photos
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotUpload(event, '${acct.id}')" />
+                    </label>
+                    ${info.count === 0 ? `<button onclick="toggleSkipAccountToday('${acct.id}')" class="px-2 py-1.5 rounded-full text-[10px] font-bold ${info.skipped ? 'bg-[#111827] text-white' : 'bg-[#F6F7F9] text-[#6B7280]'}">${info.skipped ? 'Undo' : 'None'}</button>` : ''}
+                  </div>
+                  ${shots.length ? `
+                    <div class="flex gap-1 overflow-x-auto no-scrollbar pt-0.5">
+                      ${shots.map(s => `<img src="${s.url}" alt="" class="w-8 h-10 object-cover rounded-md border border-black/10 shrink-0" />`).join('')}
+                    </div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>
+
+          ${scanProgress.running ? `
+            <div class="bg-[#EEF5FF] rounded-2xl p-3 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold text-[#0075EB]">
+                <span>${escapeHtml(scanProgress.text)}</span>
+                <span class="tnum">${scanProgress.pct}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-blue-200/70 rounded-full overflow-hidden">
+                <div class="h-full bg-[#0075EB] transition-all duration-300" style="width:${scanProgress.pct}%"></div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="flex gap-2">
+            <button onclick="openManualScanModal()" class="flex-1 bg-[#F6F7F9] hover:bg-gray-200 text-[#111827] text-xs font-bold py-2.5 rounded-full">+ Add Line Manually</button>
+            <button onclick="completeTodayCheckIn()" class="flex-1 ${checkIn.done ? 'bg-[#E6F7F0] text-[#008A57]' : 'bg-[#111827] text-white'} text-xs font-bold py-2.5 rounded-full">
+              ${checkIn.done ? 'Checked In Today ✓' : `Finish Check-In (${totalShotsToday})`}
+            </button>
+          </div>
+        </section>
+
+        <!-- 1. MATCHED TO INS & OUTS -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#008A57]">Matched to Ins &amp; Outs (${matched.length})</h3>
+            <span class="text-[11px] text-[#6B7280]">Checking against ${formatMonthLabel(state.month)}</span>
+          </div>
+          ${matched.length ? matched.map(item => {
+            const acct = getAccount(item.account);
+            const diff = item.amount - item.match.plannedAmount;
+            const hasDiff = Math.abs(diff) > 0.005 && !item.match.isSupermarket;
+            return `
+              <div class="card p-3.5 space-y-2.5 border-l-4" style="border-left-color:#00A86B">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F7F0] text-[#008A57]">${item.match.confidence} Match</span>
+                    </div>
+                    <p class="text-sm font-bold text-[#111827] mt-1.5 truncate">${escapeHtml(item.merchant)}</p>
+                    <p class="text-xs text-[#6B7280] mt-0.5">Matches: <strong class="text-[#111827]">${escapeHtml(item.match.matchedTitle)}</strong> (${gbp(item.match.plannedAmount)})</p>
+                    ${hasDiff ? `<p class="text-[11px] font-bold mt-0.5 ${diff > 0 ? 'text-[#FF4D5E]' : 'text-[#00A86B]'}">${diff > 0 ? '+' : ''}${gbp(diff)} vs plan (updates Changes tab)</p>` : ''}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-base font-extrabold tnum ${item.type === 'in' ? 'text-[#00A86B]' : 'text-[#111827]'}">${item.type === 'in' ? '+' : '-'}${gbp(item.amount)}</p>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="confirmMatchedScanItem('${item.id}')" class="flex-1 bg-[#00A86B] hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-full">
+                    ${item.match.isSupermarket ? 'Log to £170 Shop Pot' : hasDiff ? `Update to ${gbp(item.amount)} & Tick Gone` : 'Confirm & Tick Gone'}
+                  </button>
+                  <button onclick="ignoreScanItem('${item.id}')" class="px-3.5 bg-[#F6F7F9] text-[#6B7280] text-xs font-bold py-2 rounded-full">Ignore</button>
+                </div>
+              </div>`;
+          }).join('') : `<div class="card p-4 text-center text-xs text-[#6B7280]">Matched items from your screenshots (including <strong>Andrea Molnar</strong> &amp; <strong>Emily Fletcher / Sunflower</strong>) will appear here for one-tap confirmation.</div>`}
+        </section>
+
+        <!-- 2. UNLISTED (NOT ON INS & OUTS) -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#FF4D5E]">Not on Ins &amp; Outs (${unlisted.length})</h3>
+            <span class="text-[11px] text-[#6B7280]">Add manually or ignore</span>
+          </div>
+          ${unlisted.length ? unlisted.map(item => {
+            const acct = getAccount(item.account);
+            return `
+              <div class="card p-3.5 space-y-2.5 border-l-4" style="border-left-color:${item.isTransfer ? '#9CA3AF' : '#FF4D5E'}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${acct ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${acct.bg};color:${acct.text}">${acct.short}</span>` : ''}
+                    ${item.isTransfer
+                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Likely Internal Transfer</span>`
+                      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF0F2] text-[#C81E32]">Unlisted</span>`}
+                  </div>
+                  <button onclick="ignoreScanItem('${item.id}')" class="text-[11px] font-semibold text-[#6B7280] hover:text-[#111827]">Ignore ✕</button>
+                </div>
+
+                <!-- Inline editable merchant & amount in case OCR had a typo -->
+                <div class="grid grid-cols-3 gap-2">
+                  <input type="text" value="${escapeHtml(item.merchant)}" onchange="updateScanItemField('${item.id}', 'merchant', this.value)" class="col-span-2 bg-[#F6F7F9] border border-[#ECEEF2] rounded-xl px-2.5 py-2 text-xs font-bold text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+                  <input type="number" step="0.01" value="${Number(item.amount).toFixed(2)}" onchange="updateScanItemField('${item.id}', 'amount', this.value)" class="bg-[#F6F7F9] border border-[#ECEEF2] rounded-xl px-2.5 py-2 text-xs font-extrabold text-right tnum text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0075EB]" />
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="addUnlistedScanItem('${item.id}', 'out')" class="bg-[#111827] hover:bg-black text-white text-[11px] font-bold py-2 rounded-full">+ Expense</button>
+                  <button onclick="addUnlistedScanItem('${item.id}', 'pot')" class="bg-[#E6F7F0] text-[#008A57] text-[11px] font-bold py-2 rounded-full">+ Shop Pot</button>
+                  <button onclick="addUnlistedScanItem('${item.id}', 'in')" class="bg-[#EEF5FF] text-[#0075EB] text-[11px] font-bold py-2 rounded-full">+ Income</button>
+                </div>
+              </div>`;
+          }).join('') : `<div class="card p-4 text-center text-xs text-[#6B7280]">Anything on your screenshots that isn't in your planned Ins &amp; Outs will show here so you can add it as an outgoing or log it to your shopping pot.</div>`}
+        </section>
+
+        ${resolved.length ? `
+          <section class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Reconciled (${resolved.length})</h3>
+              <button onclick="clearResolvedScans()" class="text-[11px] font-semibold text-[#0075EB]">Clear list</button>
+            </div>
+            <div class="card divide-y divide-[#ECEEF2]">
+              ${resolved.map(r => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-semibold text-[#111827] truncate">${escapeHtml(r.merchant)}</p>
+                    <p class="text-[11px] text-[#00A86B]">${escapeHtml(r.resolvedNote || 'Done')}</p>
+                  </div>
+                  <span class="font-bold tnum text-[#6B7280]">${gbp(r.amount)}</span>
+                </div>`).join('')}
+            </div>
+          </section>
+        ` : ''}
       `;
     }
 
@@ -1174,31 +2255,34 @@
       const costcoOver = costcoSpent > COSTCO_CAP;
 
       return `
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <div>
-            <h2 class="text-base font-bold">Weekly Shopping (£170/wk)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">All weekly food &amp; groceries combined into £170/wk.</p>
+        <section class="card p-4 space-y-3.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <h2 class="text-base font-bold text-[#111827]">Weekly Shopping Pots</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">£170.00/wk groceries &amp; food (Monzo)</p>
+            </div>
+            <button onclick="openLogModal('Weekly Shopping')" class="bg-[#111827] text-white text-xs font-bold px-3.5 py-2 rounded-full">+ Log</button>
           </div>
-          <div class="mt-4 space-y-3">
+          <div class="space-y-2.5">
             ${weeks.map(w => {
               const spent = monthLogs.filter(l => l.category === 'Weekly Shopping' && l.weekKey === w.key).reduce((s, l) => s + Number(l.amount), 0);
               const pct = Math.min(100, (spent / WEEKLY_SHOP_CAP) * 100);
               const over = spent > WEEKLY_SHOP_CAP;
               const rowDiff = w.txId && spent > 0 && Math.abs(spent - w.budget) > 0.005;
               return `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div class="flex justify-between items-center text-xs font-semibold">
-                    <span>${escapeHtml(w.label)}</span>
-                    <span class="${over ? 'text-rose-600' : 'text-emerald-700'}">${gbp(spent)} / £170.00</span>
+                <div class="p-3.5 rounded-2xl bg-[#F6F7F9] space-y-2">
+                  <div class="flex justify-between items-center text-xs">
+                    <span class="font-bold text-[#111827]">${escapeHtml(w.label)}</span>
+                    <span class="font-bold tnum ${over ? 'text-[#FF4D5E]' : 'text-[#008A57]'}">${gbp(spent)} / £170</span>
                   </div>
-                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${pct}%"></div>
+                  <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all ${over ? 'bg-[#FF4D5E]' : 'bg-[#00A86B]'}" style="width:${pct}%"></div>
                   </div>
-                  <div class="flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-500">${over ? 'Over by ' + gbp(spent - WEEKLY_SHOP_CAP) : gbp(WEEKLY_SHOP_CAP - spent) + ' left'}</span>
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-[#6B7280]">${over ? 'Over by ' + gbp(spent - WEEKLY_SHOP_CAP) : gbp(WEEKLY_SHOP_CAP - spent) + ' left'}</span>
                     <div class="flex gap-1.5">
-                      <button onclick="openLogModal('Weekly Shopping', '${w.key}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold">+ Log</button>
-                      ${rowDiff ? `<button onclick="applyLoggedToCashFlow('${w.txId}', ${spent})" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Sync ${gbp(spent)} to Plan</button>` : ''}
+                      <button onclick="openLogModal('Weekly Shopping', '${w.key}')" class="px-2.5 py-1 rounded-full bg-white border border-[#ECEEF2] text-[#111827] font-bold">+ Add</button>
+                      ${rowDiff ? `<button onclick="applyLoggedToCashFlow('${w.txId}', ${spent})" class="px-2.5 py-1 rounded-full bg-[#00A86B] text-white font-bold">Sync ${gbp(spent)}</button>` : ''}
                     </div>
                   </div>
                 </div>`;
@@ -1206,24 +2290,44 @@
           </div>
         </section>
 
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+        <section class="card p-4 space-y-2.5">
           <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold">Costco Monthly Cap</h3>
-            <span class="text-xs font-bold ${costcoOver ? 'text-rose-600' : 'text-emerald-700'}">${gbp(costcoSpent)} / £150.00</span>
+            <div>
+              <h3 class="text-sm font-bold text-[#111827]">Costco Monthly Pot</h3>
+              <p class="text-[11px] text-[#6B7280]">£150.00 monthly allowance</p>
+            </div>
+            <span class="text-sm font-extrabold tnum ${costcoOver ? 'text-[#FF4D5E]' : 'text-[#008A57]'}">${gbp(costcoSpent)} / £150</span>
           </div>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full ${costcoOver ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${costcoPct}%"></div>
+          <div class="w-full h-2 bg-[#F6F7F9] rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${costcoOver ? 'bg-[#FF4D5E]' : 'bg-[#00A86B]'}" style="width:${costcoPct}%"></div>
           </div>
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-slate-500">${costcoOver ? 'Over £150 cap by ' + gbp(costcoSpent - COSTCO_CAP) : gbp(COSTCO_CAP - costcoSpent) + ' remaining'}</span>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-[#6B7280]">${costcoOver ? 'Over by ' + gbp(costcoSpent - COSTCO_CAP) : gbp(COSTCO_CAP - costcoSpent) + ' remaining'}</span>
             <div class="flex gap-1.5">
-              <button onclick="openLogModal('Costco')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold">+ Log</button>
-              ${costcoTx && costcoSpent > 0 && Math.abs(costcoSpent - costcoCap) > 0.005 ? `<button onclick="applyLoggedToCashFlow('${costcoTx.id}', ${costcoSpent})" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Sync ${gbp(costcoSpent)} to Plan</button>` : ''}
+              <button onclick="openLogModal('Costco')" class="px-2.5 py-1 rounded-full bg-[#F6F7F9] text-[#111827] font-bold">+ Add</button>
+              ${costcoTx && costcoSpent > 0 && Math.abs(costcoSpent - costcoCap) > 0.005 ? `<button onclick="applyLoggedToCashFlow('${costcoTx.id}', ${costcoSpent})" class="px-2.5 py-1 rounded-full bg-[#00A86B] text-white font-bold">Sync ${gbp(costcoSpent)}</button>` : ''}
             </div>
           </div>
         </section>
 
-        <p class="text-[11px] text-slate-500 px-1">Tip: Log receipts through the week, then tap <strong>Sync to Plan</strong> at the end of the week so any underspend or overspend updates Cash Flow and shows in the <strong>Changes</strong> tab.</p>
+        ${monthLogs.length ? `
+          <section class="space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280] px-1">Logged Spend (${monthLogs.length})</p>
+            <div class="card divide-y divide-[#ECEEF2]">
+              ${monthLogs.map(l => `
+                <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-[#111827] truncate">${escapeHtml(l.desc)}</p>
+                    <p class="text-[11px] text-[#6B7280]">${escapeHtml(l.category)} • ${escapeHtml(l.week)} • ${escapeHtml(l.user)}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-sm font-bold tnum text-[#111827]">-${gbp(l.amount)}</span>
+                    <button onclick="deleteLog('${l.id}')" class="text-xs text-[#FF4D5E] font-bold px-1">✕</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>
+        ` : ''}
       `;
     }
 
@@ -1232,8 +2336,8 @@
       const customLockedDate = state.baselineMeta[mk];
       const netGood = v.netDiff >= 0;
       const netTitle = Math.abs(v.netDiff) < 0.005
-        ? 'Right on Start-of-Month Plan'
-        : netGood ? `${gbp(v.netDiff)} Better Off` : `${gbp(Math.abs(v.netDiff))} Worse Off`;
+        ? 'Right on plan'
+        : netGood ? `${gbp(v.netDiff)} better off` : `${gbp(Math.abs(v.netDiff))} worse off`;
 
       const filters = [
         { key: 'all', label: `All (${v.changes.length})` },
@@ -1248,114 +2352,93 @@
         if (state.varFilter === 'income') return Math.abs(c.incomeDelta) > 0.005;
         return true;
       });
-
       const maxCatSwing = v.categories.length ? Math.max(...v.categories.map(c => Math.abs(c.netDelta))) : 1;
 
       return `
-        <section class="bg-[#0b172a] text-white rounded-2xl p-4 shadow-md space-y-3">
+        <section class="card p-5 space-y-4">
           <div>
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">${formatMonthLabel(mk)} vs Start-of-Month</p>
-            <p class="text-2xl font-bold mt-0.5 ${Math.abs(v.netDiff) < 0.005 ? 'text-white' : netGood ? 'text-emerald-400' : 'text-rose-400'}">${netTitle}</p>
-            <p class="text-xs text-slate-300 mt-1">Assumed Net: <strong>${gbp(v.baselineNet)}</strong> → Current Net: <strong>${gbp(v.currentNet)}</strong></p>
+            <p class="text-xs font-semibold text-[#6B7280]">${formatMonthLabel(mk)} vs Start-of-Month Plan</p>
+            <p class="text-[28px] leading-tight font-extrabold tracking-tight mt-0.5 ${Math.abs(v.netDiff) < 0.005 ? 'text-[#111827]' : netGood ? 'text-[#00A86B]' : 'text-[#FF4D5E]'} tnum">${netTitle}</p>
+            <p class="text-xs text-[#6B7280] mt-1 tnum">Planned Net <strong>${gbp(v.baselineNet)}</strong> → Now <strong>${gbp(v.currentNet)}</strong></p>
           </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2">
-              <p class="text-[10px] text-rose-200 uppercase font-semibold">Spent More</p>
-              <p class="text-sm font-bold text-rose-300 mt-0.5">+${gbp(v.spentMore)}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-[#FFF0F2] rounded-2xl p-3">
+              <p class="text-[10px] font-bold uppercase text-[#C81E32]">Spent More</p>
+              <p class="text-base font-extrabold text-[#C81E32] tnum mt-0.5">+${gbp(v.spentMore)}</p>
             </div>
-            <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2">
-              <p class="text-[10px] text-emerald-200 uppercase font-semibold">Spent Less / Saved</p>
-              <p class="text-sm font-bold text-emerald-300 mt-0.5">-${gbp(v.spentLess)}</p>
+            <div class="bg-[#E6F7F0] rounded-2xl p-3">
+              <p class="text-[10px] font-bold uppercase text-[#008A57]">Spent Less</p>
+              <p class="text-base font-extrabold text-[#008A57] tnum mt-0.5">-${gbp(v.spentLess)}</p>
             </div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between items-center">
-              <span class="text-slate-300">Extra Income</span>
-              <span class="font-bold text-emerald-300">+${gbp(v.incomeMore)}</span>
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2 flex justify-between text-xs">
+              <span class="text-[#6B7280]">Extra In</span>
+              <span class="font-bold text-[#00A86B] tnum">+${gbp(v.incomeMore)}</span>
             </div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex justify-between items-center">
-              <span class="text-slate-300">Lower Income</span>
-              <span class="font-bold text-rose-300">-${gbp(v.incomeLess)}</span>
+            <div class="bg-[#F6F7F9] rounded-2xl px-3 py-2 flex justify-between text-xs">
+              <span class="text-[#6B7280]">Lower In</span>
+              <span class="font-bold text-[#FF4D5E] tnum">-${gbp(v.incomeLess)}</span>
             </div>
           </div>
         </section>
 
         ${v.categories.length ? `
-          <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Where You Spent More or Less (By Category)</h3>
+          <section class="card p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">By Category</h3>
             ${v.categories.map(c => {
               const good = c.netDelta > 0;
               const widthPct = Math.max(8, Math.round((Math.abs(c.netDelta) / maxCatSwing) * 100));
               const labelText = c.category === 'Income'
-                ? (good ? `+${gbp(c.netDelta)} extra income` : `${gbp(c.netDelta)} lower income`)
-                : (good ? `${gbp(c.netDelta)} spent less` : `+${gbp(Math.abs(c.netDelta))} spent more`);
+                ? (good ? `+${gbp(c.netDelta)}` : `${gbp(c.netDelta)}`)
+                : (good ? `-${gbp(c.netDelta)} less` : `+${gbp(Math.abs(c.netDelta))} more`);
               return `
-                <div class="space-y-1">
+                <div class="space-y-1.5">
                   <div class="flex justify-between text-xs">
-                    <span class="font-semibold text-slate-800">${escapeHtml(c.category)} <span class="text-slate-400 font-normal">(${c.count})</span></span>
-                    <span class="font-bold ${good ? 'text-emerald-600' : 'text-rose-600'}">${labelText}</span>
+                    <span class="font-semibold text-[#111827]">${escapeHtml(c.category)}</span>
+                    <span class="font-bold tnum ${good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${labelText}</span>
                   </div>
-                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full ${good ? 'bg-emerald-500' : 'bg-rose-500'} rounded-full" style="width:${widthPct}%"></div>
+                  <div class="w-full h-2 bg-[#F6F7F9] rounded-full overflow-hidden">
+                    <div class="h-full rounded-full ${good ? 'bg-[#00A86B]' : 'bg-[#FF4D5E]'}" style="width:${widthPct}%"></div>
                   </div>
                 </div>`;
             }).join('')}
           </section>
         ` : ''}
 
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          ${filters.map(f => `<button onclick="setVarFilter('${f.key}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.varFilter === f.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${f.label}</button>`).join('')}
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${filters.map(f => `<button onclick="setVarFilter('${f.key}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${state.varFilter === f.key ? 'bg-[#111827] text-white' : 'bg-white text-[#6B7280] border border-[#ECEEF2]'}">${f.label}</button>`).join('')}
         </div>
 
         <section class="space-y-2">
           ${filteredChanges.length ? filteredChanges.map(c => {
             const good = c.netDelta >= 0;
-            const badgeColors = {
-              'Edited': 'bg-amber-50 text-amber-700',
-              'Added': 'bg-sky-50 text-sky-700',
-              'Removed': 'bg-purple-50 text-purple-700',
-              'Unbudgeted': 'bg-rose-50 text-rose-700',
-              'Over Cap': 'bg-rose-50 text-rose-700',
-              'Date/Name': 'bg-slate-100 text-slate-600'
-            };
             const impactText = Math.abs(c.netDelta) < 0.005
               ? '£0.00'
               : c.type === 'in'
-                ? (c.netDelta > 0 ? `+${gbp(c.netDelta)} income` : `${gbp(c.netDelta)} income`)
-                : (c.netDelta > 0 ? `-${gbp(c.netDelta)} less` : `+${gbp(Math.abs(c.netDelta))} more`);
-            const clickAttr = c.txId ? `onclick="openItemModal('${c.txId}')"` : '';
+                ? (c.netDelta > 0 ? `+${gbp(c.netDelta)}` : `${gbp(c.netDelta)}`)
+                : (c.netDelta > 0 ? `-${gbp(c.netDelta)}` : `+${gbp(Math.abs(c.netDelta))}`);
             return `
-              <div ${clickAttr} class="${c.txId ? 'cursor-pointer' : ''} bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-start justify-between gap-3">
+              <div ${c.txId ? `onclick="openItemModal('${c.txId}')"` : ''} class="card p-3.5 flex items-center justify-between gap-3 ${c.txId ? 'cursor-pointer active:bg-gray-50' : ''}">
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeColors[c.status] || 'bg-slate-100 text-slate-600'}">${c.status}</span>
-                    <span class="text-[11px] text-slate-400">${escapeHtml(c.category)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.status === 'Added' ? 'bg-[#EEF5FF] text-[#0075EB]' : c.status === 'Unbudgeted' || c.status === 'Over Cap' ? 'bg-[#FFF0F2] text-[#C81E32]' : 'bg-[#F6F7F9] text-[#374151]'}">${c.status}</span>
+                    <span class="text-[11px] text-[#6B7280]">${escapeHtml(c.category)}</span>
                   </div>
-                  <p class="text-sm font-semibold text-slate-900 mt-1 truncate">${escapeHtml(c.title)}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Assumed: <strong>${gbp(c.baseAmt)}</strong> → Now: <strong>${gbp(c.currAmt)}</strong></p>
-                  ${c.note ? `<p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(c.note)}</p>` : ''}
+                  <p class="text-sm font-bold text-[#111827] mt-1 truncate">${escapeHtml(c.title)}</p>
+                  <p class="text-[11px] text-[#6B7280] tnum">Plan ${gbp(c.baseAmt)} → Now ${gbp(c.currAmt)}</p>
                 </div>
-                <div class="text-right shrink-0">
-                  <p class="text-sm font-bold ${Math.abs(c.netDelta) < 0.005 ? 'text-slate-500' : good ? 'text-emerald-600' : 'text-rose-600'}">${impactText}</p>
-                  ${c.txId ? `<p class="text-[10px] text-slate-400 mt-0.5">Tap to edit</p>` : ''}
-                </div>
+                <p class="text-sm font-extrabold tnum shrink-0 ${Math.abs(c.netDelta) < 0.005 ? 'text-[#6B7280]' : good ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${impactText}</p>
               </div>`;
-          }).join('') : `
-            <div class="bg-white rounded-2xl p-6 border border-slate-200 text-center space-y-1">
-              <p class="text-sm font-semibold text-slate-800">No changes vs start-of-month assumptions</p>
-              <p class="text-xs text-slate-500">Edit any bill amount, add/delete a row, log unbudgeted spend, or sync your Weekly Shopping / Costco actuals to see exactly where you spent more or less.</p>
-            </div>
-          `}
+          }).join('') : `<div class="card p-6 text-center text-xs text-[#6B7280]">Everything matches your start-of-month assumptions so far.</div>`}
         </section>
 
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+        <section class="card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Baseline Controls (${formatMonthLabel(mk)})</h3>
-            <span class="text-[10px] text-slate-400">${customLockedDate ? 'Locked ' + customLockedDate : 'Default plan'}</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">Start-of-Month Baseline</h3>
+            <span class="text-[11px] text-[#6B7280]">${customLockedDate ? 'Locked ' + customLockedDate : 'Default plan'}</span>
           </div>
-          <p class="text-[11px] text-slate-500">If you adjust bills before a month starts, tap below to lock your updated numbers as that month's new starting assumptions.</p>
-          <div class="flex gap-2 pt-1">
-            <button onclick="lockCurrentAsBaseline()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-xl text-xs">Lock Current as Baseline</button>
-            ${customLockedDate ? `<button onclick="resetMonthBaselineToDefault()" class="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs">Reset</button>` : ''}
+          <div class="flex gap-2">
+            <button onclick="lockCurrentAsBaseline()" class="flex-1 bg-[#111827] text-white font-semibold py-2.5 rounded-full text-xs">Lock Current as Baseline</button>
+            ${customLockedDate ? `<button onclick="resetMonthBaselineToDefault()" class="px-4 bg-[#F6F7F9] text-[#111827] font-semibold py-2.5 rounded-full text-xs">Reset</button>` : ''}
           </div>
         </section>
       `;
@@ -1377,76 +2460,53 @@
       const monthRows = windowMonths.map(mk => {
         const mIn = inWindow.filter(t => t.month === mk && t.type === 'in').reduce((s, t) => s + Number(t.amount), 0);
         const mOut = inWindow.filter(t => t.month === mk && t.type === 'out').reduce((s, t) => s + Number(t.amount), 0);
-        const mExtra = getExtraLogImpact(mk).extraTotal;
-        const mNet = mIn - mOut - mExtra;
-        return `<div class="flex justify-between text-xs py-1 border-b border-slate-100 last:border-0">
-          <span class="font-semibold text-slate-700">${formatMonthLabel(mk)}</span>
-          <span class="font-bold ${mNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${mNet >= 0 ? '+' : ''}${gbp(mNet)}</span>
+        const mNet = mIn - mOut - getExtraLogImpact(mk).extraTotal;
+        return `<div class="flex justify-between text-xs py-2">
+          <span class="font-semibold text-[#111827]">${formatMonthLabel(mk)}</span>
+          <span class="font-bold tnum ${mNet >= 0 ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${mNet >= 0 ? '+' : ''}${gbp(mNet)}</span>
         </div>`;
       }).join('');
 
       return `
-        <section class="bg-[#0b172a] text-white rounded-2xl p-5 shadow-md space-y-4">
+        <section class="card p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">${escapeHtml(g.name)}</p>
-              <p class="text-xs text-slate-400 mt-0.5">${g.startDate} → ${g.endDate}</p>
+              <p class="text-xs font-bold text-[#0075EB]">${escapeHtml(g.name)}</p>
+              <p class="text-[11px] text-[#6B7280] mt-0.5">${g.startDate} → ${g.endDate}</p>
             </div>
-            <button onclick="openGoalModal()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">Edit Target</button>
+            <button onclick="openGoalModal()" class="text-xs font-bold text-[#111827] bg-[#F6F7F9] px-3 py-1.5 rounded-full">Edit Goal</button>
           </div>
           <div class="flex items-center gap-5">
             <div class="relative w-24 h-24 shrink-0">
               <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="35" fill="none" stroke="#1e293b" stroke-width="8"/>
-                <circle cx="40" cy="40" r="35" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
+                <circle cx="40" cy="40" r="35" fill="none" stroke="#ECEEF2" stroke-width="8"/>
+                <circle cx="40" cy="40" r="35" fill="none" stroke="#00A86B" stroke-width="8" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-lg font-bold">${pct}%</span>
-                <span class="text-[10px] text-slate-400">of target</span>
+                <span class="text-lg font-extrabold text-[#111827] tnum">${pct}%</span>
               </div>
             </div>
             <div>
-              <p class="text-xs text-slate-400 font-semibold">Projected Surplus</p>
-              <p class="text-2xl font-bold mt-0.5">${gbp(surplus)}</p>
-              <p class="text-xs text-slate-300 mt-1">Target: <strong>${gbp(g.amount)}</strong></p>
+              <p class="text-xs text-[#6B7280] font-medium">Projected Surplus</p>
+              <p class="text-2xl font-extrabold text-[#111827] tnum mt-0.5">${gbp(surplus)}</p>
+              <p class="text-xs text-[#6B7280] mt-1">Target <strong class="text-[#111827]">${gbp(g.amount)}</strong></p>
             </div>
           </div>
         </section>
 
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
-          <div class="flex justify-between"><span>Total Incomings in Window</span><span class="font-bold text-emerald-600">+${gbp(totalIn)}</span></div>
-          <div class="flex justify-between"><span>Total Scheduled Outgoings</span><span class="font-bold text-slate-900">-${gbp(totalOut)}</span></div>
-          <div class="flex justify-between"><span>Unbudgeted / Overspend Logs</span><span class="font-bold text-rose-600">-${gbp(extraLogs)}</span></div>
-          <hr class="border-slate-200 my-1" />
-          <div class="flex justify-between text-sm"><span class="font-bold text-slate-900">Status vs Target</span><span class="font-bold ${surplus >= g.amount ? 'text-emerald-600' : 'text-rose-600'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span></div>
+        <section class="card p-4 space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-[#6B7280]">Incomings in Window</span><span class="font-bold text-[#00A86B] tnum">+${gbp(totalIn)}</span></div>
+          <div class="flex justify-between"><span class="text-[#6B7280]">Scheduled Outgoings</span><span class="font-bold text-[#111827] tnum">-${gbp(totalOut)}</span></div>
+          <div class="flex justify-between"><span class="text-[#6B7280]">Unbudgeted / Overspend</span><span class="font-bold text-[#FF4D5E] tnum">-${gbp(extraLogs)}</span></div>
+          <div class="border-t border-[#ECEEF2] pt-2 flex justify-between text-sm">
+            <span class="font-bold text-[#111827]">Status</span>
+            <span class="font-extrabold tnum ${surplus >= g.amount ? 'text-[#00A86B]' : 'text-[#FF4D5E]'}">${surplus >= g.amount ? '+' + gbp(surplus - g.amount) + ' ahead' : gbp(g.amount - surplus) + ' short'}</span>
+          </div>
         </section>
 
-        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Monthly Breakdown in Window</h3>
-          ${monthRows || '<p class="text-xs text-slate-400">No months in selected window.</p>'}
-        </section>
-
-        <p class="text-[11px] text-slate-500 px-1">Council Tax (£214) is automatically £0 in Feb &amp; Mar and added back from Apr onwards. Tap <strong>Edit Target</strong> anytime to set a new target &amp; date range after March.</p>
-      `;
-    }
-
-    function renderLog(monthLogs) {
-      if (!monthLogs.length) {
-        return `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-center text-sm text-slate-500">No entries logged for ${formatMonthLabel(state.month)} yet. Tap <strong>+ Log</strong> in the header to add one.</div>`;
-      }
-      return `
-        <section class="space-y-2">
-          ${monthLogs.map(l => `
-            <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-              <div>
-                <p class="text-sm font-semibold text-slate-900">${escapeHtml(l.desc)}</p>
-                <p class="text-[11px] text-slate-500">${escapeHtml(l.category)} • ${escapeHtml(l.week)} • ${escapeHtml(l.user)}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold text-slate-900">-${gbp(l.amount)}</span>
-                <button onclick="deleteLog('${l.id}')" class="text-xs text-rose-500 hover:text-rose-700 px-1.5 py-0.5 rounded">Delete</button>
-              </div>
-            </div>`).join('')}
+        <section class="card p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#6B7280] mb-1">Months in Target Window</h3>
+          <div class="divide-y divide-[#ECEEF2]">${monthRows || '<p class="text-xs text-[#6B7280] py-2">No months in selected window.</p>'}</div>
         </section>
       `;
     }
@@ -1455,10 +2515,12 @@
       const sel = document.getElementById('monthSelect');
       sel.innerHTML = MONTH_KEYS.map(mk => `<option value="${mk}" ${mk === state.month ? 'selected' : ''}>${formatMonthLabel(mk)}</option>`).join('');
 
-      document.getElementById('userAnthony').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Anthony' ? 'bg-emerald-500 text-white' : 'text-slate-300');
-      document.getElementById('userLaura').className = 'px-2 py-1 rounded-full transition ' + (state.user === 'Laura' ? 'bg-emerald-500 text-white' : 'text-slate-300');
+      document.getElementById('userAvatar').textContent = state.user === 'Anthony' ? 'AS' : 'LS';
+      document.getElementById('headerSubtitle').textContent = `${state.user} • Team Stephens`;
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn relative flex flex-col items-center gap-1 py-1.5 rounded-lg transition ' + (btn.dataset.tab === state.tab ? 'bg-emerald-500/20 text-emerald-300 font-semibold' : 'text-slate-400');
+        const active = btn.dataset.tab === state.tab;
+        btn.className = 'tab-btn relative flex flex-col items-center gap-0.5 py-1 rounded-xl transition ' + (active ? 'text-[#111827]' : 'text-[#9CA3AF]');
       });
 
       const monthTxs = state.transactions.filter(tx => tx.month === state.month);
@@ -1466,18 +2528,29 @@
       const startBal = state.startBalances[state.month] || 0;
       const variance = computeMonthVariance(state.month);
 
-      const badge = document.getElementById('changesBadge');
-      if (badge) badge.classList.toggle('hidden', variance.changes.length === 0);
+      const pendingScans = state.scanQueue.filter(q => q.status === 'pending' && q.month === state.month).length;
+      document.getElementById('scanBadge')?.classList.toggle('hidden', pendingScans === 0);
+      document.getElementById('changesBadge')?.classList.toggle('hidden', variance.changes.length === 0);
 
       const main = document.getElementById('mainContent');
       if (state.tab === 'cashflow') main.innerHTML = renderCashFlow(monthTxs, startBal, variance);
+      else if (state.tab === 'scan') main.innerHTML = renderScanView();
       else if (state.tab === 'weekly') main.innerHTML = renderWeeklyPot(monthLogs);
       else if (state.tab === 'variance') main.innerHTML = renderVariance(variance);
-      else if (state.tab === 'goal') main.innerHTML = renderGoal();
-      else main.innerHTML = renderLog(monthLogs);
+      else main.innerHTML = renderGoal();
     }
 
-    document.addEventListener('DOMContentLoaded', render);
+    document.addEventListener('DOMContentLoaded', () => {
+      // Deep link support for 9:00 PM Calendar / Shortcut alert (?checkin=1)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('checkin') === '1') {
+        state.tab = 'scan';
+        saveState();
+      }
+      render();
+      updateEveningBanner();
+      setInterval(updateEveningBanner, 60000);
+    });
   </script>
 </body>
 </html>
